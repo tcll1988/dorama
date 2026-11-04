@@ -571,3 +571,13 @@ dialog::backdrop { background: #15244466; backdrop-filter: blur(3px); }
   html { scroll-behavior: auto; }
   *, *::before { transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* ---------- 「ゲーム」入口（タブの右端。本文・単語・文法とは別ページ） ---------- */
+.tab-game {
+  display: flex; gap: 9px; align-items: center; justify-content: center; white-space: nowrap;
+  min-height: 54px; padding: 15px; margin-bottom: -1px; margin-left: auto; border-bottom: 3px solid transparent;
+  color: var(--blue); font-size: 15px; font-weight: 600;
+}
+.tab-game:hover { background: #edf2ff80; }
+@media (max-width: 990px) { .tab-game { flex: 1; padding: 13px 8px; margin-left: 0; } }
+@media (max-width: 640px) { .tab-game { padding: 12px 6px; gap: 6px; } }

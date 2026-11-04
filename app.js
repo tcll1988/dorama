@@ -203,7 +203,10 @@
       <a class="tab ${v === view ? 'active' : ''}" href="${url(lesson.id, v)}" ${v === view ? 'aria-current="page"' : ''}>
         ${icon(TAB_ICONS[v])}${escape(T.tabs[v])}<small>${v === 'grammar' ? lesson.grammar.length : itemsFor(lesson, v).length}</small>
       </a>`).join('');
-    return `<nav class="tabs" aria-label="学習メニュー">${tabs}</nav>`;
+    // 「ゲーム」：単語で遊ぶ練習ゲーム（別ページ game/index.html。本文・単語・文法のタブとは別）
+    const game = `
+      <a class="tab-game" href="game/index.html?lesson=${lesson.id}&amp;voice=${prefs.voice}">${icon(TAB_ICONS.words)}${escape(T.tabs.game || 'ゲーム')}</a>`;
+    return `<nav class="tabs" aria-label="学習メニュー">${tabs}${game}</nav>`;
   }
 
   // 显示设置栏：ピンイン / 日本語訳 / スピード

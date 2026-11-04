@@ -71,7 +71,8 @@ window.DRAMA_CONFIG = {
     tabs: {
       reading: '本文',
       words:   '単語',
-      grammar: '文法'
+      grammar: '文法',
+      game:    'ゲーム'
     },
 
     // 本文页

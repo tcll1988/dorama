@@ -14,6 +14,9 @@ PAGE_FILES = [
     "reading-alignment.js", "manifest.webmanifest",
     "voice-data.js", "grammar-guide.js",
 ]
+# 単語ゲーム（game/ 以下の全ファイル）
+PAGE_FILES += sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "game").rglob("*")
+                     if p.is_file() and p.suffix in {".html", ".js", ".css"})
 
 
 def page_audio():

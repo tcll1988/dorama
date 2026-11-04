@@ -50,6 +50,8 @@ def main():
     files = ["index.html", "app.js", "app.css", "config.js", "course-data.js",
              "reading-alignment.js", "voice-data.js", "grammar-guide.js", "manifest.webmanifest"]
     files += sorted(path.relative_to(ROOT).as_posix() for path in (ROOT / "icons").glob("*.png"))
+    files += sorted(path.relative_to(ROOT).as_posix() for path in (ROOT / "game").rglob("*")
+                    if path.is_file() and path.suffix in {".html", ".js", ".css"})
     files += audio
 
     def check(relative):
