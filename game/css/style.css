@@ -1,7 +1,7 @@
 :root{--ink:#1b1b2f;--paper:#fff8e7;--red:#e63946;--gold:#ffd166;--green:#2a9d8f;--blue:#457b9d;--shadow:4px 4px 0 var(--ink)}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:#2b2d42;color:var(--ink);font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic","Meiryo",sans-serif;-webkit-tap-highlight-color:transparent}
-body{background-image:linear-gradient(45deg,#30324a 25%,transparent 25%,transparent 75%,#30324a 75%),linear-gradient(45deg,#30324a 25%,transparent 25%,transparent 75%,#30324a 75%);background-size:16px 16px;background-position:0 0,8px 8px}
+html,body{margin:0;height:100%;background:#1e3250;color:var(--ink);font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic","Meiryo",sans-serif;-webkit-tap-highlight-color:transparent}
+body{background-image:linear-gradient(180deg,#152944 0%,#233a5e 100%);background-attachment:fixed}
 #app{max-width:560px;margin:0 auto;min-height:100%;background:var(--paper);position:relative;box-shadow:0 0 0 4px var(--ink);overflow:hidden}
 .screen{display:none;min-height:100vh;min-height:100dvh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 .screen.active{display:flex;flex-direction:column}
@@ -168,3 +168,17 @@ body.projector .choice .k{display:block!important;font-size:18px;opacity:.8}
 .choices:not(.answered) .cpy.after{visibility:hidden}
 .choices.n3 .choice:last-child{grid-column:1/-1}
 .tone-play{min-height:44px;min-width:44px;vertical-align:middle;margin-left:6px}
+/* ---- 教材ブリッジ＆現在の課クイックスタート ---- */
+.study-bridge{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;background:#152944;color:#fff;border-bottom:3px solid var(--ink);font-size:14px}
+.bridge-brand{display:inline-flex;align-items:center;gap:8px;font-weight:800;letter-spacing:.05em}
+.bridge-brand b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:6px;background:#2456a6;color:#fff;font-size:15px;font-weight:700}
+.bridge-brand small{font-weight:500;color:#b9c5dc;font-size:12px}
+.bridge-back{margin:0!important;padding:6px 12px!important;background:#2456a6;color:#fff!important;border-radius:6px;font-size:13px!important;text-decoration:none;white-space:nowrap}
+.bridge-back:hover{background:#1b4485}
+.lesson-direct-box{margin:12px 24px 4px;padding:14px 16px;background:#fff;border:3px solid var(--ink);box-shadow:var(--shadow);text-align:left;display:flex;flex-direction:column;gap:6px}
+.lesson-direct-box[hidden]{display:none}
+.direct-eyebrow{font-size:12px;font-weight:800;color:#2456a6}
+.direct-title{font-size:20px;font-weight:900;color:var(--ink);line-height:1.3}
+.direct-words{font-size:13px;color:#3d4a5d;line-height:1.5;margin-bottom:4px}
+.focus-pill{display:inline-block;background:#2456a6;color:#fff;font-size:11px;font-weight:700;padding:1px 6px;margin-left:4px}
+.stage-card.focus{background:#eef4ff;outline:4px solid #2456a6;outline-offset:1px}

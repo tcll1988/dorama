@@ -27,6 +27,7 @@
   const grammarGuide = window.DRAMA_GRAMMAR_GUIDE;
   const VIEWS = ['reading', 'words', 'grammar'];
   const STORAGE_KEY = 'drama-preferences';
+  const PROGRESS_KEY = 'drama-progress-v1';
 
 
   /* ============================================================
@@ -50,6 +51,7 @@
   const ICONS = {
     book:   'M3 4h6a4 4 0 0 1 3 1 4 4 0 0 1 3-1h6v15h-6a4 4 0 0 0-3 1 4 4 0 0 0-3-1H3V4Zm9 1v15',
     words:  'M4 4h16v16H4zM8 9h8M8 13h5M8 17h3',
+    game:   'M6 9h12a4 4 0 0 1 3.8 5.2l-1.1 3.4a2.5 2.5 0 0 1-4.2.9L14.5 16h-5l-2 2.5a2.5 2.5 0 0 1-4.2-.9L2.2 14.2A4 4 0 0 1 6 9Zm2 2v3m-1.5-1.5h3m6.5-.5h.01m2 2h.01',
     arrow:  'M4 12h15m-6-6 6 6-6 6',
     play:   'm8 5 11 7-11 7V5Z',
     pause:  'M8 5v14M16 5v14',
@@ -58,30 +60,224 @@
     close:  'm6 6 12 12M6 18 18 6',
     bulb:   'M8 16a7 7 0 1 1 8 0v3H8v-3Zm1 6h6'
   };
-  const TAB_ICONS = { reading: 'book', words: 'words', grammar: 'bulb' };
+  const TAB_ICONS = { reading: 'book', words: 'words', grammar: 'bulb', game: 'game' };
   const icon = name =>
     `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[name] || ICONS.book}"/></svg>`;
 
   const speedLabel = value => (config.speeds.find(s => s.value === value) || { label: value + '×' }).label;
+  const repeatOptions = config.repeats || [
+    { value: 1, label: '1回' },
+    { value: 3, label: '3回' },
+    { value: 5, label: '5回' },
+    { value: 0, label: '∞' }
+  ];
+  const pauseOptions = config.pauses || [
+    { value: false, label: 'なし' },
+    { value: true,  label: 'あり' }
+  ];
+  const repeatLabel = value => (repeatOptions.find(r => r.value === value) || repeatOptions[0]).label;
 
 
   /* ============================================================
-   * 2. 设置的保存与读取（ピンイン・日本語訳・スピード）
+   * 1b. 声調・発音ヘルパー（零基础初学者向けの声調折れ線と日本語発音ヒント）
+   * ============================================================ */
+
+  const TONE_META = {
+    1: { num: '1声', name: '高く平ら', desc: '高い音をまっすぐキープ', svg: '<path d="M4 7 L36 7" stroke="#2456a6" stroke-width="3" stroke-linecap="round"/>' },
+    2: { num: '2声', name: '下から上げる', desc: '「えっ？」と聞き返すように上げる', svg: '<path d="M4 21 L36 7" stroke="#18744e" stroke-width="3" stroke-linecap="round"/>' },
+    3: { num: '3声', name: '低く抑える', desc: '低い音に落として少し上げる', svg: '<path d="M4 13 L18 23 L36 11" stroke="#b66900" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>' },
+    4: { num: '4声', name: '上から下げる', desc: '上から一気に強く振り下ろす', svg: '<path d="M4 6 L36 23" stroke="#c93b2b" stroke-width="3" stroke-linecap="round"/>' },
+    0: { num: '軽声', name: '軽く添える', desc: '力を抜いて短く軽く置く', svg: '<circle cx="20" cy="15" r="3.5" fill="#647087"/>' }
+  };
+
+  function detectTone(py) {
+    const s = String(py || '');
+    if (/[āēīōūǖĀĒĪŌŪǕ]/.test(s)) return 1;
+    if (/[áéíóúǘÁÉÍÓÚǗ]/.test(s)) return 2;
+    if (/[ǎěǐǒǔǚǍĚǏǑǓǙ]/.test(s)) return 3;
+    if (/[àèìòùǜÀÈÌÒÙǛ]/.test(s)) return 4;
+    return 0;
+  }
+
+  function toneSvg(tone) {
+    const meta = TONE_META[tone] || TONE_META[0];
+    return `<svg class="tone-curve tone-${tone}" viewBox="0 0 40 28" aria-hidden="true">
+      <line x1="2" y1="6" x2="38" y2="6" stroke="#e3e8f0" stroke-width="1" stroke-dasharray="2 2"/>
+      <line x1="2" y1="22" x2="38" y2="22" stroke="#e3e8f0" stroke-width="1" stroke-dasharray="2 2"/>
+      ${meta.svg}
+    </svg>`;
+  }
+
+  // 解析单句中的音节与日本人初学者常见发音难点
+  function analyzePronunciation(line) {
+    const entry = audioEntry(line);
+    const chars = [];
+    if (entry && Array.isArray(entry.words)) {
+      entry.words.forEach(w => {
+        if (!w.punctuation && Array.isArray(w.chars)) {
+          w.chars.forEach(c => chars.push({ ch: c.ch, py: c.py, tone: detectTone(c.py) }));
+        }
+      });
+    } else if (line.ch) {
+      const pys = String(line.py || '').trim().split(/\s+/).filter(Boolean);
+      [...line.ch].filter(c => !/[，。！？、；：“”‘’（）…—\s]/.test(c)).forEach((ch, idx) => {
+        const py = pys[idx] || '';
+        chars.push({ ch, py, tone: detectTone(py) });
+      });
+    }
+
+    const tips = [];
+    const seen = new Set();
+    const addTip = (key, title, body) => {
+      if (!seen.has(key)) { seen.add(key); tips.push({ title, body }); }
+    };
+
+    // 检查 3声 + 3声 变调
+    for (let i = 0; i < chars.length - 1; i++) {
+      if (chars[i].tone === 3 && chars[i + 1].tone === 3) {
+        addTip('sandhi3', `3声＋3声の連続（${chars[i].ch}${chars[i + 1].ch}）`,
+          `「${chars[i].ch}（${chars[i].py}）」の後ろに同じ3声が続くため、前の「${chars[i].ch}」は第2声（↗ 下から上げる）のように発音すると自然につながります。`);
+      }
+    }
+
+    for (let i = 0; i < chars.length; i++) {
+      const { ch, py, tone } = chars[i];
+      const low = String(py || '').toLowerCase();
+      const plain = low.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+      if ((ch === '不' || ch === '一') && chars[i + 1]?.tone === 4) {
+        addTip('bu-yi-4', `「${ch}」の声調変化（後ろが4声）`,
+          `後ろに強く下げる第4声（${chars[i + 1].ch}）が来るため、「${ch}」は下から上げる第2声（↗）で読みます。`);
+      }
+      if (/^(zh|ch|sh|r)/.test(plain)) {
+        addTip('retroflex', `そり舌音 zh / ch / sh / r（${ch}：${py}）`,
+          `舌先を少し後ろ（上あごのくぼみあたり）に浮かせて発音します。日本語の「ジ・チ・シ・リ」より奥で響かせるのがコツです。`);
+      }
+      if (/^(j|q|x)/.test(plain)) {
+        addTip('jqx', `舌面音 j / q / x（${ch}：${py}）`,
+          `舌先を「下の歯の裏」に軽くつけたまま、口を横に引いて発音します（${plain.startsWith('q') ? 'q は息を強く吐き出します' : '舌先を上に浮かさないのがポイントです'}）。`);
+      }
+      if (/^(p|t|k|c|ch|q)/.test(plain)) {
+        addTip('aspirated', `息を強く出す音（有気音）（${ch}：${py}）`,
+          `口の前にティッシュをかざすと揺れるくらい、「息」を強く吐き出しながら発音します。`);
+      }
+      if (/[üǖǘǚǜ]/.test(low) || /^(yu|ju|qu|xu)/.test(plain)) {
+        addTip('umlaut', `口を丸める「ü」の音（${ch}：${py}）`,
+          `唇を「ウ」の形に丸く突き出したまま動かさずに、「イ」と声を出します。`);
+      }
+      if (/^(h|g|k|zh|ch|sh|r|l|d|t|n|m|z|c|s)?e$/.test(plain) && tone !== 0 && ch !== '耶') {
+        addTip('vowel-e', `母音「e」の発音（${ch}：${py}）`,
+          `日本語の「エ」ではなく、口をあまり横に開けずに、喉の奥で「ウ」と「オ」の間の音を出すときれいに聞こえます。`);
+      }
+      if (/r$/.test(plain) && plain.length > 2) {
+        addTip('erhua', `儿化音（-r）（${ch}：${py}）`,
+          `音の最後に舌先をくるっと上あごの方へ巻き上げて添えます（英語の r に似た響きです）。`);
+      }
+    }
+
+    if (!tips.length) {
+      addTip('general-tone', '声調（音の高低）のコツ',
+        '日本語よりも音の高低差をはっきりつけましょう。特に第1声（高くキープ）と第4声（上から一気に下げる）を意識すると中国語らしく響きます。');
+    }
+
+    return { chars, tips };
+  }
+
+  function pronPanelHtml(line, index) {
+    const { chars, tips } = analyzePronunciation(line);
+    const charBoxes = chars.map(c => {
+      const meta = TONE_META[c.tone] || TONE_META[0];
+      return `<div class="tone-box">
+        <span class="tone-char" lang="zh-Hans">${escape(c.ch)}</span>
+        <span class="tone-py" lang="zh-Latn">${escape(c.py)}</span>
+        ${toneSvg(c.tone)}
+        <span class="tone-tag tone-tag-${c.tone}">${escape(meta.num)}</span>
+      </div>`;
+    }).join('');
+    const tipItems = tips.map(t => `<li><b>${escape(t.title)}</b><span>${escape(t.body)}</span></li>`).join('');
+    return `
+      <div class="pron-panel" id="pron-panel-${index}" hidden>
+        <div class="pron-panel-head">
+          <span>${escape(T.toneBarLabel || '声調の高低ライン')}</span>
+          <button type="button" class="pron-more-link" data-action="pron-guide">${escape(T.pronGuideBtn)} →</button>
+        </div>
+        <div class="tone-strip">${charBoxes}</div>
+        <ul class="pron-tips-list">${tipItems}</ul>
+      </div>`;
+  }
+
+  function pronDialogHtml() {
+    const toneCards = [1, 2, 3, 4, 0].map(t => {
+      const m = TONE_META[t];
+      const ex = t === 1 ? '高 (gāo) / 妈 (mā)' : t === 2 ? '忙 (máng) / 茶 (chá)' : t === 3 ? '你 (nǐ) / 好 (hǎo)' : t === 4 ? '是 (shì) / 去 (qù)' : '吗 (ma) / 呢 (ne)';
+      return `<div class="guide-tone-card">
+        <div class="guide-tone-top">
+          <span class="tone-tag tone-tag-${t}">${escape(m.num)}</span>
+          <b>${escape(m.name)}</b>
+        </div>
+        ${toneSvg(t)}
+        <p>${escape(m.desc)}</p>
+        <small lang="zh-Hans">例：${escape(ex)}</small>
+      </div>`;
+    }).join('');
+
+    return `
+      <div class="dialog-head">
+        <h2 id="pron-title">${escape(T.pronGuideTitle || 'はじめての発音・声調ガイド')}</h2>
+        <button type="button" class="icon-button" data-action="pron-close" aria-label="${escape(T.closeDialog)}">${icon('close')}</button>
+      </div>
+      <p class="pron-dialog-intro">中国語は「音の高低（4つの声調）」と「息の出し方・舌の位置」をつかむと、1年生・初学者でも自信を持って声に出せるようになります。</p>
+      <h3 class="pron-subhead">1. 4つの声調と軽声（音の高低イメージ）</h3>
+      <div class="guide-tone-grid">${toneCards}</div>
+      <h3 class="pron-subhead">2. 日本人が最初に迷いやすい6つのポイント</h3>
+      <ul class="guide-sound-list">
+        <li><b>3声＋3声の連続（例：你好 nǐ hǎo）</b><p>3声が2つ続くとき、前の3声は「第2声（↗ 下から上げる）」のように「ニー↗・ハオ↘」と読むとスムーズに発音できます。</p></li>
+        <li><b>zh / ch / sh / r（そり舌音：是 shì・吃 chī・日本 Rìběn）</b><p>舌先を少し後ろ（上あごの奥のくぼみ）に浮かせて「ヂ・チ・シ・リ」と出します。</p></li>
+        <li><b>j / q / x（舌面音：去 qù・谢谢 xièxie・好き xǐhuan）</b><p>舌先を「下の歯の裏」につけて、口を横に引いて発音します。</p></li>
+        <li><b>息を強く出す有気音（p / t / k / c / ch / q）</b><p>「他 tā」「看 kàn」「去 qù」などは、口の前でティッシュが揺れるくらい強く息を吐き出します。</p></li>
+        <li><b>ü（yu / ju / qu / xu：去 qù・留学 liúxué）</b><p>口を「ウ」のように丸く突き出したまま動かさず、「イ」と声を出します。</p></li>
+        <li><b>単母音「e」（喝 hē・和 hé・个 gè）</b><p>日本語の「エ」ではなく、口をあまり開けずに喉の奥で「ウ」と「オ」の間の音を出します。</p></li>
+      </ul>
+      <p class="local-note">各文の「💡 発音のコツ」ボタンを押すと、その文の1字ずつの声調折れ線と発音ポイントが表示されます。</p>
+      <button type="button" class="primary" data-action="pron-close">${escape(T.helpClose)}</button>`;
+  }
+
+
+  /* ============================================================
+   * 2. 设置与学习进度的保存与读取
    *    保存在浏览器的 localStorage 里；无法保存时照常使用。
    * ============================================================ */
 
-  const prefs = { py: true, jp: true, speed: config.defaultSpeed, voice: 'female' };
+  const prefs = {
+    py: true,
+    jp: true,
+    speed: config.defaultSpeed,
+    voice: 'female',
+    repeat: config.defaultRepeat ?? 1,
+    pause: config.defaultPause ?? false
+  };
+  const progress = { lastLesson: 0, lastView: 'reading', counts: {} };
   let canSave = true;
 
   function loadPrefs() {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-      if (!saved || typeof saved !== 'object') return;
-      for (const key of ['py', 'jp']) {
-        if (typeof saved[key] === 'boolean') prefs[key] = saved[key];
+      if (saved && typeof saved === 'object') {
+        for (const key of ['py', 'jp', 'pause']) {
+          if (typeof saved[key] === 'boolean') prefs[key] = saved[key];
+        }
+        if (config.speeds.some(s => s.value === saved.speed)) prefs.speed = saved.speed;
+        if (['male', 'female'].includes(saved.voice)) prefs.voice = saved.voice;
+        if (repeatOptions.some(r => r.value === saved.repeat)) prefs.repeat = saved.repeat;
       }
-      if (config.speeds.some(s => s.value === saved.speed)) prefs.speed = saved.speed;
-      if (['male', 'female'].includes(saved.voice)) prefs.voice = saved.voice;
+      const savedProg = JSON.parse(localStorage.getItem(PROGRESS_KEY) || 'null');
+      if (savedProg && typeof savedProg === 'object') {
+        if (Number.isInteger(savedProg.lastLesson) && savedProg.lastLesson >= 1 && savedProg.lastLesson <= course.length) {
+          progress.lastLesson = savedProg.lastLesson;
+        }
+        if (VIEWS.includes(savedProg.lastView)) progress.lastView = savedProg.lastView;
+        if (savedProg.counts && typeof savedProg.counts === 'object') progress.counts = { ...savedProg.counts };
+      }
     } catch {
       canSave = false;
     }
@@ -93,6 +289,68 @@
     } catch {
       if (canSave) notify(T.msgCannotSave);
       canSave = false;
+    }
+  }
+
+  function saveProgress() {
+    try {
+      localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
+    } catch {
+      /* localStorage が使えない環境ではメモリ上のみ保持 */
+    }
+  }
+
+  function lessonStats(targetLesson) {
+    const items = [...(targetLesson.reading || []), ...(targetLesson.words || [])];
+    const total = items.length;
+    const done = items.filter(item => (progress.counts[item.id] || 0) > 0).length;
+    const mastered = items.filter(item => (progress.counts[item.id] || 0) >= 3).length;
+    return { done, total, mastered };
+  }
+
+  function viewStats(targetLesson, targetView) {
+    const items = itemsFor(targetLesson, targetView);
+    const total = items.length;
+    const done = items.filter(item => (progress.counts[item.id] || 0) > 0).length;
+    return { done, total };
+  }
+
+  function recordListen(item) {
+    if (!item?.id) return;
+    progress.counts[item.id] = (progress.counts[item.id] || 0) + 1;
+    if (lesson) {
+      progress.lastLesson = lesson.id;
+      progress.lastView = view;
+    }
+    saveProgress();
+    updateProgressUI(item.id);
+  }
+
+  function listenBadgeHtml(item) {
+    const count = progress.counts[item?.id] || 0;
+    const cls = count >= 3 ? 'is-mastered' : count > 0 ? 'is-listened' : 'is-empty';
+    const text = count > 0 ? (count >= 3 ? '★ ' : '♪ ') + fill(T.timesListened || '{n}回', { n: count }) : '';
+    return `<span class="listen-badge ${cls}" data-listen-id="${escape(item?.id || '')}">${escape(text)}</span>`;
+  }
+
+  function updateProgressUI(itemId) {
+    if (itemId) {
+      const count = progress.counts[itemId] || 0;
+      $$(`[data-listen-id="${itemId}"]`).forEach(badge => {
+        badge.className = `listen-badge ${count >= 3 ? 'is-mastered' : count > 0 ? 'is-listened' : 'is-empty'}`;
+        badge.textContent = count > 0 ? (count >= 3 ? '★ ' : '♪ ') + fill(T.timesListened || '{n}回', { n: count }) : '';
+      });
+    }
+    const summaryEl = $('#view-progress-summary');
+    if (summaryEl && lesson) {
+      const vs = viewStats(lesson, view);
+      summaryEl.textContent = vs.done > 0 ? ' · ' + fill(T.listenedCount || '聞いた数 {done}/{total}', vs) : '';
+    }
+    const sidebarEl = $('#sidebar');
+    if (sidebarEl && lesson) {
+      const wasOpen = sidebarEl.classList.contains('open');
+      sidebarEl.innerHTML = sidebarHtml();
+      sidebarEl.classList.toggle('open', wasOpen);
     }
   }
 
@@ -150,14 +408,33 @@
 
   // 左侧课程列表
   function sidebarHtml() {
-    const links = course.map(l => `
+    const resumeLesson = progress.lastLesson >= 1 && progress.lastLesson <= course.length ? progress.lastLesson : 0;
+    const resumeBanner = resumeLesson && resumeLesson !== lesson?.id
+      ? `<a class="resume-banner" href="${url(resumeLesson, progress.lastView || 'reading')}">
+          <span class="resume-text">${escape(fill(T.resumeLabel || '前回の続き：第{n}課', { n: resumeLesson }))}</span>
+          <span class="resume-arrow" aria-hidden="true">→</span>
+        </a>`
+      : '';
+    const links = course.map(l => {
+      const st = lessonStats(l);
+      let badge = '';
+      if (st.total > 0 && st.done >= st.total) {
+        badge = `<span class="lesson-prog is-done" title="本文・単語をひと通り聞きました">${st.mastered >= st.total ? '★ ' : '✓ '}${escape(T.doneBadge || '完了')}</span>`;
+      } else if (st.done > 0) {
+        badge = `<span class="lesson-prog is-partial" title="聞いた数 ${st.done}/${st.total}">${st.done}/${st.total}</span>`;
+      } else if (l.id === resumeLesson && l.id !== lesson?.id) {
+        badge = `<span class="lesson-prog is-last">${escape(T.lastBadge || '前回')}</span>`;
+      }
+      return `
       <a class="lesson-link ${l.id === lesson.id ? 'active' : ''}" href="${url(l.id)}" ${l.id === lesson.id ? 'aria-current="page"' : ''}>
         <span class="lesson-number">${pad(l.id)}</span>
-        <span>
+        <span class="lesson-info">
           <span class="lesson-name" lang="zh-Hans">${escape(l.title)}</span>
           <span class="lesson-jp">${escape(l.japanese)}</span>
         </span>
-      </a>`).join('');
+        ${badge}
+      </a>`;
+    }).join('');
     return `
       <a class="brand" href="${url(1)}">
         <span class="brand-mark" lang="zh-Hans">${escape(T.brandMark)}</span>
@@ -167,6 +444,7 @@
         </span>
       </a>
       <div class="course-label"><span>${escape(T.lessonList)}</span><span>${escape(fill(T.lessonCount, { total: course.length }))}</span></div>
+      ${resumeBanner}
       <nav class="lesson-nav" aria-label="${escape(T.lessonList)}">${links}</nav>
       <div class="sidebar-bottom"><b aria-hidden="true">●</b> ${escape(T.sidebarNote)}</div>`;
   }
@@ -178,7 +456,12 @@
         <span class="menu-icon" aria-hidden="true"></span>
       </button>
       <div class="crumb"><span class="crumb-site">${escape(T.siteTitle)}</span><span class="crumb-sep" aria-hidden="true">/</span><span id="crumb-lesson"></span></div>
-      <button class="help-button" data-action="help" aria-label="${escape(T.help)}"><span class="help-mark" aria-hidden="true">?</span><span class="help-label">${escape(T.help)}</span></button>`;
+      <div class="topbar-actions">
+        <button type="button" class="pron-guide-button" data-action="pron-guide" aria-label="${escape(T.pronGuideBtn || '発音・声調のコツ')}">
+          <span class="pron-guide-icon" aria-hidden="true">♪</span><span class="pron-guide-label">${escape(T.pronGuideBtn || '発音・声調のコツ')}</span>
+        </button>
+        <button class="help-button" data-action="help" aria-label="${escape(T.help)}"><span class="help-mark" aria-hidden="true">?</span><span class="help-label">${escape(T.help)}</span></button>
+      </div>`;
   }
 
   // 课标题
@@ -203,14 +486,14 @@
       <a class="tab ${v === view ? 'active' : ''}" href="${url(lesson.id, v)}" ${v === view ? 'aria-current="page"' : ''}>
         ${icon(TAB_ICONS[v])}${escape(T.tabs[v])}<small>${v === 'grammar' ? lesson.grammar.length : itemsFor(lesson, v).length}</small>
       </a>`).join('');
-    // 「ゲーム」：単語で遊ぶ練習ゲーム（別ページ game/index.html。本文・単語・文法のタブとは別）
+    // 「ゲーム」：単語で遊ぶゲーム（別ページ game/index.html。現在の課のステージへ直結）
     const game = `
-      <a class="tab-game" href="game/index.html?lesson=${lesson.id}&amp;voice=${prefs.voice}">${icon(TAB_ICONS.words)}${escape(T.tabs.game || 'ゲーム')}</a>`;
+      <a class="tab-game" href="game/index.html?lesson=${lesson.id}&amp;voice=${prefs.voice}" title="第${lesson.id}課の単語ゲームを開く">${icon('game')}${escape(T.tabs.game || 'ゲーム')}<small class="game-lesson-pill">第${lesson.id}課</small></a>`;
     return `<nav class="tabs" aria-label="学習メニュー">${tabs}${game}</nav>`;
   }
 
-  // 显示设置栏：ピンイン / 日本語訳 / スピード
-  // 三项都用同一种「分段按钮」，外观和用法一致。
+  // 显示设置栏：ピンイン / 日本語訳 / スピード / くり返し / 読む間
+  // 同一种「分段按钮」，外观和用法一致。
   // 每个按钮带 data-action="set-pref"、data-pref（设置名）、data-value（值）。
   function settingHtml(key, title, options) {
     const buttons = options.map(o => `
@@ -230,6 +513,8 @@
         ${settingHtml('py', T.pinyin, showHide)}
         ${settingHtml('jp', T.japanese, showHide)}
         ${settingHtml('speed', T.speed, config.speeds)}
+        ${settingHtml('repeat', T.repeatCount || 'くり返し', repeatOptions)}
+        ${settingHtml('pause', T.shadowGap || '読む間', pauseOptions)}
         ${view === 'reading' ? '' : settingHtml('voice', T.voice, [
           { value: 'female', label: T.femaleVoice }, { value: 'male', label: T.maleVoice }
         ])}
@@ -255,10 +540,18 @@
     const speakerName = line.speaker || line.dialogueRole;
     const speaker = speakerName
       ? `<span class="speaker ${student ? 'speaker-student' : 'speaker-partner'}">${escape(speakerName)}</span>` : '';
+    const metaRow = `
+      <div class="sentence-meta">
+        ${speaker}
+        ${listenBadgeHtml(line)}
+        <button type="button" class="pron-chip" data-action="toggle-pron" data-index="${i}" aria-expanded="false" aria-controls="pron-panel-${i}">
+          <span aria-hidden="true">💡</span>${escape(T.pronTipBtn || '発音のコツ')}
+        </button>
+      </div>`;
     return `
       <article class="sentence" data-segment="${i}">
         <span class="sentence-num">${pad(i + 1)}</span>
-        <div>${speaker}${alignedTextHtml(line)}${line.jp ? `<p class="jp">${escape(line.jp)}</p>` : ''}</div>
+        <div>${metaRow}${alignedTextHtml(line)}${line.jp ? `<p class="jp">${escape(line.jp)}</p>` : ''}${pronPanelHtml(line, i)}</div>
         <button type="button" class="icon-button line-play" data-action="play-line" data-index="${i}"
           aria-label="${escape(fill(T.playLine, { n: i + 1, title: line.ch }))}" ${audioEntry(line) ? '' : 'disabled'}>${icon('play')}</button>
         ${audioEntry(line) ? '' : `<small class="missing-audio">${escape(T.noAudio)}</small>`}
@@ -290,6 +583,7 @@
         <section class="panel guide-card">
           <h3>${icon('bulb')}${escape(T.hintTitle)}</h3>
           <ol class="guide-list">${T.hints.map((h, i) => `<li><span class="step-badge">${i + 1}</span>${escape(h)}</li>`).join('')}</ol>
+          <button type="button" class="secondary wide rail-pron-btn" data-action="pron-guide">♪ ${escape(T.pronGuideBtn || '発音・声調のコツ')}</button>
           <p class="tip"><b>${escape(t.tipTitle)}</b><br>${escape(t.tipBody)}</p>
         </section>
       </aside>`;
@@ -351,6 +645,8 @@
     const isWords = view === 'words';
     const nextView = isWords ? 'grammar' : view === 'grammar' ? 'reading' : 'words';
     const items = itemsFor(lesson, view);
+    const vs = viewStats(lesson, view);
+    const progText = vs.done > 0 ? ' · ' + fill(T.listenedCount || '聞いた数 {done}/{total}', vs) : '';
     return `
       <div class="study-layout ${view === 'grammar' ? 'grammar-layout' : ''}">
         <section class="panel">
@@ -358,7 +654,7 @@
             <div><h2>${escape(t.heading)}</h2><p>${escape(t.intro)}</p></div>
             ${view === 'grammar'
               ? `<button class="secondary" data-action="play-all">${icon('play')}${escape(t.playAll)}</button>`
-              : `<span class="count-label">${escape(fill(t.count, { n: items.length }))}</span>`}
+              : `<span class="count-label">${escape(fill(t.count, { n: items.length }))}<span id="view-progress-summary">${escape(progText)}</span></span>`}
           </div>
           ${view === 'grammar' ? grammarSettingsHtml() : toolbarHtml()}
           ${view === 'grammar' ? grammarHtml(items) :
@@ -391,7 +687,10 @@
         <button type="button" class="icon-button" data-action="help-close" aria-label="${escape(T.closeDialog)}">${icon('close')}</button>
       </div>
       <ol class="help-steps">${T.helpSteps.map(s => `<li><b>${escape(s.title)}</b><p>${escape(s.body)}</p></li>`).join('')}</ol>
-      <p class="local-note">${escape(T.helpNote)}</p>
+      <div class="help-footer-row">
+        <p class="local-note">${escape(T.helpNote)}</p>
+        <button type="button" class="text-reset-btn" data-action="reset-progress">${escape(T.resetProgress || '学習記録をリセット')}</button>
+      </div>
       <button type="button" class="primary" data-action="help-close">${escape(T.helpClose)}</button>`;
   }
 
@@ -402,13 +701,19 @@
     const start = player.range?.start ?? 0;
     const end = player.range?.end ?? player.queue.length - 1;
     const last = player.index >= end;
+    const repInfo = prefs.repeat === 0
+      ? fill(T.repeatLoopStep || '（{current}回目・∞）', { current: player.repCount })
+      : prefs.repeat > 1
+        ? fill(T.repeatStep || '（{current}/{total}回目）', { current: player.repCount, total: prefs.repeat })
+        : '';
     return `
       <button type="button" class="icon-button play-main" data-action="player-toggle" aria-label="${escape(player.playing ? T.pause : T.play)}">${icon(player.playing ? 'pause' : 'play')}</button>
       <div class="player-label">
         <b lang="zh-Hans">${escape(item.ch)}</b>
-        <small>${escape(mode)} · ${player.index - start + 1} / ${end - start + 1}</small>
-        ${audioEntry(item) ? '<span id="word-position" class="word-position"></span>' : ''}
+        <small>${escape(mode)}${escape(repInfo)} · ${player.index - start + 1} / ${end - start + 1}</small>
+        ${audioEntry(item) ? `<span id="word-position" class="word-position">${player.inGap ? escape(T.shadowPrompt || '🗣️ まねして声に出してみよう…') : ''}</span>` : ''}
       </div>
+      <button type="button" class="repeat-cycle ${prefs.repeat !== 1 ? 'is-active' : ''}" data-action="repeat-cycle" aria-label="${escape(fill(T.changeRepeat || 'くり返し（いま {repeat}）', { repeat: repeatLabel(prefs.repeat) }))}">↻ ${escape(repeatLabel(prefs.repeat))}</button>
       <button type="button" class="speed-cycle" data-action="speed-cycle" aria-label="${escape(fill(T.changeSpeed, { speed: speedLabel(prefs.speed) }))}">${escape(speedLabel(prefs.speed))}</button>
       <button type="button" class="icon-button repeat" data-action="player-repeat" aria-label="${escape(T.repeat)}">${icon('repeat')}</button>
       <button type="button" class="icon-button" data-action="player-next" aria-label="${escape(T.next)}" ${last ? 'disabled' : ''}>${icon('arrow')}</button>
@@ -434,7 +739,10 @@
     document.body.classList.toggle('hide-py', !prefs.py);
     document.body.classList.toggle('hide-jp', !prefs.jp);
     const state = $('#grammar-settings-state');
-    if (state) state.textContent = `${prefs.voice === 'male' ? T.maleVoice : T.femaleVoice} · ${speedLabel(prefs.speed)}`;
+    if (state) {
+      const repPart = prefs.repeat !== 1 ? ` · ${repeatLabel(prefs.repeat)}` : '';
+      state.textContent = `${prefs.voice === 'male' ? T.maleVoice : T.femaleVoice} · ${speedLabel(prefs.speed)}${repPart}`;
+    }
   }
 
   function render({ keepScroll = false } = {}) {
@@ -475,11 +783,15 @@
     toastTimer = setTimeout(() => { box.textContent = ''; }, 3000);
   }
 
-  // 改变一项显示设置（ピンイン・日本語訳・スピード），并同步所有按钮
+  // 改变一项显示设置（ピンイン・日本語訳・スピード・くり返し・読む間・音声），并同步所有按钮
   function setPref(key, value) {
     if (key === 'speed') {
       if (!config.speeds.some(s => s.value === value)) return;
       if (audio) audio.playbackRate = value;
+    } else if (key === 'repeat') {
+      if (!repeatOptions.some(r => r.value === value)) return;
+    } else if (key === 'pause') {
+      if (typeof value !== 'boolean') return;
     } else if (key === 'voice') {
       if (!['male', 'female'].includes(value)) return;
       if (value === prefs.voice) return;
@@ -495,11 +807,13 @@
         const text = $(`.sentence[data-segment="${i}"] .cn`);
         if (text) text.outerHTML = alignedTextHtml(item);
       });
+      const gameTab = $('.tab-game');
+      if (gameTab && lesson) gameTab.href = `game/index.html?lesson=${lesson.id}&voice=${prefs.voice}`;
     }
     applyPrefs();
     $$(`[data-action="set-pref"][data-pref="${key}"]`).forEach(b =>
       b.setAttribute('aria-pressed', String(b.dataset.value === String(value))));
-    if (key === 'speed' && player.queue.length) updatePlayer();
+    if ((key === 'speed' || key === 'repeat') && player.queue.length) updatePlayer();
   }
 
 
@@ -509,9 +823,27 @@
    * ============================================================ */
 
   let audio;
-  const player = { queue: [], index: 0, continuous: false, playing: false, session: 0, range: null };
+  const player = {
+    queue: [],
+    index: 0,
+    continuous: false,
+    playing: false,
+    session: 0,
+    range: null,
+    repCount: 1,
+    gapTimer: null,
+    inGap: false
+  };
   let followFrame = null;
   let currentWord = null;
+
+  function clearGapTimer() {
+    if (player.gapTimer !== null) {
+      clearTimeout(player.gapTimer);
+      player.gapTimer = null;
+    }
+    player.inGap = false;
+  }
 
   function clearWord() {
     if (currentWord) {
@@ -520,7 +852,7 @@
       currentWord = null;
     }
     const label = $('#word-position');
-    if (label) label.textContent = '';
+    if (label && !player.inGap) label.textContent = '';
   }
 
   function cancelFollow() {
@@ -532,6 +864,11 @@
 
   // 根据播放时间找到正在读的词并高亮
   function syncWord() {
+    if (player.inGap) {
+      const label = $('#word-position');
+      if (label) label.textContent = T.shadowPrompt || '🗣️ まねして声に出してみよう…';
+      return;
+    }
     const alignment = audioEntry(player.queue[player.index]);
     if (!alignment) { clearWord(); return; }
     const time = audio.currentTime;
@@ -570,6 +907,7 @@
   function stopAudio() {
     if (!audio) return;
     player.session++;
+    clearGapTimer();
     cancelFollow();
     clearWord();
     audio.pause();
@@ -577,16 +915,18 @@
     audio.load();
     player.queue = [];
     player.playing = false;
+    player.repCount = 1;
     $('#player').hidden = true;
     document.body.classList.remove('has-player');
     $$('.is-playing').forEach(el => el.classList.remove('is-playing'));
     $$('.line-play').forEach(b => { b.innerHTML = icon('play'); });
   }
 
-  // items: 句子数组   start: 从第几句开始   all: 是否连续播放
-  async function play(items, start, all, range = null) {
+  // items: 句子数组   start: 从第几句开始   all: 是否连续播放   isAutoRepeat: 是否同一句自动重复
+  async function play(items, start, all, range = null, isAutoRepeat = false) {
     player.session++;
     const session = player.session;
+    clearGapTimer();
     cancelFollow();
     clearWord();
     audio.pause();
@@ -594,8 +934,9 @@
     player.index = start;
     player.continuous = all;
     player.range = range;
+    player.repCount = isAutoRepeat ? (player.repCount + 1) : 1;
     const end = range?.end ?? items.length - 1;
-    if (all) while (player.index <= end && !audioEntry(items[player.index])) player.index++;
+    if (all && !isAutoRepeat) while (player.index <= end && !audioEntry(items[player.index])) player.index++;
     if (player.index > end) { stopAudio(); return; }
     const item = items[player.index];
     const entry = audioEntry(item);
@@ -607,6 +948,7 @@
     startFollow();
     try {
       await audio.play();
+      if (session === player.session) recordListen(item);
     } catch {
       if (session !== player.session) return;
       player.playing = false;
@@ -618,6 +960,12 @@
   }
 
   async function togglePause() {
+    if (player.inGap) {
+      clearGapTimer();
+      player.playing = false;
+      updatePlayer();
+      return;
+    }
     if (player.playing) {
       audio.pause();
       player.playing = false;
@@ -652,17 +1000,45 @@
     syncWord();
   }
 
-  function onAudioEnded() {
-    cancelFollow();
-    clearWord();
+  function proceedAfterClip() {
+    const targetRepeats = prefs.repeat;
+    const shouldRepeatSame = targetRepeats === 0 || player.repCount < targetRepeats;
+    if (shouldRepeatSame) {
+      play(player.queue, player.index, player.continuous, player.range, true);
+      return;
+    }
     const end = player.range?.end ?? player.queue.length - 1;
     const more = player.queue.slice(player.index + 1, end + 1).some(x => audioEntry(x));
     if (player.continuous && more) {
-      play(player.queue, player.index + 1, true, player.range);
+      play(player.queue, player.index + 1, true, player.range, false);
     } else {
       player.playing = false;
       updatePlayer();
     }
+  }
+
+  function onAudioEnded() {
+    cancelFollow();
+    clearWord();
+    const targetRepeats = prefs.repeat;
+    const shouldRepeatSame = targetRepeats === 0 || player.repCount < targetRepeats;
+    const end = player.range?.end ?? player.queue.length - 1;
+    const more = player.queue.slice(player.index + 1, end + 1).some(x => audioEntry(x));
+    if (prefs.pause && (shouldRepeatSame || (player.continuous && more))) {
+      const entry = audioEntry(player.queue[player.index]);
+      const gapMs = Math.min(4000, Math.max(1500, Math.round(((entry?.duration || 1.8) / (prefs.speed || 1)) * 1050)));
+      player.inGap = true;
+      updatePlayer();
+      const session = player.session;
+      player.gapTimer = setTimeout(() => {
+        if (session !== player.session) return;
+        player.gapTimer = null;
+        player.inGap = false;
+        proceedAfterClip();
+      }, gapMs);
+      return;
+    }
+    proceedAfterClip();
   }
 
 
@@ -678,6 +1054,36 @@
     'veil':           () => { setMenu(false); $('#menu').focus(); },
     'help':           () => { lastFocus = document.activeElement; $('#help-dialog').showModal(); },
     'help-close':     () => $('#help-dialog').close(),
+    'pron-guide':     () => {
+      lastFocus = document.activeElement;
+      const dlg = $('#pron-dialog');
+      if (dlg) {
+        if (!dlg.innerHTML) dlg.innerHTML = pronDialogHtml();
+        dlg.showModal();
+      }
+    },
+    'pron-close':     () => $('#pron-dialog')?.close(),
+    'toggle-pron':    button => {
+      const idx = button.dataset.index;
+      const panel = $(`#pron-panel-${idx}`);
+      if (!panel) return;
+      const open = panel.hidden;
+      panel.hidden = !open;
+      button.setAttribute('aria-expanded', String(open));
+      button.classList.toggle('is-open', open);
+    },
+    'reset-progress': () => {
+      progress.counts = {};
+      progress.lastLesson = lesson ? lesson.id : 1;
+      progress.lastView = view || 'reading';
+      saveProgress();
+      updateProgressUI();
+      $$('[data-listen-id]').forEach(badge => {
+        badge.className = 'listen-badge is-empty';
+        badge.textContent = '';
+      });
+      notify(T.msgResetDone || '学習記録をリセットしました。');
+    },
     'set-pref':       button => {
       const raw = button.dataset.value;
       setPref(button.dataset.pref, button.dataset.pref === 'voice' ? raw :
@@ -688,6 +1094,12 @@
       const nextSpeed = config.speeds[(i + 1) % config.speeds.length].value;
       setPref('speed', nextSpeed);
       notify(fill(T.msgSpeed, { speed: speedLabel(nextSpeed) }));
+    },
+    'repeat-cycle':   () => {
+      const i = repeatOptions.findIndex(r => r.value === prefs.repeat);
+      const nextRepeat = repeatOptions[(i + 1) % repeatOptions.length].value;
+      setPref('repeat', nextRepeat);
+      notify(fill(T.msgRepeat || 'くり返し再生：{repeat}', { repeat: repeatLabel(nextRepeat) }));
     },
     'play-line':      button => play(itemsFor(lesson, view), Number(button.dataset.index), false),
     'play-all':       () => play(itemsFor(lesson, view), 0, true),
@@ -716,6 +1128,7 @@
     applyColors();
     $('#topbar').innerHTML = topbarHtml();
     $('#help-dialog').innerHTML = helpHtml();
+    if ($('#pron-dialog')) $('#pron-dialog').innerHTML = pronDialogHtml();
     $('.skip').textContent = T.skipLink;
     $('#veil').setAttribute('aria-label', T.closeMenu);
     $('#veil').dataset.action = 'veil';
@@ -749,8 +1162,9 @@
       $('#main').scrollIntoView({ block: 'start' });
     });
     $('#help-dialog').addEventListener('close', () => lastFocus?.focus());
-    // 点对话框外的灰色区域也能关闭
     $('#help-dialog').addEventListener('click', event => { if (event.target === event.currentTarget) event.currentTarget.close(); });
+    $('#pron-dialog')?.addEventListener('close', () => lastFocus?.focus());
+    $('#pron-dialog')?.addEventListener('click', event => { if (event.target === event.currentTarget) event.currentTarget.close(); });
     document.addEventListener('keydown', event => {
       if (event.key === 'Escape' && $('#sidebar').classList.contains('open')) { setMenu(false); $('#menu').focus(); }
     });

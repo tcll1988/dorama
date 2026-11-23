@@ -574,10 +574,159 @@ dialog::backdrop { background: #15244466; backdrop-filter: blur(3px); }
 
 /* ---------- 「ゲーム」入口（タブの右端。本文・単語・文法とは別ページ） ---------- */
 .tab-game {
-  display: flex; gap: 9px; align-items: center; justify-content: center; white-space: nowrap;
+  display: flex; gap: 8px; align-items: center; justify-content: center; white-space: nowrap;
   min-height: 54px; padding: 15px; margin-bottom: -1px; margin-left: auto; border-bottom: 3px solid transparent;
   color: var(--blue); font-size: 15px; font-weight: 600;
 }
 .tab-game:hover { background: #edf2ff80; }
-@media (max-width: 990px) { .tab-game { flex: 1; padding: 13px 8px; margin-left: 0; } }
+.game-lesson-pill {
+  font: 600 11px var(--jp); background: var(--pale); color: var(--blue);
+  border: 1px solid #d4e1f7; padding: 2px 6px; border-radius: 99px;
+}
+@media (max-width: 990px) {
+  .tab-game { flex: 1; padding: 13px 8px; margin-left: 0; }
+  .game-lesson-pill { display: none; }
+}
 @media (max-width: 640px) { .tab-game { padding: 12px 6px; gap: 6px; } }
+@media (max-width: 380px) { .tab-game svg { display: none; } }
+
+/* ---------- 15. 学習進捗・反復再生・発音＆声調ガイド ---------- */
+
+/* 左サイドバー：前回の続き＆課ごとの進捗バッジ */
+.resume-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin: 0 13px 10px; padding: 9px 12px; border-radius: 8px;
+  background: var(--pale); border: 1px solid #d1e0f7; color: var(--blue-dark);
+  font-size: 12px; font-weight: 700;
+}
+.resume-banner:hover { background: #e3eeff; }
+.lesson-info { flex: 1; min-width: 0; }
+.lesson-prog {
+  flex: none; font: 700 11px/1.4 var(--jp); padding: 2px 7px; border-radius: 99px; white-space: nowrap;
+}
+.lesson-prog.is-done { background: #e5f4ee; color: #16633e; }
+.lesson-prog.is-partial { background: #eef4ff; color: var(--blue); font-family: var(--latin); }
+.lesson-prog.is-last { background: #fff4db; color: #9a5b00; }
+
+/* 顶栏：発音・声調のコツ + 使い方 */
+.topbar-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.pron-guide-button {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 38px; padding: 0 12px; border-radius: 99px;
+  background: var(--pale); border: 1px solid #d5e2f7; color: var(--blue-dark);
+  font-size: 13px; font-weight: 700; white-space: nowrap;
+}
+.pron-guide-button:hover { background: #e2edff; }
+.pron-guide-icon { font-weight: 800; color: var(--blue); }
+
+/* 右栏の発音ガイドボタン */
+.rail-pron-btn { margin-top: 14px; font-size: 13px; color: var(--blue-dark); border-color: #d5e2f7; background: #f7faff; }
+
+/* 各文の上部メタ行（話者・聞いた回数・発音のコツボタン） */
+.sentence-meta {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;
+}
+.sentence-meta .speaker { margin-bottom: 0; }
+.listen-badge {
+  display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 99px;
+  font: 700 11px/1.3 var(--jp); white-space: nowrap;
+}
+.listen-badge.is-empty { display: none; }
+.listen-badge.is-listened { background: #eef4ff; color: var(--blue); }
+.listen-badge.is-mastered { background: #e5f4ee; color: #16633e; }
+
+.pron-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  min-height: 28px; padding: 3px 10px; border-radius: 99px;
+  background: #f7f9fc; border: 1px solid var(--line); color: var(--muted);
+  font-size: 12px; font-weight: 600; white-space: nowrap;
+}
+.pron-chip:hover, .pron-chip.is-open { background: var(--pale); border-color: #c8daf5; color: var(--blue-dark); }
+
+/* 1文ごとの声調折れ線＆発音のコツ展開パネル */
+.pron-panel {
+  margin-top: 12px; padding: 14px 16px; border-radius: 10px;
+  background: #f8fafd; border: 1px solid #dce5f2;
+}
+.pron-panel[hidden] { display: none; }
+.pron-panel-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin-bottom: 10px; font-size: 12px; font-weight: 700; color: var(--muted);
+}
+.pron-more-link {
+  background: transparent; color: var(--blue); font-size: 12px; font-weight: 700; padding: 2px 4px;
+}
+.pron-more-link:hover { text-decoration: underline; }
+.tone-strip {
+  display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;
+}
+.tone-box {
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  min-width: 58px; padding: 7px 8px; border-radius: 8px;
+  background: #fff; border: 1px solid var(--line);
+}
+.tone-char { font: 600 19px/1.3 var(--cn); color: var(--navy); }
+.tone-py { font: 600 12px/1.3 var(--latin); color: var(--blue); margin-bottom: 2px; }
+.tone-curve { width: 40px; height: 26px; display: block; }
+.tone-tag {
+  font: 700 10px/1.3 var(--jp); padding: 1px 6px; border-radius: 99px; margin-top: 3px; white-space: nowrap;
+}
+.tone-tag-1 { background: #e8f0fe; color: #1d4ed8; }
+.tone-tag-2 { background: #e5f4ee; color: #16633e; }
+.tone-tag-3 { background: #fff3db; color: #9a5500; }
+.tone-tag-4 { background: #fdeaea; color: #b91c1c; }
+.tone-tag-0 { background: #edf0f5; color: #526077; }
+
+.pron-tips-list {
+  margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.75; color: var(--navy);
+}
+.pron-tips-list li { margin: 6px 0; }
+.pron-tips-list b { color: var(--blue-dark); margin-right: 6px; }
+
+/* 「はじめての発音・声調ガイド」ダイアログ */
+#pron-dialog { width: min(680px, calc(100% - 28px)); }
+.pron-dialog-intro { font-size: 14px; color: var(--muted); line-height: 1.8; margin-bottom: 16px; }
+.pron-subhead { font-size: 16px; font-weight: 700; margin: 18px 0 10px; color: var(--navy); }
+.guide-tone-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 10px; margin-bottom: 14px;
+}
+.guide-tone-card {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: 12px 10px; border-radius: 10px; background: #f8fafd; border: 1px solid var(--line);
+}
+.guide-tone-top { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; font-size: 13px; }
+.guide-tone-card .tone-curve { width: 56px; height: 34px; margin: 4px 0; }
+.guide-tone-card p { font-size: 12px; color: var(--muted); line-height: 1.55; margin: 4px 0 6px; }
+.guide-tone-card small { font-size: 12px; font-weight: 600; color: var(--navy); }
+.guide-sound-list { padding-left: 20px; margin: 8px 0 18px; }
+.guide-sound-list li { margin: 12px 0; }
+.guide-sound-list b { font-size: 14px; color: var(--blue-dark); }
+.guide-sound-list p { font-size: 13px; color: var(--muted); margin-top: 3px; line-height: 1.7; }
+
+/* 底部播放条のくり返しボタンと余白補正 */
+.repeat-cycle {
+  flex: none; min-width: 54px; height: 36px; padding: 0 9px; border-radius: 18px;
+  background: #263650; border: 1px solid #4c5975; color: #fff; font: 600 12px var(--jp); white-space: nowrap;
+}
+.repeat-cycle.is-active { background: var(--blue); border-color: #7ea8f8; }
+.has-player main { padding-bottom: 110px; }
+
+/* 使い方ダイアログ内のリセットボタン */
+.help-footer-row {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  gap: 10px; border-top: 1px solid var(--line); padding-top: 16px; margin: 18px 0;
+}
+.help-footer-row .local-note { border: 0; padding: 0; margin: 0; }
+.text-reset-btn {
+  background: transparent; color: var(--muted); font-size: 12px; text-decoration: underline; padding: 4px 6px;
+}
+.text-reset-btn:hover { color: var(--navy); }
+
+@media (max-width: 680px) {
+  .pron-guide-label { display: none; }
+  .pron-guide-button { width: var(--touch); height: var(--touch); justify-content: center; padding: 0; font-size: 16px; }
+}
+@media (max-width: 600px) {
+  .repeat-cycle { height: 36px; padding: 0 8px; font-size: 12px; }
+  .tone-box { min-width: 52px; padding: 6px; }
+}

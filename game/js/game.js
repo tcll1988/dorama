@@ -207,7 +207,8 @@
       // HSK1は順番に解放。HSK2〜6はチュートリアル後すべて選べる
       // dorama版：どの課からでも始められる（チュートリアルはおすすめだけ）
       var locked = !!((window.DRAMA_GAME_CONFIG || {}).unlockInOrder) && i > LV.unlocked;
-      var head = '<span class="no">第' + STAGES[i].lesson + '話' + (LV.cleared[i] ? ' ✔' : '') + (locked ? ' 🔒' : '') + '</span>';
+      var focusBadge = i === focusStage ? ' <span class="focus-pill">学習中の課</span>' : '';
+      var head = '<span class="no">第' + STAGES[i].lesson + '話' + (LV.cleared[i] ? ' ✔' : '') + (locked ? ' 🔒' : '') + focusBadge + '</span>';
       var best = LV.best[i] ? '／ベスト ' + LV.best[i] : '';
       if (true) {
         var words = byStage[i].slice(0, 4).map(function (w) { return w.h; }).join('・');
@@ -220,6 +221,12 @@
     }
     if (page > 0) html += review;
     el.innerHTML = html;
+    if (focusStage >= 0) {
+      setTimeout(function () {
+        var fc = el.querySelector('.stage-card.focus');
+        if (fc && fc.scrollIntoView) fc.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      }, 60);
+    }
     ['stage-pager', 'stage-pager2'].forEach(function (pid, n) {
       var pg = $(pid);
       if (pages > 1) {
@@ -765,13 +772,44 @@
     if (/\bLine\/|Teams\/|MicrosoftTeams|FBAN|FBAV|Instagram/i.test(ua)) $('inapp-note').classList.add('show');
   })();
   (function () {
-    var p = null;
+    var p = null, fromUrl = false;
     try { p = new URLSearchParams(location.search).get('lesson'); } catch (e) { }
     var n = Number(p);
+    if (n >= 1) {
+      fromUrl = true;
+    } else {
+      try {
+        var prog = JSON.parse(localStorage.getItem('drama-progress-v1') || 'null');
+        if (prog && prog.lastLesson >= 1) n = Number(prog.lastLesson);
+      } catch (e) { }
+    }
     for (var i = 0; i < NSTAGE; i++) if (STAGES[i].lesson === n) focusStage = i;
     var back = focusStage >= 0 ? '../index.html#lesson/' + STAGES[focusStage].lesson + '/words' : '../index.html';
-    document.querySelectorAll('.back-site').forEach(function (a) { a.href = back; });
-    if (focusStage >= 0) $('logo-sub').textContent = '第' + STAGES[focusStage].lesson + '話から・全' + NSTAGE + '話・' + WORDS.length + '語';
+    document.querySelectorAll('.back-site').forEach(function (a) {
+      a.href = back;
+      if (focusStage >= 0) a.textContent = '← 第' + STAGES[focusStage].lesson + '課の教材にもどる';
+    });
+    if (focusStage >= 0) {
+      var st = STAGES[focusStage], ws = byStage[focusStage] || [];
+      $('logo-sub').textContent = '第' + st.lesson + '話から・全' + NSTAGE + '話・' + WORDS.length + '語';
+      var box = $('lesson-direct-box');
+      if (box) {
+        box.hidden = false;
+        $('direct-eyebrow').textContent = fromUrl
+          ? '📘 いま学んでいる第' + st.lesson + '課の単語ステージ'
+          : '📘 前回の続き（第' + st.lesson + '課）の単語ステージ';
+        $('direct-title').textContent = '第' + st.lesson + '話「' + st.title + '」';
+        $('direct-words').textContent = '出題（' + ws.length + '語）：' + ws.map(function (w) { return w.h; }).join('・');
+        var directBtn = $('btn-direct-lesson');
+        directBtn.textContent = '▶ 第' + st.lesson + '課（第' + st.lesson + '話）ですぐ遊ぶ';
+        directBtn.onclick = function () { unlockAudio(); startStage(focusStage); };
+        var allBtn = $('btn-start');
+        if (allBtn) {
+          allBtn.classList.remove('primary');
+          allBtn.textContent = '全' + NSTAGE + '課からステージをえらぶ';
+        }
+      }
+    }
   })();
   show('title');
 })();
