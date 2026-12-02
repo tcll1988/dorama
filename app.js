@@ -486,10 +486,19 @@
       <a class="tab ${v === view ? 'active' : ''}" href="${url(lesson.id, v)}" ${v === view ? 'aria-current="page"' : ''}>
         ${icon(TAB_ICONS[v])}${escape(T.tabs[v])}<small>${v === 'grammar' ? lesson.grammar.length : itemsFor(lesson, v).length}</small>
       </a>`).join('');
-    // 「ゲーム」：単語で遊ぶゲーム（別ページ game/index.html。現在の課のステージへ直結）
-    const game = `
-      <a class="tab-game" href="game/index.html?lesson=${lesson.id}&amp;voice=${prefs.voice}" title="第${lesson.id}課の単語ゲームを開く">${icon('game')}${escape(T.tabs.game || 'ゲーム')}<small class="game-lesson-pill">第${lesson.id}課</small></a>`;
-    return `<nav class="tabs" aria-label="学習メニュー">${tabs}${game}</nav>`;
+    const games = `
+      <a class="tab-game" href="${escape(gameUrl('game'))}">${icon('game')}${escape(T.tabs.game || 'もじバトル')}</a>
+      <a class="tab-game tab-gacha" href="${escape(gameUrl('hanzi-gacha'))}">${escape(T.tabs.gacha || '単語ガチャ')}</a>`;
+    return `<div class="lesson-actions">
+      <nav class="tabs" aria-label="学習メニュー">${tabs}</nav>
+      <nav class="lesson-games" aria-label="単語で遊ぶ">${games}</nav>
+    </div>`;
+  }
+
+  function gameUrl(directory) {
+    const query = new URLSearchParams({ lesson: lesson.id, voice: prefs.voice });
+    if (directory === 'hanzi-gacha') query.set('from', view);
+    return `${directory}/index.html?${query}`;
   }
 
   // 显示设置栏：ピンイン / 日本語訳 / スピード / くり返し / 読む間
@@ -807,8 +816,10 @@
         const text = $(`.sentence[data-segment="${i}"] .cn`);
         if (text) text.outerHTML = alignedTextHtml(item);
       });
-      const gameTab = $('.tab-game');
-      if (gameTab && lesson) gameTab.href = `game/index.html?lesson=${lesson.id}&voice=${prefs.voice}`;
+      const battleTab = $('.tab-game:not(.tab-gacha)');
+      const gachaTab = $('.tab-gacha');
+      if (battleTab) battleTab.href = gameUrl('game');
+      if (gachaTab) gachaTab.href = gameUrl('hanzi-gacha');
     }
     applyPrefs();
     $$(`[data-action="set-pref"][data-pref="${key}"]`).forEach(b =>

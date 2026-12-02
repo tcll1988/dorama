@@ -86,7 +86,8 @@ window.DRAMA_CONFIG = {
       reading: '本文',
       words:   '単語',
       grammar: '文法',
-      game:    'ゲーム'
+      game:    'もじバトル',
+      gacha:   '単語ガチャ'
     },
 
     // 本文页

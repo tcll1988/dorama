@@ -414,10 +414,109 @@ async function grammarExperience() {
     console.log('Student grammar flow, all 50 section queues and mobile settings PASS');
   } finally {await page.close();}
 }
+async function gachaExperience() {
+  const page = await makePage({ viewport: { width: 360, height: 800 }, reducedMotion: 'reduce' });
+  const saveKey = 'dorama-word-gacha-v1';
+  const saved = () => page.evaluate(key => JSON.parse(localStorage.getItem(key)), saveKey);
+  try {
+    await route(page, 8, 'words');
+    await page.locator('[data-pref="voice"][data-value="male"]').click();
+    assert.match(await page.getByRole('link', { name: 'もじバトル' }).getAttribute('href'), /game\/index\.html\?lesson=8&voice=male$/);
+    await page.getByRole('link', { name: '単語ガチャ' }).click();
+    assert.equal(await page.locator('#lesson-select').inputValue(), '8');
+    assert.equal(await page.locator('#voice-select').inputValue(), 'male');
+    assert.equal(await page.locator('#coin-count').innerText(), '3 コイン');
+    assert.equal(await page.locator('#lesson-select option').count(), 14);
+    const words = await page.evaluate(() => DRAMA_COURSE.find(lesson => lesson.id === 8).words);
+    const wordByText = Object.fromEntries(words.map(word => [word.ch, word]));
+    const draw = page.locator('#draw-button');
+    const reveal = page.locator('#draw-word');
+    const newCards = new Set();
+    for (let i = 0; i < 3; i++) {
+      await draw.click();
+      const hanzi = await reveal.innerText();
+      assert(wordByText[hanzi], `Wrong lesson: ${hanzi}`);
+      assert(!newCards.has(hanzi), `Duplicate draw: ${hanzi}`);
+      newCards.add(hanzi);
+    }
+    assert(await draw.isDisabled());
+    assert.equal(await page.locator('#coin-count').innerText(), '0 コイン');
+    const picked = wordByText[await reveal.innerText()];
+    for (const voice of ['male', 'female']) {
+      await page.locator('#voice-select').selectOption(voice);
+      await page.getByRole('button', { name: /発音を聞く/ }).click();
+      const path = await page.evaluate(({ id, voice }) => DRAMA_VOICE_DATA.entries[id][voice].audio, { id: picked.id, voice });
+      await page.waitForFunction(path => window.__checkedAudio.src.includes(path) && window.__checkedAudio.currentTime > 0.02, path);
+    }
+    await page.reload();
+    assert.equal(await reveal.innerText(), picked.ch);
+    assert.equal((await saved()).owned.length, 3);
+    await page.getByRole('button', { name: '図鑑', exact: true }).click();
+    assert.equal(await page.getByRole('button').and(page.locator('.collection-card')).count(), 3);
+    await page.locator('button.collection-card').first().click();
+    assert(await page.getByRole('dialog').isVisible());
+    await page.keyboard.press('Escape');
+    assert.equal(await page.getByRole('dialog').count(), 0);
+
+    await page.getByRole('button', { name: 'ガチャ', exact: true }).click();
+    await page.locator('#to-review').click();
+    const quizWord = wordByText[await page.locator('.question-word').innerText()];
+    assert(newCards.has(quizWord.ch));
+    await page.locator('.answer').filter({ hasNotText: quizWord.jp }).first().click();
+    assert.equal((await saved()).coins, 0);
+    assert.equal((await saved()).review[quizWord.id].retry, true);
+    assert(await page.locator('#answer-feedback').isVisible());
+    await page.getByRole('button', { name: '次の問題' }).click();
+    const correct = wordByText[await page.locator('.question-word').innerText()];
+    assert.notEqual(correct.id, quizWord.id);
+    await page.getByRole('button', { name: correct.jp, exact: true }).click();
+    assert.equal((await saved()).coins, 1);
+    await page.getByRole('button', { name: '聞き取り', exact: true }).click();
+    await page.getByRole('button', { name: /問題を聞く/ }).click();
+    await page.waitForFunction(() => window.__checkedAudio.currentTime > 0.02);
+    const audioWord = await page.evaluate(() => DRAMA_COURSE.find(lesson => lesson.id === 8).words.find(word =>
+      window.__checkedAudio.src.includes(DRAMA_VOICE_DATA.entries[word.id].female.audio)).ch);
+    await page.getByRole('button', { name: audioWord, exact: true }).click();
+    assert.equal((await saved()).coins, 2);
+
+    // A new lesson remains playable with zero coins and an empty collection.
+    await page.evaluate(key => localStorage.setItem(key, JSON.stringify({ coins: 0, owned: [] })), saveKey);
+    await page.goto(base + 'hanzi-gacha/index.html?lesson=1');
+    await page.locator('#to-review').click();
+    const freshGloss = await page.evaluate(() => DRAMA_COURSE[0].words.find(word => word.ch === document.querySelector('.question-word').textContent).jp);
+    await page.getByRole('button', { name: freshGloss, exact: true }).click();
+    assert.equal((await saved()).coins, 1);
+
+    // Draw every card once in each lesson, including the final card and zero remaining.
+    await page.evaluate(key => localStorage.setItem(key, JSON.stringify({ coins: 114, owned: [] })), saveKey);
+    await page.reload();
+    const lessonSizes = await page.evaluate(() => DRAMA_COURSE.map(lesson => lesson.words.length));
+    for (const [index, size] of lessonSizes.entries()) {
+      await page.locator('#lesson-select').selectOption(String(index + 1));
+      for (let n = 0; n < size; n++) await draw.evaluate(button => button.click());
+      assert(await draw.isDisabled());
+      assert.match(await draw.innerText(), /コンプリート/);
+    }
+    assert.equal((await saved()).owned.length, 114);
+    assert.equal((await saved()).coins, 0);
+    for (const width of [320, 360, 390, 768, 1440]) {
+      await page.setViewportSize({ width, height: 820 });
+      for (const view of ['draw', 'collection', 'review']) {
+        await page.locator(`[data-view="${view}"]`).click();
+        assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width}/${view} overflows`);
+      }
+    }
+    await page.locator('#back-link').click();
+    assert.match(page.url(), /#lesson\/14\/words$/);
+    report.checks.gachaExperience = { cards: 114, lessons: 14, views: 3, viewportWidths: 5, voices: 2, meaningAndListening: true, noDuplicates: true, reload: true, noCoinRecovery: true, lessonLinks: true };
+    console.log('Dorama gacha PASS: 114 cards across 14 lessons, both voices and quiz modes');
+  } finally { await page.close(); }
+}
+
 (async()=>{
   browser=await chromium.launch({...(process.env.CHROMIUM_PATH ? {executablePath:process.env.CHROMIUM_PATH} : {}),headless:true});
   try {
-    const available={layout:routesAndLayout,audio:allAudio,controls,voices:voiceControls,grammar:grammarExperience};
+    const available={layout:routesAndLayout,audio:allAudio,controls,voices:voiceControls,grammar:grammarExperience,gacha:gachaExperience};
     const selected=process.env.BROWSER_SUITES ? process.env.BROWSER_SUITES.split(',') : Object.keys(available);
     assert(selected.length && selected.every(name=>available[name]),'unknown BROWSER_SUITES');
     report.suites=selected;
