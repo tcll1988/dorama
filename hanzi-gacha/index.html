@@ -3,20 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#eff5f2">
+  <meta name="theme-color" content="#faf6f0">
   <meta name="description" content="ドラマで中国語を学ぼう。レッスンの単語を引いて、音声で聞いて、復習しよう。">
   <title>単語ガチャ | DRAMA</title>
   <link rel="icon" href="../icons/icon-192.png">
-  <link rel="stylesheet" href="gacha.css?v=1">
+  <link rel="stylesheet" href="gacha.css?v=2">
   <script defer src="../config.js?v=13"></script>
   <script defer src="../course-data.js?v=7"></script>
   <script defer src="../voice-data.js?v=9"></script>
-  <script defer src="gacha.js?v=1"></script>
+  <script defer src="gacha.js?v=2"></script>
 </head>
 <body>
   <header class="site-head">
     <div class="shell header-inner">
-      <a id="back-link" href="../index.html#lesson/1/words">← レッスンに戻る</a>
+      <a id="back-link" href="../index.html#lesson/1/words"><span aria-hidden="true">←</span> レッスンに戻る</a>
       <span id="coin-count" class="wallet">3 コイン</span>
     </div>
   </header>
@@ -42,8 +42,7 @@
     <section id="view-draw" class="draw-layout" aria-label="ガチャ">
       <div class="machine-panel">
         <div class="cabinet" aria-hidden="true">
-          <div class="dome"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-          <div class="base"><span class="knob"></span><span class="chute"></span></div>
+          <img src="capsule-machine.webp" width="1200" height="800" alt="" fetchpriority="high">
         </div>
         <div class="draw-controls">
           <button id="draw-button" class="primary" type="button">1回引く · 1コイン</button>
@@ -51,7 +50,13 @@
           <button id="to-review" class="secondary" type="button" hidden>復習してコインをためる</button>
         </div>
       </div>
-      <div id="draw-card" class="word-panel"></div>
+      <div id="draw-card" class="word-panel">
+        <div class="card-progress">
+          <p id="draw-progress" class="word-note"></p>
+          <progress id="draw-meter" max="1" value="0" aria-label="この課のカードの収集状況"></progress>
+        </div>
+        <div id="draw-result" class="draw-result" aria-live="polite"></div>
+      </div>
     </section>
 
     <section id="view-collection" class="panel" aria-labelledby="collection-title" hidden>
@@ -59,6 +64,7 @@
         <div><h2 id="collection-title">単語図鑑</h2><p id="collection-progress"></p></div>
         <button class="secondary" type="button" data-go="draw">ガチャへ</button>
       </div>
+      <progress id="collection-meter" max="1" value="0" aria-label="この課のカードの収集状況"></progress>
       <div id="collection-grid" class="collection-grid"></div>
     </section>
 

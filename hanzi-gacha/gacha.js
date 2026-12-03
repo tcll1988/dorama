@@ -128,7 +128,10 @@
     title.tabIndex = -1;
     const pinyin = element('p', 'pinyin', word.py);
     pinyin.lang = 'zh-Latn';
-    return [title, pinyin, element('p', 'gloss', word.jp), button('▶ 発音を聞く', 'secondary word-audio', () => play(word))];
+    const head = element('div', 'word-details');
+    head.append(title, pinyin, element('p', 'gloss', word.jp),
+      button('▶ 発音を聞く', 'secondary word-audio', () => play(word)));
+    return head;
   }
 
   function exampleFor(word) {
@@ -146,9 +149,9 @@
   }
 
   function displayWord(panel, word, titleId, label) {
-    panel.removeAttribute('data-empty');
-    const note = element('p', 'word-note', label);
-    panel.replaceChildren(note, ...wordDetails(word, titleId));
+    panel.replaceChildren();
+    if (label) panel.append(element('p', 'word-note', label));
+    panel.append(wordDetails(word, titleId));
     const match = exampleFor(word);
     if (!match) return;
     const { line, start } = match;
@@ -169,17 +172,29 @@
     $('#to-review').hidden = !complete && coins > 0;
     $('#to-review').textContent = complete ? '集めた単語を復習する' : '復習してコインをためる';
     $('#draw-hint').textContent = complete ? '図鑑でカードを見直せます。' : coins === 0 ? '復習で1問正解すると、もう1回引けます。' : 'この課の、まだ持っていないカードが出ます。';
-    const panel = $('#draw-card');
+    const panel = $('#draw-result');
+    panel.classList.toggle('is-revealed', Boolean(revealed));
     const lastId = [...owned].findLast(id => lesson.words.some(word => word.id === id));
     const word = revealed || allWords.get(lastId);
-    const progress = `第${lesson.id}課 · ${count} / ${lesson.words.length} 枚`;
+    $('#draw-progress').textContent = `第${lesson.id}課 · ${count} / ${lesson.words.length} 枚`;
+    updateMeter('#draw-meter', count);
     if (word) {
-      displayWord(panel, word, 'draw-word', revealed ? `新しいカード · ${progress}` : progress);
+      displayWord(panel, word, 'draw-word', revealed ? '新しいカード' : '');
     } else {
-      panel.dataset.empty = '';
-      panel.replaceChildren(element('p', 'word-note', progress), element('h2', '', 'まだ引いていないカード'),
-        element('p', 'gloss', '引いたカードにはピンイン・意味・発音がついています。'));
+      const empty = element('div', 'empty-card');
+      const art = element('div', 'card-stack');
+      art.setAttribute('aria-hidden', 'true');
+      art.append(element('span', 'capsule-mark'));
+      empty.append(art, element('h2', '', '最初のカードを引こう'),
+        element('p', '', 'カードで意味や発音を確かめられます。'));
+      panel.replaceChildren(empty);
     }
+  }
+
+  function updateMeter(selector, count) {
+    const meter = $(selector);
+    meter.max = lesson.words.length;
+    meter.value = count;
   }
 
   function choose(items) {
@@ -210,6 +225,7 @@
   function renderCollection() {
     const count = lesson.words.filter(word => owned.has(word.id)).length;
     $('#collection-progress').textContent = `第${lesson.id}課 ${count} / ${lesson.words.length} 枚 · 全レッスン ${owned.size} / ${allWords.size} 枚`;
+    updateMeter('#collection-meter', count);
     const tiles = lesson.words.map(word => {
       if (!owned.has(word.id)) return element('div', 'collection-card locked', '未獲得');
       const tile = button('', 'collection-card', () => {
@@ -290,14 +306,16 @@
   function renderQuestion() {
     const { word, options, answer } = question;
     $('#review-scope').textContent = lesson.words.some(item => owned.has(item.id)) ? '集めたカードから出題 · 正解で1コイン' : 'この課の単語から出題 · 正解で1コイン';
-    const content = [element('p', 'question-prompt', mode === 'meaning' ? 'この単語の意味は？' : '音声を聞いて、単語を選びましょう。')];
+    const prompt = element('div', 'question-stage');
+    prompt.append(element('p', 'question-prompt', mode === 'meaning' ? 'この単語の意味は？' : '音声を聞いて、単語を選びましょう。'));
     if (mode === 'meaning') {
       const hanzi = element('p', 'question-word', word.ch);
       hanzi.lang = 'zh-Hans';
-      content.push(hanzi);
+      prompt.append(hanzi);
     } else {
-      content.push(button('▶ 問題を聞く', 'secondary', () => play(word)));
+      prompt.append(button('▶ 問題を聞く', 'secondary', () => play(word)));
     }
+    const content = [prompt];
     const answers = element('div', 'answers');
     for (const option of options) {
       const choice = button(answerLabel(option), 'secondary answer', () => markAnswer(option));
@@ -313,7 +331,7 @@
       feedback.id = 'answer-feedback';
       feedback.tabIndex = -1;
       feedback.append(element('strong', '', answer === word ? '正解！ 1コイン獲得' : '正解を聞いて、もう一度覚えよう。'),
-        ...wordDetails(word, 'review-word'));
+        wordDetails(word, 'review-word'));
       const actions = element('div', 'feedback-actions');
       actions.append(button('次の問題', 'primary', () => {
         newQuestion();

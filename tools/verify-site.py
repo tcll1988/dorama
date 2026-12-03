@@ -35,7 +35,7 @@ def main():
     deadline = time.monotonic() + args.wait
     while True:
         try:
-            for name in ("index.html", "app.js", "voice-data.js"):
+            for name in ("index.html", "app.js", "voice-data.js", "hanzi-gacha/index.html"):
                 assert sha(download(base, name)) == sha((ROOT / name).read_bytes()), "Old release: " + name
             break
         except Exception as exc:
@@ -52,7 +52,7 @@ def main():
     files += sorted(path.relative_to(ROOT).as_posix() for path in (ROOT / "icons").glob("*.png"))
     for directory in ("game", "hanzi-gacha"):
         files += sorted(path.relative_to(ROOT).as_posix() for path in (ROOT / directory).rglob("*")
-                        if path.is_file() and path.suffix in {".html", ".js", ".css"})
+                        if path.is_file() and path.suffix in {".html", ".js", ".css", ".webp"})
     files += audio
 
     def check(relative):
