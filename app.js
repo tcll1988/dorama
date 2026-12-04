@@ -766,6 +766,7 @@
     document.title = `${fill(T.lessonName, { n: lesson.id })} ${lesson.title} · ${T.brandName}`;
     $('#sidebar').innerHTML = sidebarHtml();
     $('#crumb-lesson').textContent = fill(T.lessonName, { n: lesson.id });
+    $('#main').classList.toggle('dv-reading', view === 'reading');
     $('#main').innerHTML = headingHtml() + tabsHtml() + studyHtml() + bottomNavHtml();
     window.DoramaVideo?.mount($('#drama-video-slot'), lesson.id, {stopAudio});
 

@@ -17,3 +17,20 @@
 .dv-status:not(:empty) { margin:.35rem 0; }
 .dv-example-row + .dv-example-row { margin-top:.55rem; }
 .dv-example [lang=zh-Hans] { font-size:1.12em; font-weight:650; }
+.dv-note { margin:.45rem 0; color:#344c68; }
+.dv-resume { background:#f0f5ff; border:1px solid #c7d8ed; border-radius:8px; padding:.6rem; }
+.dv button[data-v=next] { flex:1 1 100%; order:-1; }
+.dv-resume .dv-actions { margin-bottom:0; }
+@media (max-width:420px){
+  .dv-reading .lesson-heading { margin-bottom:8px; gap:8px; }
+  .dv-reading .lesson-caption { display:none; }
+  .dv-reading .lesson-actions { margin-bottom:8px; }
+  .dv-reading .lesson-games { padding-block:4px; }
+  .dv-reading .study-layout { gap:8px; }
+  .dv-reading .rail .audio-card { padding:8px 12px; gap:4px 8px; }
+  .dv-reading .rail .audio-card p { display:none; }
+  .dv-reading .panel-title { padding:10px 12px 8px; }
+  .dv-reading .dv { margin-top:.35rem; }
+  .dv-reading #drama-video-slot video { width:100%; aspect-ratio:16/9; object-fit:contain; display:block; }
+  .dv-reading .dv button,.dv-reading .rail .audio-card [data-action=play-all] { min-width:44px;min-height:44px; }
+}
