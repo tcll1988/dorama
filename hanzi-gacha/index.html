@@ -7,11 +7,12 @@
   <meta name="description" content="ドラマで中国語を学ぼう。レッスンの単語を引いて、音声で聞いて、復習しよう。">
   <title>単語ガチャ | DRAMA</title>
   <link rel="icon" href="../icons/icon-192.png">
-  <link rel="stylesheet" href="gacha.css?v=2">
+  <link rel="stylesheet" href="gacha.css?v=3">
   <script defer src="../config.js?v=13"></script>
   <script defer src="../course-data.js?v=7"></script>
   <script defer src="../voice-data.js?v=9"></script>
-  <script defer src="gacha.js?v=2"></script>
+  <link rel="stylesheet" href="machine.css?v=1">
+  <script defer src="gacha.js?v=3"></script>
 </head>
 <body>
   <header class="site-head">
@@ -24,7 +25,7 @@
     <header class="intro">
       <div>
         <h1>単語ガチャ</h1>
-        <p>レッスンの単語を引いて、聞いて、集めよう。</p>
+        <p>つまみを回して、カプセルを開けよう。</p>
       </div>
       <div class="settings">
         <label>レッスン<select id="lesson-select"></select></label>
@@ -41,12 +42,31 @@
 
     <section id="view-draw" class="draw-layout" aria-label="ガチャ">
       <div class="machine-panel">
-        <div class="cabinet" aria-hidden="true">
-          <img src="capsule-machine.webp" width="1200" height="800" alt="" fetchpriority="high">
+        <div class="cabinet" id="machine" data-phase="idle">
+          <div class="machine-kiosk">
+            <div class="machine-sign" aria-hidden="true"><span>中国語コレクション</span><strong>ことばガチャ</strong><span class="machine-number">01</span></div>
+            <div class="machine-glass" aria-hidden="true">
+              <span class="ball ball1"></span><span class="ball ball2"></span><span class="ball ball3"></span>
+              <span class="ball ball4"></span><span class="ball ball5"></span><span class="ball ball6"></span>
+              <span class="ball ball7"></span><span class="ball ball8"></span><span class="ball ball9"></span>
+            </div>
+            <div class="machine-front">
+              <div class="machine-coin" aria-hidden="true"><span></span>1 コイン</div>
+              <button id="knob" type="button" class="machine-knob" aria-label="つまみを回す（1コイン）" aria-describedby="machine-status">
+                <span class="knob-dial" aria-hidden="true"></span><span class="knob-label" aria-hidden="true">↻ 回す</span>
+              </button>
+              <div class="machine-chute" aria-hidden="true"><span class="chute-flap"></span></div>
+            </div>
+            <div class="machine-base" aria-hidden="true"></div>
+            <div class="drop-ball" aria-hidden="true"></div>
+            <button id="open-capsule" type="button" aria-label="カプセルを開ける" hidden><span class="open-shell" aria-hidden="true"></span><span>開ける</span></button>
+          </div>
         </div>
         <div class="draw-controls">
-          <button id="draw-button" class="primary" type="button">1回引く · 1コイン</button>
+          <p id="machine-status" class="machine-status" role="status"></p>
+          <button id="draw-button" class="primary" type="button">ガチャを回す · 1コイン</button>
           <p id="draw-hint">はじめに3回引けます。</p>
+          <label class="machine-sound"><input id="machine-sound" type="checkbox"> 効果音を鳴らす</label>
           <button id="to-review" class="secondary" type="button" hidden>復習してコインをためる</button>
         </div>
       </div>

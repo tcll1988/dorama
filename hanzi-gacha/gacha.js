@@ -56,6 +56,40 @@
   let question;
   let previousId;
   const seen = new Set();
+  const machine = $('#machine'), knob = $('#knob'), opener = $('#open-capsule');
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const palette = ['#f07577','#e6a842','#67b7a4','#9e95db','#ed9862'];
+  let phase = 'idle', pending = null, machineToken = 0, gesture = null, swallowClickUntil = 0;
+  let sound;
+  function clickSound(kind) {
+    if (!$('#machine-sound').checked || motion.matches) return;
+    try {
+      const Factory = window.AudioContext || window.webkitAudioContext;
+      if (!Factory) return;
+      sound ||= new Factory();
+      if (sound.state==='suspended') sound.resume().catch(()=>{});
+      const at=sound.currentTime, low=kind==='drop';
+      for (let i=0;i<(kind==='turn'?3:1);i++) {
+        const tone=sound.createOscillator(), gain=sound.createGain(), t=at+i*.074;
+        tone.type=low?'sine':'triangle';
+        tone.frequency.setValueAtTime(low?224:kind==='open'?540:295-i*25,t);
+        tone.frequency.exponentialRampToValueAtTime(low?85:125,t+.065);
+        gain.gain.setValueAtTime(.0001,t);
+        gain.gain.exponentialRampToValueAtTime(low?.12:.055,t+.006);
+        gain.gain.exponentialRampToValueAtTime(.0001,t+.09);
+        tone.connect(gain);gain.connect(sound.destination);
+        tone.start(t);tone.stop(t+.10);
+      }
+    } catch (_) {}
+  }
+  function resetMachine() {
+    machineToken++; pending=null; phase='idle'; gesture=null; swallowClickUntil=0;
+    knob.style.removeProperty('--turn');
+    knob.removeAttribute('data-moving');
+    machine.dataset.phase='idle';
+    opener.hidden=true;opener.disabled=false;
+  }
+
 
   function element(tag, className, text) {
     const node = document.createElement(tag);
@@ -167,18 +201,32 @@
   function renderDraw(revealed) {
     const count = lesson.words.filter(word => owned.has(word.id)).length;
     const complete = count === lesson.words.length;
-    $('#draw-button').disabled = complete || coins < 1;
-    $('#draw-button').textContent = complete ? 'この課のカードをコンプリート！' : '1回引く · 1コイン';
-    $('#to-review').hidden = !complete && coins > 0;
+    const idle=phase==='idle', canDraw=idle && !complete && coins>0;
+    machine.dataset.phase=phase;
+    knob.disabled=!canDraw;
+    opener.hidden=phase!=='ready' && phase!=='opening';
+    opener.disabled=phase!=='ready';
+    $('#draw-button').disabled = !canDraw;
+    $('#draw-button').hidden = !idle;
+    $('#machine-status').textContent = phase==='rolling' ? 'ガラガラ… カプセルが出ます。' :
+      phase==='ready' ? 'カプセルが出ました。「開ける」を押しましょう。' :
+      phase==='opening' ? 'カプセルを開けています…' :
+      complete ? 'この課のガチャはコンプリート！' :
+      coins<1 ? 'コインがありません。復習に挑戦しましょう。' :
+      'つまみを右に回すか、押してスタート。';
+    $('#draw-button').textContent = complete ? 'この課のカードをコンプリート！' : 'ガチャを回す · 1コイン';
+    $('#to-review').hidden = !idle || (!complete && coins > 0);
     $('#to-review').textContent = complete ? '集めた単語を復習する' : '復習してコインをためる';
-    $('#draw-hint').textContent = complete ? '図鑑でカードを見直せます。' : coins === 0 ? '復習で1問正解すると、もう1回引けます。' : 'この課の、まだ持っていないカードが出ます。';
+    $('#draw-hint').textContent = complete ? '図鑑でカードを見直せます。' : coins === 0 ? '復習で1問正解すると、もう1回引けます。' : 'この課の、まだ持っていないカードが出ます。機械は1回1コインです。';
     const panel = $('#draw-result');
     panel.classList.toggle('is-revealed', Boolean(revealed));
     const lastId = [...owned].findLast(id => lesson.words.some(word => word.id === id));
     const word = revealed || allWords.get(lastId);
     $('#draw-progress').textContent = `第${lesson.id}課 · ${count} / ${lesson.words.length} 枚`;
     updateMeter('#draw-meter', count);
-    if (word) {
+    if (!idle) {
+      panel.replaceChildren(element('div','empty-card',phase==='ready'?'カプセルを開けると単語が出ます。':'どの単語が出るかな？'));
+    } else if (word) {
       displayWord(panel, word, 'draw-word', revealed ? '新しいカード' : '');
     } else {
       const empty = element('div', 'empty-card');
@@ -203,24 +251,74 @@
 
   function draw() {
     const remaining = lesson.words.filter(word => !owned.has(word.id));
-    if (!remaining.length || coins < 1) return;
+    if (phase!=='idle' || !remaining.length || coins<1 || view!=='draw') return;
     stopAudio();
-    const word = choose(remaining);
-    owned.add(word.id);
-    coins--;
-    question = null;
-    wallet();
-    renderDraw(word);
+    pending=choose(remaining);
+    machine.style.setProperty('--capsule',choose(palette));
+    phase='rolling';
+    const token=++machineToken;
+    knob.setAttribute('data-moving','');
     notice();
-    save();
-    const cabinet = $('.cabinet');
-    cabinet.classList.remove('rolling');
-    void cabinet.offsetWidth;
-    cabinet.classList.add('rolling');
-    const title = $('#draw-word');
-    title.focus({ preventScroll: true });
-    title.scrollIntoView({ block: 'nearest' });
+    clickSound('turn');
+    renderDraw();
+    setTimeout(()=>{
+      if(token!==machineToken) return;
+      knob.style.removeProperty('--turn');knob.removeAttribute('data-moving');
+      phase='ready';clickSound('drop');renderDraw();
+      opener.focus({preventScroll:true});
+    },motion.matches?30:1170);
   }
+
+  function openCapsule() {
+    if(phase!=='ready' || !pending || coins<1) return;
+    const word=pending, token=machineToken;
+    phase='opening';
+    clickSound('open');
+    renderDraw();
+    setTimeout(()=>{
+      if(token!==machineToken) return;
+      phase='idle';pending=null;
+      owned.add(word.id);coins--;question=null;
+      wallet();save();renderDraw(word);
+      const heading=$('#draw-word');
+      heading?.focus({preventScroll:true});
+      heading?.scrollIntoView({block:'nearest',behavior:'instant'});
+    },motion.matches?20:390);
+  }
+
+  function angle(event, center) {
+    return Math.atan2(event.clientY-center.y,event.clientX-center.x)*180/Math.PI;
+  }
+
+  knob.addEventListener('pointerdown',event=>{
+    if(knob.disabled || event.button!==0 || !event.isPrimary) return;
+    const r=knob.querySelector('.knob-dial').getBoundingClientRect();
+    const center={x:r.left+r.width/2,y:r.top+r.height/2};
+    gesture={id:event.pointerId,center,last:angle(event,center),turn:0,travel:0};
+    knob.setPointerCapture?.(event.pointerId);
+  });
+  knob.addEventListener('pointermove',event=>{
+    if(!gesture||gesture.id!==event.pointerId) return;
+    const next=angle(event,gesture.center);
+    const diff=((next-gesture.last+540)%360)-180;
+    gesture.last=next;
+    gesture.turn=Math.max(-30,Math.min(200,gesture.turn+diff));
+    gesture.travel+=Math.abs(diff);
+    if(!motion.matches) knob.style.setProperty('--turn',`${gesture.turn}deg`);
+  });
+  for (const type of ['pointerup','pointercancel','lostpointercapture']) knob.addEventListener(type,event=>{
+    if(!gesture||gesture.id!==event.pointerId) return;
+    const {turn,travel}=gesture;
+    gesture=null;
+    if(travel>=14) swallowClickUntil=performance.now()+400;
+    if(type==='pointerup' && turn>=43) draw();
+    if(phase==='idle') knob.style.removeProperty('--turn');
+  });
+  knob.addEventListener('click',e=>{
+    if(e.detail!==0 && performance.now()<swallowClickUntil) return;
+    draw();
+  });
+  opener.addEventListener('click',openCapsule);
 
   function renderCollection() {
     const count = lesson.words.filter(word => owned.has(word.id)).length;
@@ -346,6 +444,7 @@
   function showView(next, focus = false) {
     stopAudio();
     notice();
+    resetMachine();
     view = next;
     for (const tab of document.querySelectorAll('[data-view]')) {
       const active = tab.dataset.view === view;

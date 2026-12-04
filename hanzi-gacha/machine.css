@@ -1,0 +1,102 @@
+/* Layered, self-contained capsule machine; the rotor and prize are real controls. */
+.cabinet#machine {
+  --capsule:#ea6b55; --capsule-shadow:#862e50;
+  min-height:0; aspect-ratio:auto; flex:none; display:grid; place-items:center;
+  padding:16px 14px 20px; isolation:isolate;
+  background:radial-gradient(ellipse at 50% 68%,#fff7d5 0 22%,transparent 70%),
+    repeating-linear-gradient(115deg,#f8debe 0 36px,#f9e7cc 36px 72px);
+}
+.machine-kiosk {
+  position:relative; width:min(100%,315px); border:4px solid #732947; border-bottom:5px solid #732947;
+  border-radius:24px 24px 16px 16px; background:#f17868;
+  box-shadow:inset 0 0 0 3px #ffa388,0 16px 0 -10px #9b565888,0 16px 26px #ad63766b;
+  padding:8px 12px 9px;
+}
+.machine-sign {
+  position:relative; display:grid; justify-items:center; color:#782740;
+  border:2px solid #a34b53; border-radius:15px 15px 8px 8px; background:#fff0b6;
+  box-shadow:inset 0 2px #fff9e5,0 3px #a64c60;
+  line-height:1.16; padding:7px 23px 7px 12px; min-height:49px;
+}
+.machine-sign span:first-child { font-size:.64rem; font-weight:850; letter-spacing:.13em; }
+.machine-sign strong { font-size:clamp(1.15rem,5vw,1.55rem); font-weight:950; letter-spacing:.08em; }
+.machine-number { position:absolute; right:8px; top:10px; color:#8b3652; border:1px solid #ba5961; border-radius:5px; padding:2px 3px; font-size:.59rem; font-weight:900; }
+.machine-glass {
+  position:relative; isolation:isolate; overflow:hidden; margin-top:8px;
+  height:clamp(114px,34vw,141px); border:4px solid #7b3549; border-radius:15px 15px 9px 9px;
+  background:radial-gradient(ellipse at 22% 20%,#fffcf0 0,#d6f0e5 50%,#97c9c4 100%);
+  box-shadow:inset 0 4px 12px #0c575c42,0 2px #ffae97;
+}
+.machine-glass::after {
+  content:''; position:absolute; inset:0; pointer-events:none; z-index:3;
+  background:linear-gradient(123deg,transparent 8%,#fff9 8.4% 13%,transparent 13.5% 19%,#fff5 19.5% 22%,transparent 22.5%);
+}
+.ball,.drop-ball,.open-shell {
+  background:linear-gradient(162deg,#fffdf3 6%,#ffffffb8 42%,transparent 48%),
+    linear-gradient(0deg,var(--capsule-shadow) 0,var(--capsule) 44%,#713747 46% 51%,#f9f4de 53%,#fff 100%);
+  border:1.5px solid #61374b90; border-radius:50%;
+  box-shadow:inset 3px 3px 5px #fff8,inset -4px -4px 6px #3f13363a,0 3px 5px #44324c38;
+}
+.ball {
+  width:clamp(38px,17.5%,50px); aspect-ratio:1; position:absolute; left:var(--x); bottom:var(--y);
+  transform:rotate(var(--angle)); transform-origin:50%;
+}
+.ball::after,.drop-ball::after,.open-shell::after {content:''; position:absolute; left:16%; top:13%; width:26%; height:11%; border-radius:50%; background:#fff9; transform:rotate(-20deg);}
+.ball1 {--x:2%;--y:2%;--angle:-36deg;--capsule:#ec788a;}
+.ball2 {--x:17%;--y:5%;--angle:22deg;--capsule:#e68f4d;}
+.ball3 {--x:32%;--y:1%;--angle:-16deg;--capsule:#72bdb0;}
+.ball4 {--x:48%;--y:4%;--angle:31deg;--capsule:#f0bd56;}
+.ball5 {--x:65%;--y:0%;--angle:-24deg;--capsule:#8a9dec;}
+.ball6 {--x:81%;--y:4%;--angle:12deg;--capsule:#e584a3;}
+.ball7 {--x:13%;--y:32%;--angle:27deg;--capsule:#a798d5;}
+.ball8 {--x:44%;--y:35%;--angle:-27deg;--capsule:#f59172;}
+.ball9 {--x:72%;--y:27%;--angle:38deg;--capsule:#69b394;}
+.machine-front {position:relative;margin-top:8px;height:117px;border:2px solid #a84755;border-radius:9px 9px 13px 13px;background:linear-gradient(#ffb282,#ef8873 63%,#d65d61);box-shadow:inset 0 2px #ffe2b4;}
+.machine-coin {position:absolute;left:9%;top:13px;display:grid;justify-items:center;gap:2px;color:#5c2941;font-size:.75rem;font-weight:900;}
+.machine-coin span {width:30px;height:9px;background:#54273c;border:2px solid #ffe0be;border-radius:4px;box-shadow:0 0 0 1px #8e4b53;}
+.machine-knob {position:absolute;right:11%;top:7px;display:grid;justify-items:center;gap:1px;min-width:74px;min-height:67px;padding:2px 3px;background:transparent;border:none;color:#54233b;font-weight:900;touch-action:none;user-select:none;}
+.machine-knob:focus-visible,#open-capsule:focus-visible {outline:3px solid #1b477c;outline-offset:3px;border-radius:8px;}
+.knob-dial {width:53px;height:53px;position:relative;display:block;border:3px solid #782c4b;border-radius:50%;
+ background:conic-gradient(from 8deg,#ffe9c4,#e5a376 20%,#ffe0ab 42%,#f5ad8b 69%,#ffedc8);
+ box-shadow:inset 0 0 0 3px #ffcfaa,0 4px #a64d58; transform:rotate(var(--turn,0deg));}
+.knob-dial::before {content:'';position:absolute;inset:17px 4px 15px;background:#ffeac3;border:1px solid #a15852;border-radius:5px;box-shadow:0 3px #b46b62;}
+.knob-dial::after {content:'';position:absolute;left:21px;top:4px;width:5px;height:7px;border-radius:3px;background:#883d4d;}
+.knob-label {font-size:.79rem;line-height:1.05;}
+.machine-knob:disabled:not([data-moving]) {opacity:.58;}
+.machine-knob:not(:disabled):hover .knob-dial {box-shadow:inset 0 0 0 3px #fff0bb,0 4px #9a4557;}
+.machine-chute {position:absolute;left:11%;bottom:8px;width:36%;height:55px;overflow:hidden;border:3px solid #783855;border-radius:11px 11px 6px 6px;background:linear-gradient(#4b2545,#301e37 57%,#aa686f);box-shadow:0 2px #ffc5a3,inset 0 2px 6px #291330;}
+.chute-flap {display:block;position:absolute;inset:0 0 auto;height:11px;background:#873950;box-shadow:0 3px 0 #e39184;transform-origin:50% 0;}
+.machine-base {margin:4px 10% 0;height:8px;background:#ba4e59;border-radius:4px;box-shadow:inset 0 2px #ff9d84;}
+.drop-ball {position:absolute;z-index:4;pointer-events:none;width:37px;height:37px;left:calc(28% - 19px);bottom:21px;opacity:0;}
+#open-capsule {position:absolute;left:calc(28% - 34px);bottom:10px;z-index:5;width:68px;min-height:58px;padding:1px 3px;display:grid;justify-items:center;gap:1px;background:#ffefbc;border:2px solid #883851;border-radius:10px;color:#642a45;font-size:.75rem;font-weight:900;line-height:1;}
+#open-capsule[hidden] {display:none;}
+.open-shell {display:block;width:34px;aspect-ratio:1;position:relative;transition:transform .18s;}
+#open-capsule:hover .open-shell {transform:rotate(-15deg);}
+#machine[data-phase=rolling] .knob-dial {animation:twist-knob .67s cubic-bezier(.24,.8,.3,1) both;}
+#machine[data-phase=rolling] .ball {animation:rumble .52s ease-in-out both;}
+#machine[data-phase=rolling] .ball:nth-child(2n) {animation-delay:.06s;}
+#machine[data-phase=rolling] .drop-ball {animation:roll-prize .83s .27s cubic-bezier(.27,.62,.53,1) both;}
+#machine[data-phase=rolling] .chute-flap {animation:flap .3s .75s ease-out both;}
+#machine[data-phase=ready] #open-capsule {animation:arrived .28s ease-out both;}
+#machine[data-phase=opening] .open-shell {background:#ffda72;animation:pop-shell .38s ease-out both;}
+#machine[data-phase=opening] .open-shell::before,#machine[data-phase=opening] .open-shell::after {content:'';position:absolute;left:-2px;width:34px;height:17px;border:1px solid #74384c;background:var(--capsule);border-radius:4px 4px 18px 18px;animation:split-bottom .38s ease-out both;}
+#machine[data-phase=opening] .open-shell::after {top:0;transform:rotate(180deg);border-radius:18px 18px 4px 4px;background:#fff7cb;animation:split-top .38s ease-out both;}
+@keyframes twist-knob {0%{transform:rotate(var(--turn,0deg))}48%{transform:rotate(145deg)}70%{transform:rotate(134deg)}100%{transform:rotate(360deg)}}
+@keyframes rumble {0%,100%{transform:translate(0,0) rotate(var(--angle))}27%{transform:translate(3px,-12px) rotate(calc(var(--angle) + 20deg))}68%{transform:translate(-4px,2px) rotate(calc(var(--angle) - 12deg))}}
+@keyframes roll-prize {0%{opacity:0;transform:translate(42px,-118px) scale(.74) rotate(-195deg)}18%{opacity:1}64%{transform:translate(-6px,-7px) rotate(50deg)}79%{transform:translate(3px,-13px) rotate(80deg)}100%{opacity:1;transform:translate(0,0) rotate(100deg)}}
+@keyframes flap {0%,100%{transform:rotateX(0)}48%{transform:rotateX(64deg)}}
+@keyframes arrived {0%{transform:scale(.92)}59%{transform:scale(1.055)}100%{transform:scale(1)}}
+@keyframes pop-shell {0%{transform:scale(1)}100%{transform:scale(.85);opacity:.2}}
+@keyframes split-bottom {0%{bottom:0}100%{bottom:-19px;transform:rotate(-25deg)}}
+@keyframes split-top {0%{top:0}100%{top:-20px;transform:rotate(26deg)}}
+.machine-status {min-height:1.4em;font-weight:850;color:#752d4d!important;}
+.machine-sound {justify-self:center;display:inline-flex;align-items:center;min-height:44px;gap:6px;color:var(--muted);font-size:.82rem;cursor:pointer;}
+.machine-sound input {accent-color:#8c365b;}
+.machine-panel .draw-controls {gap:5px;padding-block:11px 8px;}
+@media(max-width:680px) {
+ .cabinet#machine {padding:11px 12px 16px;}
+ .machine-kiosk {width:min(100%,273px);}
+}
+@media(prefers-reduced-motion:reduce) {
+ #machine *,#machine *::before,#machine *::after {animation:none!important;transition:none!important;}
+}
