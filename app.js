@@ -665,6 +665,7 @@
               ? `<button class="secondary" data-action="play-all">${icon('play')}${escape(t.playAll)}</button>`
               : `<span class="count-label">${escape(fill(t.count, { n: items.length }))}<span id="view-progress-summary">${escape(progText)}</span></span>`}
           </div>
+          ${view === 'reading' && window.DRAMA_LESSON_VIDEO?.[lesson.id] ? '<div id="drama-video-slot"></div>' : ''}
           ${view === 'grammar' ? grammarSettingsHtml() : toolbarHtml()}
           ${view === 'grammar' ? grammarHtml(items) :
             `<div class="segments ${isWords ? 'word-grid' : ''}">${items.map(lineHtml).join('')}</div>`}
@@ -755,6 +756,7 @@
   }
 
   function render({ keepScroll = false } = {}) {
+    window.DoramaVideo?.dispose();
     stopAudio();
     const resolved = resolveHash(location.hash);
     if (resolved.redirectedFrom) history.replaceState(null, '', url(resolved.id));
@@ -765,6 +767,7 @@
     $('#sidebar').innerHTML = sidebarHtml();
     $('#crumb-lesson').textContent = fill(T.lessonName, { n: lesson.id });
     $('#main').innerHTML = headingHtml() + tabsHtml() + studyHtml() + bottomNavHtml();
+    window.DoramaVideo?.mount($('#drama-video-slot'), lesson.id, {stopAudio});
 
     applyPrefs();
     setMenu(false);
@@ -935,6 +938,7 @@
 
   // items: 句子数组   start: 从第几句开始   all: 是否连续播放   isAutoRepeat: 是否同一句自动重复
   async function play(items, start, all, range = null, isAutoRepeat = false) {
+    window.DoramaVideo?.pause();
     player.session++;
     const session = player.session;
     clearGapTimer();
