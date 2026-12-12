@@ -1,0 +1,88 @@
+/* Only the additional lesson 11 entry and its modal. */
+.rp-entry,.rp-dialog {
+  --rp-ink:#113443; --rp-accent:#006b62; --rp-edge:#ccdddc; --rp-yellow:#ffcf56;
+  font: 16px/1.5 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",Meiryo,"Noto Sans CJK JP",sans-serif;
+  letter-spacing:normal; color:var(--rp-ink); box-sizing:border-box; text-align:left;
+  -webkit-text-size-adjust:100%; text-size-adjust:100%;
+}
+.rp-entry *, .rp-dialog * { box-sizing:border-box; }
+.rp-entry,.rp-dialog button {
+  display:flex; align-items:center; gap:8px; justify-content:center; width:100%; min-height:48px;
+  margin:0; background:white; border:1px solid var(--rp-edge); border-radius:14px; color:var(--rp-ink);
+  cursor:pointer; touch-action:manipulation; font:inherit; font-size:16px; font-weight:700; line-height:1.42;
+  padding:8px; -webkit-tap-highlight-color:transparent; text-decoration:none;
+}
+.rp-dialog [hidden] { display:none!important }
+.rp-entry svg,.rp-dialog svg { width:21px; height:21px; flex:none }
+.rp-entry:focus-visible,.rp-dialog button:focus-visible { outline:3px solid #1073c8; outline-offset:2px }
+.rp-entry:active,.rp-dialog button:active { filter:brightness(.94) }
+.rp-entry {
+  background:var(--rp-accent); color:white; padding:16px 14px; gap:12px; margin:14px 0 18px;
+  border:0; border-radius:17px; font-size:18px; text-align:left;
+  box-shadow:0 4px 0 #004e48,0 8px 20px #18393412;
+}
+.rp-entry>span:nth-child(2), .rp-dialog .rp-role span { flex:1 }
+.rp-entry small,.rp-dialog .rp-role small { display:block; font-size:13px; font-weight:500; margin-top:3px; line-height:1.55 }
+.rp-entry small { color:#e6faf5 }
+.rp-entry .rp-symbol { width:42px; height:42px; flex:none; display:grid; place-items:center; background:var(--rp-yellow); color:var(--rp-ink); border-radius:14px }
+.rp-entry .rp-symbol svg { width:25px; height:25px }
+body:has(.rp-dialog[open]) { overflow:hidden }
+dialog.rp-dialog {
+  width:min(460px,calc(100vw - 20px)); max-width:none; max-height:calc(100vh - 20px); max-height:calc(100dvh - 20px);
+  background:#fff; border:0; border-radius:22px; overflow:auto; overscroll-behavior:contain; padding:0;
+  box-shadow:0 16px 80px #00212955; margin:auto;
+}
+.rp-dialog::backdrop { background:#082739b8; backdrop-filter:blur(5px) }
+.rp-head,.rp-head>div { display:flex; align-items:center; justify-content:space-between; gap:12px }
+.rp-head { padding:4px 7px 4px 18px; background:#fff; font-size:17px }
+.rp-lesson { border-radius:7px; background:#ffedb9; font-size:14px; font-weight:700; padding:2px 8px }
+.rp-dialog [data-rp=close] { width:44px; min-height:44px; background:transparent; border:0; border-radius:50% }
+.rp-stage { width:100%; aspect-ratio:16/9; position:relative; background:#122533; overflow:hidden }
+.rp-stage img,.rp-stage video { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; display:block }
+.rp-stage img { object-fit:cover }
+.rp-stage.is-playing img { visibility:hidden }
+.rp-dialog[data-phase=pick] .rp-stage { aspect-ratio:1280/568 }
+.rp-main { padding:18px 16px 10px }
+.rp-main h2,.rp-main p,.rp-main small { margin:0; padding:0; text-align:left; color:var(--rp-ink); line-height:1.5; overflow-wrap:anywhere }
+.rp-main h2 { font-size:22px; font-weight:750; outline:none }
+.rp-main p { font-size:15px; margin:4px 0 16px; color:#475f6c }
+.rp-dialog .rp-role { padding:12px; gap:12px; justify-content:flex-start; text-align:left; font-size:19px; margin:0 0 12px }
+.rp-dialog .rp-role small { color:#375866; font-size:14px }
+.rp-dialog .rp-role img { width:58px; height:58px; object-fit:cover; border-radius:50% }
+.rp-dialog .rp-role:first-of-type { background:#e9f8f4; border-color:#8bc9bf }
+.rp-dialog .rp-role:last-of-type { background:#fff7df; border-color:#f2d486 }
+.rp-dialog .rp-note { display:block; margin:14px 0 6px; color:#4c6370; font-size:14px }
+.rp-meta { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:15px; font-weight:700; color:var(--rp-accent) }
+.rp-meta [data-rp=count] { background:#e7f6f2; padding:3px 10px; border-radius:20px; font-variant-numeric:tabular-nums; font-size:14px }
+.rp-dialog .rp-primary { min-height:55px; border:0; font-weight:750; font-size:19px; background:var(--rp-yellow); color:#11313e; box-shadow:0 3px 0 #dda329; margin-bottom:14px }
+.rp-tools { display:flex; gap:9px }
+.rp-tools button { flex:1; min-width:0; padding:8px 2px }
+.rp-dialog [data-rp=hint][aria-expanded=true],.rp-dialog [data-rp=model].is-playing { background:#e3f5ef; border-color:var(--rp-accent); color:var(--rp-accent) }
+.rp-dialog [data-rp=hints] { background:#f0f7f6; margin:12px 0 0; padding:12px; border-radius:14px }
+.rp-dialog [data-rp=jp] { color:#324e58; margin:0; font-size:16px }
+.rp-dialog [data-rp=reveal],.rp-dialog [data-rp=model] { margin-top:10px; color:var(--rp-accent); border-color:#88bbb0 }
+.rp-dialog [data-rp=ch] span {display:inline-block;max-width:100%}
+.rp-dialog [data-rp=ch] { font:700 22px/1.45 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; color:var(--rp-ink); margin:10px 0 4px; border-top:1px solid #c9dfda; padding-top:8px }
+.rp-dialog [data-rp=py] { text-wrap:balance; font:500 18px/1.45 -apple-system,BlinkMacSystemFont,Arial,sans-serif; color:var(--rp-accent); margin:0 }
+.rp-dialog [data-rp=error]:not(:empty) { display:block; color:#972d24; margin-top:8px }
+.rp-dialog [data-rp=back],.rp-dialog [data-rp=last] { background:none; color:#45616c; border:none; margin-top:5px; min-height:44px; font-size:15px; text-decoration:underline; text-underline-offset:4px }
+.rp-dialog [data-rp=listen] { min-height:117px }
+.rp-dialog [data-rp=pause] { margin-top:0 }
+.rp-dialog [data-rp=done] button:not(.rp-primary) { font-size:16px }
+@media (max-width:355px) {
+ .rp-dialog .rp-role { gap:7px; padding:10px }
+ .rp-dialog .rp-role img { width:46px; height:46px }
+ .rp-entry { padding:13px 10px; font-size:16px; gap:8px }
+ .rp-entry small { font-size:12px }
+ .rp-main { padding:14px 12px 8px }
+ .rp-main h2 { font-size:20px }
+ .rp-tools button { font-size:14px; gap:4px }
+}
+@media (max-height:690px) {
+ .rp-dialog[data-phase=own] .rp-stage,.rp-dialog[data-phase=done] .rp-stage { aspect-ratio:3/1 }
+ .rp-main { padding-top:12px }
+ .rp-main p { margin-bottom:12px }
+}
+@media (prefers-reduced-motion:no-preference) {
+ .rp-entry:hover,.rp-dialog button:hover { filter:brightness(.96) }
+}
