@@ -1,4 +1,4 @@
-/* Only the additional lesson 11 entry and its modal. */
+/* Only the additional dialogue entry and its modal. */
 .rp-entry,.rp-dialog {
   --rp-ink:#113443; --rp-accent:#006b62; --rp-edge:#ccdddc; --rp-yellow:#ffcf56;
   font: 16px/1.5 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",Meiryo,"Noto Sans CJK JP",sans-serif;
@@ -86,3 +86,5 @@ dialog.rp-dialog {
 @media (prefers-reduced-motion:no-preference) {
  .rp-entry:hover,.rp-dialog button:hover { filter:brightness(.96) }
 }
+
+.rp-dialog [data-rp=jp],.rp-dialog [data-rp=py] { white-space:pre-line }
