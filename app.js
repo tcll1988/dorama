@@ -351,6 +351,7 @@
       const wasOpen = sidebarEl.classList.contains('open');
       sidebarEl.innerHTML = sidebarHtml();
       sidebarEl.classList.toggle('open', wasOpen);
+      syncSidebarInert(wasOpen);
     }
   }
 
@@ -723,11 +724,13 @@
         <small>${escape(mode)}${escape(repInfo)} · ${player.index - start + 1} / ${end - start + 1}</small>
         ${audioEntry(item) ? `<span id="word-position" class="word-position">${player.inGap ? escape(T.shadowPrompt || '🗣️ まねして声に出してみよう…') : ''}</span>` : ''}
       </div>
-      <button type="button" class="repeat-cycle ${prefs.repeat !== 1 ? 'is-active' : ''}" data-action="repeat-cycle" aria-label="${escape(fill(T.changeRepeat || 'くり返し（いま {repeat}）', { repeat: repeatLabel(prefs.repeat) }))}">↻ ${escape(repeatLabel(prefs.repeat))}</button>
-      <button type="button" class="speed-cycle" data-action="speed-cycle" aria-label="${escape(fill(T.changeSpeed, { speed: speedLabel(prefs.speed) }))}">${escape(speedLabel(prefs.speed))}</button>
-      <button type="button" class="icon-button repeat" data-action="player-repeat" aria-label="${escape(T.repeat)}">${icon('repeat')}</button>
-      <button type="button" class="icon-button" data-action="player-next" aria-label="${escape(T.next)}" ${last ? 'disabled' : ''}>${icon('arrow')}</button>
-      <button type="button" class="icon-button" data-action="player-close" aria-label="${escape(T.close)}">${icon('close')}</button>`;
+      <div class="player-controls">
+        <button type="button" class="repeat-cycle ${prefs.repeat !== 1 ? 'is-active' : ''}" data-action="repeat-cycle" aria-label="${escape(fill(T.changeRepeat || 'くり返し（いま {repeat}）', { repeat: repeatLabel(prefs.repeat) }))}">↻ ${escape(repeatLabel(prefs.repeat))}</button>
+        <button type="button" class="speed-cycle" data-action="speed-cycle" aria-label="${escape(fill(T.changeSpeed, { speed: speedLabel(prefs.speed) }))}">${escape(speedLabel(prefs.speed))}</button>
+        <button type="button" class="icon-button repeat" data-action="player-repeat" aria-label="${escape(T.repeat)}">${icon('repeat')}</button>
+        <button type="button" class="icon-button" data-action="player-next" aria-label="${escape(T.next)}" ${last ? 'disabled' : ''}>${icon('arrow')}</button>
+      </div>
+      <button type="button" class="icon-button player-close" data-action="player-close" aria-label="${escape(T.close)}">${icon('close')}</button>`;
   }
 
 
@@ -776,6 +779,15 @@
   }
 
   // 手机・平板上的课程列表（侧栏）开关
+  const mobileMenuMq = window.matchMedia?.('(max-width: 900px)');
+  function syncSidebarInert(open) {
+    const sb = $('#sidebar');
+    if (!sb) return;
+    const hiddenOffscreen = Boolean(mobileMenuMq?.matches && !open);
+    sb.inert = hiddenOffscreen;
+    sb.setAttribute('aria-hidden', String(hiddenOffscreen));
+  }
+
   function setMenu(open) {
     $('#sidebar').classList.toggle('open', open);
     $('#veil').hidden = !open;
@@ -783,6 +795,7 @@
     const button = $('#menu');
     button.setAttribute('aria-expanded', String(open));
     button.setAttribute('aria-label', open ? T.closeMenu : T.openMenu);
+    syncSidebarInert(open);
     if (open) $('.lesson-link.active')?.focus();
   }
 
@@ -1188,6 +1201,7 @@
     $('#sidebar').addEventListener('click', event => { if (event.target.closest('.lesson-link')) setMenu(false); });
     window.addEventListener('pagehide', () => stopAudio());
     window.addEventListener('hashchange', () => { render(); $('#main').focus({ preventScroll: true }); });
+    mobileMenuMq?.addEventListener?.('change', () => syncSidebarInert($('#sidebar')?.classList.contains('open')));
 
     render();
   }
