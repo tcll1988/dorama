@@ -31,7 +31,8 @@ def main():
         raise SystemExit("usage: py -3 tools/pack-web.py DEST.zip")
     dest = Path(sys.argv[1])
     dest.parent.mkdir(parents=True, exist_ok=True)
-    files = PAGE_FILES + sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "icons").glob("*.png")) + page_audio()
+    pictures = list((ROOT / "icons").glob("*.png")) + list((ROOT / "media" / "home").glob("*.webp"))
+    files = PAGE_FILES + sorted(p.relative_to(ROOT).as_posix() for p in pictures) + page_audio()
     missing = [f for f in files if not (ROOT / f).is_file()]
     if missing:
         raise SystemExit("missing:\n" + "\n".join(missing))

@@ -6,17 +6,26 @@
 /* ---------- 1. Outer Practice Studio Container ---------- */
 .dv {
   container: dv / inline-size;
-  margin: 4px 25px 18px;
-  padding: clamp(14px, 2.2vw, 20px);
-  background: var(--surface-soft, #faf9f6);
-  border: 1px solid var(--line, #dfe3ea);
-  border-radius: 12px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 1px 3px rgba(22, 37, 59, 0.04);
   min-width: 0;
   overflow-wrap: break-word;
   line-break: strict;
 }
-.dv [hidden] { display: none !important; }
+.dv [hidden], .dv-more [hidden] { display: none !important; }
+
+/* 収納した「くり返し再生・会話練習（録音なし）」 */
+.dv-more > summary {
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  min-block-size: var(--touch, 44px); padding: 0 8px; border-radius: 8px;
+  color: var(--muted, #4f5b6e); font-size: 13px; font-weight: 600; cursor: pointer; list-style: none;
+}
+.dv-more > summary::-webkit-details-marker { display: none; }
+.dv-more > summary::after {
+  content: ""; width: 6px; height: 6px; margin-top: -3px; flex: none;
+  border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg);
+}
+.dv-more[open] > summary::after { margin-top: 3px; transform: rotate(-135deg); }
+.dv-more .dv-switch { display: flex; margin: 2px 0 10px; }
+.dv-more .dv-actions { margin: 0 0 8px; }
 
 /* ---------- 2. Segmented Mode Switcher ---------- */
 .dv-switch {
@@ -41,14 +50,16 @@
   margin: 12px 0 2px;
 }
 .dv button,
-.dv label {
+.dv-more button,
+.dv-more label {
   min-block-size: var(--touch, 44px);
   min-inline-size: var(--touch, 44px);
   max-width: 100%;
   font: inherit;
   line-height: 1.35;
 }
-.dv button {
+.dv button,
+.dv-more button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -68,7 +79,7 @@
 }
 
 /* Segmented switcher buttons */
-.dv-switch button {
+.dv-more .dv-switch button {
   flex: 1 0 auto;
   padding: 8px 16px;
   background: transparent;
@@ -79,7 +90,7 @@
   box-shadow: none;
   text-wrap: balance;
 }
-.dv-switch button[aria-pressed="true"] {
+.dv-more .dv-switch button[aria-pressed="true"] {
   background: var(--navy, #16253b);
   border-color: var(--navy, #16253b);
   color: #ffffff;
@@ -157,7 +168,7 @@
 }
 
 /* Watch-mode loop checkbox chip */
-.dv label {
+.dv-more label {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -173,7 +184,7 @@
   cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
-.dv label:has(input:checked) {
+.dv-more label:has(input:checked) {
   background: var(--pale, #eef3fc);
   border-color: var(--blue, #21519e);
   color: var(--blue-dark, #153973);
@@ -189,7 +200,7 @@
 
 /* Hover states (pointer devices only) */
 @media (hover: hover) {
-  .dv-switch button:not([aria-pressed="true"]):hover {
+  .dv-more .dv-switch button:not([aria-pressed="true"]):hover {
     background: rgba(255, 255, 255, 0.65);
     color: var(--navy, #16253b);
   }
@@ -211,7 +222,7 @@
     color: #ffffff;
     box-shadow: 0 3px 10px rgba(21, 57, 115, 0.26);
   }
-  .dv label:hover {
+  .dv-more label:hover {
     background: var(--pale, #eef3fc);
     border-color: #9cb6de;
   }
@@ -219,11 +230,12 @@
 
 /* Focus visibility */
 .dv button:focus-visible,
-.dv input:focus-visible {
+.dv-more button:focus-visible,
+.dv-more input:focus-visible {
   outline: 3px solid var(--focus, #1457ad);
   outline-offset: 2px;
 }
-.dv label:has(input:focus-visible) {
+.dv-more label:has(input:focus-visible) {
   border-color: var(--focus, #1457ad);
 }
 .dv video:focus-visible {
@@ -238,7 +250,7 @@
   border-left: 4px solid #b57a10;
   border-radius: 4px 10px 10px 4px;
   padding: 12px 14px;
-  margin: 0 0 12px;
+  margin: 12px 0 0;
 }
 [data-v="resume-label"] {
   font-size: 14px;
@@ -332,6 +344,24 @@
 .dv:has([data-v="cover"]:not([hidden])):has([data-v="reset"]:not([hidden])):not(:has([data-v="listen"]:not([hidden]), [data-v="next"]:not([hidden]))) .dv-cover span::before {
   background: #6ee7b7;
 }
+
+.dv .dv-poster {   /* 表紙：この課の場面の絵。押すと再生 */
+  position: absolute; inset: 0; width: 100%; height: 100%; padding: 12px; gap: 11px;
+  align-items: flex-end; justify-content: flex-start; border: 0; border-radius: 0; box-shadow: none;
+  background: var(--navy, #16253b); color: #fff; font-size: 16px; font-weight: 700;
+}
+.dv-poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.dv-poster::before {
+  content: ""; position: absolute; inset: 45% 0 0; z-index: 1;
+  background: linear-gradient(transparent, rgba(11, 22, 38, 0.8));
+}
+.dv-poster-play {
+  position: relative; z-index: 2; display: grid; place-items: center; flex: none; width: 48px; height: 48px;
+  border-radius: 50%; background: #fff; color: var(--navy, #16253b);
+}
+.dv-poster-play svg { width: 26px; height: 26px; margin-left: 2px; fill: currentColor; }
+.dv-poster-label { position: relative; z-index: 2; line-height: 48px; }
+.dv .dv-poster:focus-visible { outline: 3px solid var(--focus-on-dark, #f7c35c); outline-offset: -4px; }
 
 /* ---------- 7. Progress / Waiting Status & Practice Guidance ---------- */
 .dv-status:not(:empty) {
@@ -448,87 +478,20 @@
 }
 
 /* ---------- 9. Responsive & Container Adaptations ---------- */
-#drama-video-slot > .rp-entry {
-  width: calc(100% - 50px);
-  margin: 4px 25px 14px;
-}
-
-@media (max-width: 600px) {
-  #drama-video-slot > .rp-entry {
-    width: calc(100% - 28px);
-    margin: 4px 14px 10px;
-  }
-  .dv {
-    margin: 4px 14px 12px;
-    padding: 12px;
-  }
-  .dv-switch {
-    display: flex;
-    width: 100%;
-    margin-bottom: 12px;
-  }
-  .dv-switch button {
-    padding: 8px 10px;
-    font-size: 13px;
-  }
-}
-
-@media (max-width: 420px) {
-  .dv-reading .lesson-heading { margin-bottom: 8px; gap: 8px; }
-  .dv-reading .lesson-caption { display: none; }
-  .dv-reading .lesson-actions { margin-bottom: 8px; }
-  .dv-reading .lesson-games { padding-block: 4px; }
-  .dv-reading .study-layout { gap: 8px; }
-  .dv-reading .rail .audio-card { padding: 10px 12px; gap: 4px 8px; }
-  .dv-reading .rail .audio-card p { display: none; }
-  .dv-reading .panel-title { padding: 12px 14px 10px; }
-  .dv-reading #drama-video-slot > .rp-entry { width: calc(100% - 24px); margin: 4px 12px 10px; }
-  .dv-reading .dv { margin: 4px 12px 10px; padding: 12px; }
-  .dv-reading #drama-video-slot video { width: 100%; aspect-ratio: 16 / 9; object-fit: contain; display: block; }
-  .dv-reading .dv button, .dv-reading .rail .audio-card [data-action="play-all"] { min-width: 44px; min-height: 44px; }
-}
-
-@media (max-width: 360px) {
-  .dv-reading #drama-video-slot > .rp-entry {
-    width: calc(100% - 20px);
-    margin: 4px 10px 10px;
-  }
-  .dv-reading .dv {
-    margin: 4px 10px 10px;
-    padding: 10px;
-  }
-}
-
 @container dv (max-width: 460px) {
-  .dv-switch {
-    display: flex;
-    width: 100%;
-  }
-  .dv-switch button {
-    padding: 8px 10px;
-    font-size: 13px;
-  }
   .dv button[data-v="listen"] {
     flex: 1 1 100%;
   }
-  .dv-actions > button:not([data-v="next"]):not([data-v="listen"]),
-  .dv-actions > label {
+  .dv-actions > button:not([data-v="next"]):not([data-v="listen"]) {
     flex: 1 1 auto;
   }
 }
+@media (max-width: 600px) {
+  .dv-more .dv-actions > * { flex: 1 1 auto; }
+}
 
 @container dv (max-width: 280px) {
-  .dv-switch {
-    padding: 3px;
-    gap: 3px;
-  }
-  .dv-switch button {
-    padding: 8px 6px;
-    font-size: 12px;
-    letter-spacing: -0.01em;
-  }
-  .dv-actions button:not([data-v="next"]):not([data-v="listen"]),
-  .dv label {
+  .dv-actions button:not([data-v="next"]):not([data-v="listen"]) {
     padding: 8px 11px;
     font-size: 13px;
   }
@@ -552,7 +515,7 @@
 @media (forced-colors: active) {
   .dv-switch button[aria-pressed="true"],
   .dv button[aria-expanded="true"],
-  .dv label:has(input:checked) {
+  .dv-more label:has(input:checked) {
     border: 2px solid Highlight;
   }
   .dv-cover span::before,
@@ -563,7 +526,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dv *, .dv *::before, .dv *::after {
+  .dv *, .dv *::before, .dv *::after, .dv-more *, .dv-more *::before, .dv-more *::after {
     transition: none !important;
     animation: none !important;
   }

@@ -17,15 +17,22 @@
 .rp-entry:focus-visible,.rp-dialog button:focus-visible { outline:3px solid #1073c8; outline-offset:2px }
 .rp-entry:active,.rp-dialog button:active { filter:brightness(.94) }
 .rp-entry {
-  background:var(--rp-accent); color:white; padding:16px 14px; gap:12px; margin:14px 0 18px;
-  border:0; border-radius:17px; font-size:18px; text-align:left;
-  box-shadow:0 4px 0 #004e48,0 8px 20px #18393412;
+  background:var(--rp-accent); color:white; padding:9px 14px; gap:11px; min-height:54px;
+  border:0; border-radius:17px; font-size:16px; text-align:left;
+  box-shadow:0 3px 0 #004e48;
 }
 .rp-entry>span:nth-child(2), .rp-dialog .rp-role span { flex:1 }
 .rp-entry small,.rp-dialog .rp-role small { display:block; font-size:13px; font-weight:500; margin-top:3px; line-height:1.55 }
 .rp-entry small { color:#e6faf5 }
-.rp-entry .rp-symbol { width:42px; height:42px; flex:none; display:grid; place-items:center; background:var(--rp-yellow); color:var(--rp-ink); border-radius:14px }
-.rp-entry .rp-symbol svg { width:25px; height:25px }
+.rp-entry .rp-symbol { width:34px; height:34px; flex:none; display:grid; place-items:center; background:var(--rp-yellow); color:var(--rp-ink); border-radius:11px }
+.rp-entry .rp-symbol svg { width:21px; height:21px }
+@media (max-width:600px) {  /* 電話：「全文を聞く」と横に並ぶので短く */
+ .rp-entry { justify-content:center; gap:8px; min-height:50px; padding:6px 8px; border-radius:14px }
+ .rp-entry>span:nth-child(2) { flex:none }
+ .rp-entry small,.rp-entry>svg { display:none }
+ .rp-entry .rp-symbol { width:28px; height:28px; border-radius:9px }
+ .rp-entry .rp-symbol svg { width:18px; height:18px }
+}
 body:has(.rp-dialog[open]) { overflow:hidden }
 dialog.rp-dialog {
   width:min(460px,calc(100vw - 20px)); max-width:none; max-height:calc(100vh - 20px); max-height:calc(100dvh - 20px);
@@ -72,8 +79,7 @@ dialog.rp-dialog {
 @media (max-width:355px) {
  .rp-dialog .rp-role { gap:7px; padding:10px }
  .rp-dialog .rp-role img { width:46px; height:46px }
- .rp-entry { padding:13px 10px; font-size:16px; gap:8px }
- .rp-entry small { font-size:12px }
+ .rp-entry { font-size:15px; gap:6px; padding:6px 4px }
  .rp-main { padding:14px 12px 8px }
  .rp-main h2 { font-size:20px }
  .rp-tools button { font-size:14px; gap:4px }

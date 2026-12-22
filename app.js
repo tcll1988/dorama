@@ -318,12 +318,16 @@
   function recordListen(item) {
     if (!item?.id) return;
     progress.counts[item.id] = (progress.counts[item.id] || 0) + 1;
-    if (lesson) {
-      progress.lastLesson = lesson.id;
-      progress.lastView = view;
-    }
     saveProgress();
     updateProgressUI(item.id);
+  }
+
+  // 「前回の続き」：最后打开的课和标签页（只看视频、没点录音时也会记住）
+  function recordVisit() {
+    if (progress.lastLesson === lesson.id && progress.lastView === view) return;
+    progress.lastLesson = lesson.id;
+    progress.lastView = view;
+    saveProgress();
   }
 
   function listenBadgeHtml(item) {
@@ -346,18 +350,13 @@
       const vs = viewStats(lesson, view);
       summaryEl.textContent = vs.done > 0 ? ' · ' + fill(T.listenedCount || '聞いた数 {done}/{total}', vs) : '';
     }
-    const sidebarEl = $('#sidebar');
-    if (sidebarEl && lesson) {
-      const wasOpen = sidebarEl.classList.contains('open');
-      sidebarEl.innerHTML = sidebarHtml();
-      sidebarEl.classList.toggle('open', wasOpen);
-      syncSidebarInert(wasOpen);
-    }
+    $('#sidebar').innerHTML = sidebarHtml();
   }
 
 
   /* ============================================================
    * 3. 网址（路由）
+   *    （空）或 #home      → レッスン一覧（前回の続き・14課）
    *    #lesson/3/reading → 第3课 本文      #lesson/3/words → 第3课 単語
    *    #lesson/3/grammar → 第3课 文法
    *    已删除的页面（教材・発音、練習、発音・声調）的旧链接
@@ -368,6 +367,7 @@
 
   function resolveHash(hash) {
     const value = String(hash || '');
+    if (['', '#', '#home'].includes(value)) return { id: 0, view: 'home' };
     const removed = value.match(/^#lesson\/(\d+)\/(homework|practice|pronunciation)(?:\/.*)?$/);
     if (removed) return { id: Number(removed[1]), view: 'reading', redirectedFrom: removed[2] };
     const parts = value.match(/^#lesson\/(\d+)\/(reading|words|grammar)(?:\/.*)?$/);
@@ -404,40 +404,64 @@
    * 4. 页面模板 —— 每个函数返回一段 HTML
    * ============================================================ */
 
-  let lesson;   // 当前课
-  let view;     // 当前标签页：'reading'、'words' 或 'grammar'
+  let lesson;   // 当前课（一覧页面时为 null）
+  let view;     // 当前页面：'home'、'reading'、'words' 或 'grammar'
 
-  // 左侧课程列表
+  // 每课学到哪里的小标签（左栏和一覧共用）
+  function progressBadgeHtml(l) {
+    const st = lessonStats(l);
+    if (st.total > 0 && st.done >= st.total) {
+      return `<span class="lesson-prog is-done">${st.mastered >= st.total ? '★ ' : '✓ '}${escape(T.doneBadge)}</span>`;
+    }
+    return st.done > 0 ? `<span class="lesson-prog is-partial">${st.done}/${st.total}</span>` : '';
+  }
+
+  // レッスン一覧（打开网站时的第一页）
+  const thumb = id => `media/home/${pad(id)}.webp`;
+  function homeHtml() {
+    const last = course.find(l => l.id === progress.lastLesson);
+    const resume = last ? `
+      <a class="home-resume" href="${url(last.id, progress.lastView)}">
+        <img src="${thumb(last.id)}" alt="" width="320" height="180">
+        <span class="home-resume-text">
+          <small>${escape(T.resumeLabel)}</small>
+          <b>${escape(fill(T.lessonName, { n: last.id }))} <span lang="zh-Hans">${escape(last.title)}</span></b>
+          <span>${escape(T.tabs[progress.lastView])} · ${escape(fill(T.listenedCount, lessonStats(last)))}</span>
+        </span>
+        <span class="home-resume-go">${icon('arrow')}</span>
+      </a>` : '';
+    return `
+      <section class="home">
+        <h1>${escape(T.siteTitle)}</h1>
+        ${resume}
+        <h2>${escape(T.lessonList)}<small>${escape(fill(T.lessonCount, { total: course.length }))}</small></h2>
+        <nav class="home-list" aria-label="${escape(T.lessonList)}">${course.map(l => `
+          <a class="home-lesson" href="${url(l.id)}">
+            <img src="${thumb(l.id)}" alt="" width="320" height="180" loading="lazy" decoding="async">
+            <span>
+              <small>${escape(fill(T.lessonName, { n: l.id }))}</small>
+              <b lang="zh-Hans">${escape(l.title)}</b>
+              <span class="home-jp">${escape(l.japanese)}</span>
+            </span>
+            ${progressBadgeHtml(l)}
+          </a>`).join('')}
+        </nav>
+      </section>`;
+  }
+
+  // 左侧课程列表（只在电脑宽度显示；手机・平板用「‹ 一覧」回到レッスン一覧）
   function sidebarHtml() {
-    const resumeLesson = progress.lastLesson >= 1 && progress.lastLesson <= course.length ? progress.lastLesson : 0;
-    const resumeBanner = resumeLesson && resumeLesson !== lesson?.id
-      ? `<a class="resume-banner" href="${url(resumeLesson, progress.lastView || 'reading')}">
-          <span class="resume-text">${escape(fill(T.resumeLabel || '前回の続き：第{n}課', { n: resumeLesson }))}</span>
-          <span class="resume-arrow" aria-hidden="true">→</span>
-        </a>`
-      : '';
-    const links = course.map(l => {
-      const st = lessonStats(l);
-      let badge = '';
-      if (st.total > 0 && st.done >= st.total) {
-        badge = `<span class="lesson-prog is-done" title="本文・単語をひと通り聞きました">${st.mastered >= st.total ? '★ ' : '✓ '}${escape(T.doneBadge || '完了')}</span>`;
-      } else if (st.done > 0) {
-        badge = `<span class="lesson-prog is-partial" title="聞いた数 ${st.done}/${st.total}">${st.done}/${st.total}</span>`;
-      } else if (l.id === resumeLesson && l.id !== lesson?.id) {
-        badge = `<span class="lesson-prog is-last">${escape(T.lastBadge || '前回')}</span>`;
-      }
-      return `
-      <a class="lesson-link ${l.id === lesson.id ? 'active' : ''}" href="${url(l.id)}" ${l.id === lesson.id ? 'aria-current="page"' : ''}>
+    const links = course.map(l => `
+      <a class="lesson-link ${l.id === lesson?.id ? 'active' : ''}" href="${url(l.id)}" ${l.id === lesson?.id ? 'aria-current="page"' : ''}>
         <span class="lesson-number">${pad(l.id)}</span>
         <span class="lesson-info">
           <span class="lesson-name" lang="zh-Hans">${escape(l.title)}</span>
           <span class="lesson-jp">${escape(l.japanese)}</span>
         </span>
-        ${badge}
-      </a>`;
-    }).join('');
+        ${progressBadgeHtml(l)}
+      </a>`).join('');
     return `
-      <a class="brand" href="${url(1)}">
+      <a class="brand" href="#home">
         <span class="brand-mark" lang="zh-Hans">${escape(T.brandMark)}</span>
         <span>
           <span class="brand-name">${escape(T.brandName)}</span>
@@ -445,7 +469,6 @@
         </span>
       </a>
       <div class="course-label"><span>${escape(T.lessonList)}</span><span>${escape(fill(T.lessonCount, { total: course.length }))}</span></div>
-      ${resumeBanner}
       <nav class="lesson-nav" aria-label="${escape(T.lessonList)}">${links}</nav>
       <div class="sidebar-bottom"><b aria-hidden="true">●</b> ${escape(T.sidebarNote)}</div>`;
   }
@@ -453,10 +476,8 @@
   // 顶栏
   function topbarHtml() {
     return `
-      <button class="icon-button menu" id="menu" data-action="menu" aria-expanded="false" aria-controls="sidebar" aria-label="${escape(T.openMenu)}">
-        <span class="menu-icon" aria-hidden="true"></span>
-      </button>
-      <div class="crumb"><span class="crumb-site">${escape(T.siteTitle)}</span><span class="crumb-sep" aria-hidden="true">/</span><span id="crumb-lesson"></span></div>
+      <a class="back-home" href="#home" aria-label="${escape(T.backHomeLabel)}"><span aria-hidden="true">‹</span>${escape(T.backHome)}</a>
+      <div class="crumb"><a class="crumb-site" href="#home">${escape(T.siteTitle)}</a><span class="crumb-sep" aria-hidden="true">/</span><span id="crumb-lesson"></span></div>
       <div class="topbar-actions">
         <button type="button" class="pron-guide-button" data-action="pron-guide" aria-label="${escape(T.pronGuideBtn || '発音・声調のコツ')}">
           <span class="pron-guide-icon" aria-hidden="true">♪</span><span class="pron-guide-label">${escape(T.pronGuideBtn || '発音・声調のコツ')}</span>
@@ -487,13 +508,19 @@
       <a class="tab ${v === view ? 'active' : ''}" href="${url(lesson.id, v)}" ${v === view ? 'aria-current="page"' : ''}>
         ${icon(TAB_ICONS[v])}${escape(T.tabs[v])}<small>${v === 'grammar' ? lesson.grammar.length : itemsFor(lesson, v).length}</small>
       </a>`).join('');
-    const games = `
-      <a class="tab-game" href="${escape(gameUrl('game'))}">${icon('game')}${escape(T.tabs.game || 'もじバトル')}</a>
-      <a class="tab-game tab-gacha" href="${escape(gameUrl('hanzi-gacha'))}">${escape(T.tabs.gacha || '単語ガチャ')}</a>`;
-    return `<div class="lesson-actions">
-      <nav class="tabs" aria-label="学習メニュー">${tabs}</nav>
-      <nav class="lesson-games" aria-label="単語で遊ぶ">${games}</nav>
-    </div>`;
+    return `<div class="lesson-actions"><nav class="tabs" aria-label="学習メニュー">${tabs}</nav></div>`;
+  }
+
+  // 单词页最后：用这一课的单词玩游戏
+  function gamesHtml() {
+    return `
+      <section class="lesson-games">
+        <h3>${escape(T.gamesTitle)}</h3>
+        <nav aria-label="${escape(T.gamesTitle)}">
+          <a class="tab-game" href="${escape(gameUrl('game'))}">${icon('game')}${escape(T.tabs.game)}</a>
+          <a class="tab-game tab-gacha" href="${escape(gameUrl('hanzi-gacha'))}">${escape(T.tabs.gacha)}</a>
+        </nav>
+      </section>`;
   }
 
   function gameUrl(directory) {
@@ -502,8 +529,8 @@
     return `${directory}/index.html?${query}`;
   }
 
-  // 显示设置栏：ピンイン / 日本語訳 / スピード / くり返し / 読む間
-  // 同一种「分段按钮」，外观和用法一致。
+  // 显示设置：ピンイン・日本語 是一按就切换的按钮；
+  // スピード / くり返し / 読む間 / 音声 收在「設定」里，用同一种「分段按钮」。
   // 每个按钮带 data-action="set-pref"、data-pref（设置名）、data-value（值）。
   function settingHtml(key, title, options) {
     const buttons = options.map(o => `
@@ -516,18 +543,23 @@
       </div>`;
   }
 
-  function toolbarHtml() {
-    const showHide = [{ value: true, label: T.show }, { value: false, label: T.hide }];
+  function settingsHtml() {
+    const toggle = (key, label) => `
+      <button type="button" class="pref-toggle" data-action="toggle-pref" data-pref="${key}" aria-pressed="${prefs[key]}">${escape(label)}</button>`;
     return `
-      <div class="display-tools">
-        ${settingHtml('py', T.pinyin, showHide)}
-        ${settingHtml('jp', T.japanese, showHide)}
-        ${settingHtml('speed', T.speed, config.speeds)}
-        ${settingHtml('repeat', T.repeatCount || 'くり返し', repeatOptions)}
-        ${settingHtml('pause', T.shadowGap || '読む間', pauseOptions)}
-        ${view === 'reading' ? '' : settingHtml('voice', T.voice, [
-          { value: 'female', label: T.femaleVoice }, { value: 'male', label: T.maleVoice }
-        ])}
+      <div class="study-settings">
+        ${toggle('py', T.pinyin)}${toggle('jp', T.japanese)}
+        <button type="button" class="more-settings" data-action="toggle-settings" aria-expanded="false" aria-controls="more-settings">
+          <span aria-hidden="true">⚙</span>${escape(T.settings)}<span id="settings-state"></span>
+        </button>
+        <div class="display-tools" id="more-settings" hidden>
+          ${view === 'reading' ? '' : settingHtml('voice', T.voice, [
+            { value: 'female', label: T.femaleVoice }, { value: 'male', label: T.maleVoice }
+          ])}
+          ${settingHtml('speed', T.speed, config.speeds)}
+          ${settingHtml('repeat', T.repeatCount, repeatOptions)}
+          ${settingHtml('pause', T.shadowGap, pauseOptions)}
+        </div>
       </div>`;
   }
 
@@ -541,7 +573,13 @@
       ? `<span class="reading-punctuation">${escape(word.text)}</span>`
       : `<span class="reading-word" data-word="${i}">${word.chars.map(pair =>
           `<ruby><span class="hanzi">${escape(pair.ch)}</span><rt lang="zh-Latn">${escape(pair.py)}</rt></ruby>`).join('')}</span>`);
-    return `<p class="cn ruby-line" lang="zh-Hans">${words.join('')}</p>`;
+    // 标点和前面的词放在一起，换行时不会单独掉到下一行
+    const parts = [];
+    alignment.words.forEach((word, i) => {
+      if (word.punctuation && parts.length) parts.push(`<span class="reading-keep">${parts.pop()}${words[i]}</span>`);
+      else parts.push(words[i]);
+    });
+    return `<p class="cn ruby-line" lang="zh-Hans">${parts.join('')}</p>`;
   }
 
   // 一句会话 / 一个单词
@@ -550,21 +588,24 @@
     const speakerName = line.speaker || line.dialogueRole;
     const speaker = speakerName
       ? `<span class="speaker ${student ? 'speaker-student' : 'speaker-partner'}">${escape(speakerName)}</span>` : '';
-    const metaRow = `
-      <div class="sentence-meta">
-        ${speaker}
-        ${listenBadgeHtml(line)}
-        <button type="button" class="pron-chip" data-action="toggle-pron" data-index="${i}" aria-expanded="false" aria-controls="pron-panel-${i}">
-          <span aria-hidden="true">💡</span>${escape(T.pronTipBtn || '発音のコツ')}
-        </button>
-      </div>`;
     return `
-      <article class="sentence" data-segment="${i}">
+      <article class="sentence ${view === 'words' && line.ch.length > 5 ? 'is-long' : ''}" data-segment="${i}">
         <span class="sentence-num">${pad(i + 1)}</span>
-        <div>${metaRow}${alignedTextHtml(line)}${line.jp ? `<p class="jp">${escape(line.jp)}</p>` : ''}${pronPanelHtml(line, i)}</div>
-        <button type="button" class="icon-button line-play" data-action="play-line" data-index="${i}"
-          aria-label="${escape(fill(T.playLine, { n: i + 1, title: line.ch }))}" ${audioEntry(line) ? '' : 'disabled'}>${icon('play')}</button>
-        ${audioEntry(line) ? '' : `<small class="missing-audio">${escape(T.noAudio)}</small>`}
+        <div class="sentence-body">
+          ${speaker}
+          ${alignedTextHtml(line)}
+          ${line.jp ? `<p class="jp">${escape(line.jp)}</p>` : ''}
+          ${audioEntry(line) ? '' : `<small class="missing-audio">${escape(T.noAudio)}</small>`}
+        </div>
+        <button type="button" class="pron-chip" data-action="toggle-pron" data-index="${i}" aria-expanded="false" aria-controls="pron-panel-${i}">
+          ${icon('bulb')}<span class="pron-chip-label">${escape(T.pronTipBtn)}</span>
+        </button>
+        <div class="line-play-box">
+          <button type="button" class="icon-button line-play" data-action="play-line" data-index="${i}"
+            aria-label="${escape(fill(T.playLine, { n: i + 1, title: line.ch }))}" ${audioEntry(line) ? '' : 'disabled'}>${icon('play')}</button>
+          ${listenBadgeHtml(line)}
+        </div>
+        ${pronPanelHtml(line, i)}
       </article>`;
   }
 
@@ -579,17 +620,11 @@
       </details>`;
   }
 
-  // 右栏：全文播放 + 学习提示
+  // 右栏：学习提示（只在电脑宽度显示）
   function railHtml() {
     const t = T[view];
     return `
       <aside class="rail" aria-label="学習のサポート">
-        <section class="panel audio-card">
-          <div class="eyebrow">LISTEN &amp; READ</div>
-          <h3>${escape(T.listenTitle)}</h3>
-          <p>${escape(T.listenBody)}</p>
-          <button type="button" class="primary wide" data-action="play-all">${icon('play')}${escape(t.playAll)}</button>
-        </section>
         <section class="panel guide-card">
           <h3>${icon('bulb')}${escape(T.hintTitle)}</h3>
           <ol class="guide-list">${T.hints.map((h, i) => `<li><span class="step-badge">${i + 1}</span>${escape(h)}</li>`).join('')}</ol>
@@ -641,12 +676,14 @@
     }).join('');
   }
 
-  function grammarSettingsHtml() {
-    const expanded = window.matchMedia('(min-width: 601px)').matches;
-    return `<details class="grammar-settings" ${expanded ? 'open' : ''}>
-      <summary>${escape(T.grammarSettings)}<span id="grammar-settings-state"></span></summary>
-      ${toolbarHtml()}
-    </details>`;
+  // 本文页最上面：视频、「全文を聞く」和「役で会話する」。
+  // 视频和会话练习由 lesson-video-ui.js / lesson11-trial.js 放进 #drama-video-slot。
+  function mediaHtml() {
+    return `
+      <div class="lesson-media">
+        <div id="drama-video-slot" data-lesson="${lesson.id}"></div>
+        <button type="button" class="listen-all" data-action="play-all">${icon('sound')}${escape(T.reading.playAll)}</button>
+      </div>`;
   }
 
   // 本文、单词和语法页面共用播放与显示设置。
@@ -656,26 +693,33 @@
     const nextView = isWords ? 'grammar' : view === 'grammar' ? 'reading' : 'words';
     const items = itemsFor(lesson, view);
     const vs = viewStats(lesson, view);
-    const progText = vs.done > 0 ? ' · ' + fill(T.listenedCount || '聞いた数 {done}/{total}', vs) : '';
-    return `
-      <div class="study-layout ${view === 'grammar' ? 'grammar-layout' : ''}">
-        <section class="panel">
+    const progText = vs.done > 0 ? ' · ' + fill(T.listenedCount, vs) : '';
+    const head = view === 'grammar' ? `
           <div class="panel-title">
             <div><h2>${escape(t.heading)}</h2><p>${escape(t.intro)}</p></div>
-            ${view === 'grammar'
-              ? `<button class="secondary" data-action="play-all">${icon('play')}${escape(t.playAll)}</button>`
-              : `<span class="count-label">${escape(fill(t.count, { n: items.length }))}<span id="view-progress-summary">${escape(progText)}</span></span>`}
+            <button class="secondary" data-action="play-all">${icon('play')}${escape(t.playAll)}</button>
+          </div>` : `<h2 class="sr-only">${escape(t.heading)}</h2>`;
+    return `
+      <div class="study-layout ${view === 'grammar' ? 'grammar-layout' : ''}">
+        <div class="study-main">
+        ${view === 'reading' ? mediaHtml() : ''}
+        <section class="panel">
+          ${head}
+          <div class="study-head">
+            ${isWords ? `<button type="button" class="secondary words-play" data-action="play-all">${icon('play')}${escape(t.playAll)}</button>` : ''}
+            ${settingsHtml()}
+            ${view === 'grammar' ? '' : `<span class="count-label">${escape(fill(t.count, { n: items.length }))}<span id="view-progress-summary">${escape(progText)}</span></span>`}
           </div>
-          ${view === 'reading' && window.DRAMA_LESSON_VIDEO?.[lesson.id] ? '<div id="drama-video-slot"></div>' : ''}
-          ${view === 'grammar' ? grammarSettingsHtml() : toolbarHtml()}
           ${view === 'grammar' ? grammarHtml(items) :
-            `<div class="segments ${isWords ? 'word-grid' : ''}">${items.map(lineHtml).join('')}</div>`}
+            `<div class="segments ${isWords ? 'word-list' : ''}">${items.map(lineHtml).join('')}</div>`}
           ${view === 'reading' ? cultureHtml() : ''}
+          ${isWords ? gamesHtml() : ''}
           <div class="next-step">
             <p>${escape(t.nextText)}</p>
             <a class="secondary" href="${url(lesson.id, nextView)}">${escape(t.nextLink)} ${icon('arrow')}</a>
           </div>
         </section>
+        </div>
         ${view === 'grammar' ? '' : railHtml()}
       </div>`;
   }
@@ -751,52 +795,52 @@
   function applyPrefs() {
     document.body.classList.toggle('hide-py', !prefs.py);
     document.body.classList.toggle('hide-jp', !prefs.jp);
-    const state = $('#grammar-settings-state');
-    if (state) {
-      const repPart = prefs.repeat !== 1 ? ` · ${repeatLabel(prefs.repeat)}` : '';
-      state.textContent = `${prefs.voice === 'male' ? T.maleVoice : T.femaleVoice} · ${speedLabel(prefs.speed)}${repPart}`;
-    }
+    const state = $('#settings-state');
+    if (!state) return;
+    const parts = [];
+    if (view !== 'reading') parts.push(prefs.voice === 'male' ? T.maleVoice : T.femaleVoice);
+    parts.push(speedLabel(prefs.speed));
+    if (prefs.repeat !== 1) parts.push(repeatLabel(prefs.repeat));
+    if (prefs.pause) parts.push(T.shadowGap);
+    state.textContent = parts.join('・');
+    // 手机上只在改过设置时显示，平时不占地方
+    state.classList.toggle('is-default', prefs.speed === config.defaultSpeed && prefs.repeat === 1 && !prefs.pause
+      && (view === 'reading' || prefs.voice === 'female'));
   }
 
-  function render({ keepScroll = false } = {}) {
+  let homeScroll = 0;   // 从课里回到一覧时，停在原来的位置
+
+  function render() {
     window.DoramaVideo?.dispose();
     stopAudio();
     const resolved = resolveHash(location.hash);
     if (resolved.redirectedFrom) history.replaceState(null, '', url(resolved.id));
-    lesson = course.find(l => l.id === resolved.id) || course[0];
+    const home = resolved.view === 'home';
+    lesson = home ? null : course.find(l => l.id === resolved.id) || course[0];
     view = resolved.view;
-
-    document.title = `${fill(T.lessonName, { n: lesson.id })} ${lesson.title} · ${T.brandName}`;
-    $('#sidebar').innerHTML = sidebarHtml();
-    $('#crumb-lesson').textContent = fill(T.lessonName, { n: lesson.id });
+    document.body.classList.toggle('is-home', home);
     $('#main').classList.toggle('dv-reading', view === 'reading');
+    if (home) {
+      document.title = `${T.brandName} | ${T.siteTitle}`;
+      $('#crumb-lesson').textContent = T.brandName;
+      $('#sidebar').innerHTML = sidebarHtml();
+      $('#main').innerHTML = homeHtml();
+      window.scrollTo({ top: homeScroll, behavior: 'instant' });
+      return;
+    }
+
+    recordVisit();
+    const name = fill(T.lessonName, { n: lesson.id });
+    document.title = `${name} ${lesson.title} · ${T.brandName}`;
+    $('#sidebar').innerHTML = sidebarHtml();
+    $('#crumb-lesson').innerHTML = `${escape(name)}<small>${escape(lesson.japanese)}</small>`;
     $('#main').innerHTML = headingHtml() + tabsHtml() + studyHtml() + bottomNavHtml();
-    window.DoramaVideo?.mount($('#drama-video-slot'), lesson.id, {stopAudio});
+    const slot = $('#drama-video-slot');
+    window.DoramaVideo?.mount(slot, lesson.id, { stopAudio });
+    if (slot) $('.dv', slot)?.after($('.listen-all'));   // 读屏和 Tab 的顺序：视频 → 全文を聞く → 役で会話する
 
     applyPrefs();
-    setMenu(false);
-    if (!keepScroll) window.scrollTo({ top: 0, behavior: 'instant' });
-  }
-
-  // 手机・平板上的课程列表（侧栏）开关
-  const mobileMenuMq = window.matchMedia?.('(max-width: 900px)');
-  function syncSidebarInert(open) {
-    const sb = $('#sidebar');
-    if (!sb) return;
-    const hiddenOffscreen = Boolean(mobileMenuMq?.matches && !open);
-    sb.inert = hiddenOffscreen;
-    sb.setAttribute('aria-hidden', String(hiddenOffscreen));
-  }
-
-  function setMenu(open) {
-    $('#sidebar').classList.toggle('open', open);
-    $('#veil').hidden = !open;
-    document.body.classList.toggle('menu-open', open);
-    const button = $('#menu');
-    button.setAttribute('aria-expanded', String(open));
-    button.setAttribute('aria-label', open ? T.closeMenu : T.openMenu);
-    syncSidebarInert(open);
-    if (open) $('.lesson-link.active')?.focus();
+    window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
   // 屏幕下方的短提示
@@ -841,6 +885,7 @@
     applyPrefs();
     $$(`[data-action="set-pref"][data-pref="${key}"]`).forEach(b =>
       b.setAttribute('aria-pressed', String(b.dataset.value === String(value))));
+    $$(`[data-action="toggle-pref"][data-pref="${key}"]`).forEach(b => b.setAttribute('aria-pressed', String(value)));
     if ((key === 'speed' || key === 'repeat') && player.queue.length) updatePlayer();
   }
 
@@ -909,10 +954,11 @@
       if (target) {
         target.classList.add('current-word');
         target.setAttribute('aria-current', 'true');
-        // 正在读的词离开屏幕时才滚动（顶栏、播放条的高度要留出来）
+        // 正在读的词离开屏幕时才滚动（顶栏、标签、播放条的高度要留出来）
         const rect = target.getBoundingClientRect();
+        const top = $('.lesson-actions').getBoundingClientRect().bottom + 6;
         const bar = $('#player').getBoundingClientRect().height || 0;
-        if (rect.height > 0 && (rect.top < 85 || rect.bottom > window.innerHeight - bar - 40)) {
+        if (rect.height > 0 && (rect.top < top || rect.bottom > window.innerHeight - bar - 40)) {
           target.scrollIntoView({ block: 'center', behavior: 'auto' });
         }
       }
@@ -1079,8 +1125,6 @@
   let lastFocus = null;
 
   const actions = {
-    'menu':           () => setMenu(!$('#sidebar').classList.contains('open')),
-    'veil':           () => { setMenu(false); $('#menu').focus(); },
     'help':           () => { lastFocus = document.activeElement; $('#help-dialog').showModal(); },
     'help-close':     () => $('#help-dialog').close(),
     'pron-guide':     () => {
@@ -1103,9 +1147,10 @@
     },
     'reset-progress': () => {
       progress.counts = {};
-      progress.lastLesson = lesson ? lesson.id : 1;
-      progress.lastView = view || 'reading';
+      progress.lastLesson = lesson ? lesson.id : 0;
+      progress.lastView = lesson ? view : 'reading';
       saveProgress();
+      if (!lesson) $('#main').innerHTML = homeHtml();
       updateProgressUI();
       $$('[data-listen-id]').forEach(badge => {
         badge.className = 'listen-badge is-empty';
@@ -1118,6 +1163,12 @@
       setPref(button.dataset.pref, button.dataset.pref === 'voice' ? raw :
         raw === 'true' ? true : raw === 'false' ? false : Number(raw));
     },
+    'toggle-settings': button => {
+      const box = $('#more-settings');
+      box.hidden = !box.hidden;
+      button.setAttribute('aria-expanded', String(!box.hidden));
+    },
+    'toggle-pref':    button => setPref(button.dataset.pref, !prefs[button.dataset.pref]),
     'speed-cycle':    () => {
       const i = config.speeds.findIndex(s => s.value === prefs.speed);
       const nextSpeed = config.speeds[(i + 1) % config.speeds.length].value;
@@ -1159,8 +1210,6 @@
     $('#help-dialog').innerHTML = helpHtml();
     if ($('#pron-dialog')) $('#pron-dialog').innerHTML = pronDialogHtml();
     $('.skip').textContent = T.skipLink;
-    $('#veil').setAttribute('aria-label', T.closeMenu);
-    $('#veil').dataset.action = 'veil';
     $('#footer').innerHTML = `<span>${escape(T.brandName)} <span class="footer-dot">·</span> ${escape(T.siteTitle)}</span><span>${escape(T.footerNote)}</span>`;
 
     audio = new Audio();
@@ -1194,14 +1243,9 @@
     $('#help-dialog').addEventListener('click', event => { if (event.target === event.currentTarget) event.currentTarget.close(); });
     $('#pron-dialog')?.addEventListener('close', () => lastFocus?.focus());
     $('#pron-dialog')?.addEventListener('click', event => { if (event.target === event.currentTarget) event.currentTarget.close(); });
-    document.addEventListener('keydown', event => {
-      if (event.key === 'Escape' && $('#sidebar').classList.contains('open')) { setMenu(false); $('#menu').focus(); }
-    });
-    // 侧栏里点了课程后自动收起（同一课时不会触发 hashchange）
-    $('#sidebar').addEventListener('click', event => { if (event.target.closest('.lesson-link')) setMenu(false); });
+    $('#main').addEventListener('click', event => { if (event.target.closest('.home a')) homeScroll = window.scrollY; });
     window.addEventListener('pagehide', () => stopAudio());
     window.addEventListener('hashchange', () => { render(); $('#main').focus({ preventScroll: true }); });
-    mobileMenuMq?.addEventListener?.('change', () => syncSidebarInert($('#sidebar')?.classList.contains('open')));
 
     render();
   }

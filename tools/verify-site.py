@@ -49,7 +49,9 @@ def main():
     assert len(audio) == 586
     files = ["index.html", "app.js", "app.css", "config.js", "course-data.js",
              "reading-alignment.js", "voice-data.js", "grammar-guide.js", "manifest.webmanifest"]
+    files += ["lesson-video-ui.js", "lesson-video.css", "lesson11-trial.js", "lesson11-trial.css"]
     files += sorted(path.relative_to(ROOT).as_posix() for path in (ROOT / "icons").glob("*.png"))
+    files += sorted(path.relative_to(ROOT).as_posix() for path in (ROOT / "media" / "home").glob("*.webp"))
     for directory in ("game", "hanzi-gacha"):
         files += sorted(path.relative_to(ROOT).as_posix() for path in (ROOT / directory).rglob("*")
                         if path.is_file() and path.suffix in {".html", ".js", ".css", ".webp"})

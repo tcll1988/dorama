@@ -21,6 +21,16 @@ async function route(page,id,view='reading') {
   await page.goto(base+`#lesson/${id}/${view}`);
   await page.waitForFunction(({id,view})=>document.querySelector('.tab.active')?.getAttribute('href')===`#lesson/${id}/${view}`,{id,view});
 }
+// ピンイン・日本語 are one-tap toggles; the other options are inside 「設定」, which starts closed.
+async function setPref(page,key,value) {
+  if(key==='py' || key==='jp') {
+    const toggle=page.locator(`[data-action="toggle-pref"][data-pref="${key}"]`);
+    if(await toggle.getAttribute('aria-pressed')!==String(value)) await toggle.click();
+    return;
+  }
+  if(await page.locator('#more-settings').isHidden()) await page.locator('.more-settings').click();
+  await page.locator(`[data-pref="${key}"][data-value="${value}"]`).click();
+}
 async function closeAudio(page) {
   await page.locator('[data-action="player-close"]').click();
   assert(await page.locator('#player').evaluate(el=>el.hidden));
@@ -82,7 +92,7 @@ async function allAudio() {
     let playback=0, alignedWords=0;
     for(let id=1;id<=14;id++) for(const view of ['reading','words','grammar']) for(const voice of view==='reading'?['characters']:['female','male']) {
       await route(page,id,view);
-      if(voice!=='characters') await page.locator(`[data-pref="voice"][data-value="${voice}"]`).click();
+      if(voice!=='characters') await setPref(page,'voice',voice);
       const count=await page.locator('.sentence').count();
       for(let index=0;index<count;index++) {
         await page.evaluate(() => {
@@ -142,13 +152,14 @@ async function controls() {
   try {
     await route(page,2);
     for(const key of ['py','jp']) for(const value of ['false','true']) {
-      await page.locator(`[data-pref="${key}"][data-value="${value}"]`).click();
+      await setPref(page,key,value);
       assert.equal(await page.locator('body').evaluate((el,key)=>el.classList.contains('hide-'+key),key),value==='false');
       await page.reload();await page.locator('.sentence').first().waitFor();
-      assert.equal(await page.locator(`[data-pref="${key}"][data-value="${value}"]`).getAttribute('aria-pressed'),'true');
+      assert.equal(await page.locator(`[data-action="toggle-pref"][data-pref="${key}"]`).getAttribute('aria-pressed'),value);
+      assert.equal(await page.locator('body').evaluate((el,key)=>el.classList.contains('hide-'+key),key),value==='false');
     }
     for(const speed of [0.65,0.8,1,1.2,1.5]) {
-      await page.locator(`[data-pref="speed"][data-value="${speed}"]`).click();
+      await setPref(page,'speed',speed);
       await page.locator('[data-action="play-line"]').first().click();
       await page.waitForFunction(()=>window.__checkedAudio.currentTime>0.03 && !window.__checkedAudio.paused);
       assert.equal(await page.evaluate(()=>window.__checkedAudio.playbackRate),speed);
@@ -156,7 +167,7 @@ async function controls() {
       await page.reload(); await page.locator('.sentence').first().waitFor();
       assert.equal(await page.locator(`[data-pref="speed"][data-value="${speed}"]`).getAttribute('aria-pressed'),'true');
     }
-    await page.locator('[data-pref="speed"][data-value="0.65"]').click();
+    await setPref(page,'speed',0.65);
     await page.locator('[data-action="play-line"]').first().click();
     await page.waitForFunction(()=>window.__checkedAudio.currentTime>0.05);
     await page.locator('[data-action="player-toggle"]').click();
@@ -182,7 +193,7 @@ async function controls() {
     assert(await page.locator('#player').evaluate(el=>el.hidden));
     assert(await page.evaluate(()=>window.__checkedAudio.paused));
     await route(page,1);
-    await page.locator('[data-pref="speed"][data-value="1.5"]').click();
+    await setPref(page,'speed',1.5);
     await page.evaluate(()=>{
       window.__continuous=[];
       window.__observedPlayer=new MutationObserver(()=>{
@@ -220,20 +231,16 @@ async function controls() {
     await page.locator('.skip').focus();await page.keyboard.press('Enter');
     assert.equal(await page.evaluate(()=>document.activeElement.id),'main');
     await page.setViewportSize({width:390,height:844});
-    await page.locator('#menu').click();assert.equal(await page.locator('#menu').getAttribute('aria-expanded'),'true');
-    await page.keyboard.press('Escape');assert.equal(await page.locator('#menu').getAttribute('aria-expanded'),'false');
-    await page.locator('#menu').click();await page.locator('.lesson-link[href="#lesson/14/reading"]').click();
-    await page.waitForURL('**/#lesson/14/reading');assert.equal(await page.locator('#menu').getAttribute('aria-expanded'),'false');
-    await page.locator('#menu').click();await page.locator('#veil').click({position:{x:385,y:400}});
-    assert.equal(await page.locator('#menu').getAttribute('aria-expanded'),'false');
-    report.checks.controls={preferencesPersist:true,allFiveSpeeds:true,inPlaySpeedCycle:true,pauseResume:true,repeat:true,next:true,close:true,routeStopsAudio:true,continuousWholeLesson:true,lastNextDisabled:true,legacyRoutes:4,invalidLessonFallback:true,tabsAndLessonNavigation:true,helpAndEscape:true,skipLink:true,mobileMenuAndVeil:true};
+    await page.locator('.back-home').click();await page.waitForURL('**/#home');
+    await page.locator('.home-lesson[href="#lesson/14/reading"]').click();await page.waitForURL('**/#lesson/14/reading');
+    report.checks.controls={preferencesPersist:true,allFiveSpeeds:true,inPlaySpeedCycle:true,pauseResume:true,repeat:true,next:true,close:true,routeStopsAudio:true,continuousWholeLesson:true,lastNextDisabled:true,legacyRoutes:4,invalidLessonFallback:true,tabsAndLessonNavigation:true,helpAndEscape:true,skipLink:true,mobileBackToList:true};
     console.log('Player, navigation, preferences, help and mobile controls PASS');
   } finally {await page.close();}
   const fallback=await makePage();
   try {
     await fallback.addInitScript(()=>{Object.defineProperty(window,'localStorage',{get(){throw new DOMException('Blocked','SecurityError');}});});
     await route(fallback,1);
-    await fallback.locator('[data-pref="py"][data-value="false"]').click();
+    await setPref(fallback,'py','false');
     assert(await fallback.locator('body').evaluate(el=>el.classList.contains('hide-py')));
     await fallback.locator('[data-action="play-line"]').first().click();
     await fallback.locator('.current-word').first().waitFor();
@@ -246,6 +253,7 @@ async function voiceControls() {
     await route(page,1,'words');
     for(const voice of ['male','female']) {
       const button=page.locator(`[data-pref="voice"][data-value="${voice}"]`);
+      if(await page.locator('#more-settings').isHidden()) await page.locator('.more-settings').click();
       await button.focus(); await page.keyboard.press('Space');
       assert.equal(await button.getAttribute('aria-pressed'),'true');
       await page.reload(); await page.locator('.sentence').first().waitFor();
@@ -259,7 +267,7 @@ async function voiceControls() {
       await page.waitForFunction(()=>window.__checkedAudio.currentTime>0.03 && !window.__checkedAudio.paused);
       if(paused) await page.locator('[data-action="player-toggle"]').click();
       const next=await page.locator('[data-pref="voice"][aria-pressed="false"]').getAttribute('data-value');
-      await page.locator(`[data-pref="voice"][data-value="${next}"]`).click();
+      await setPref(page,'voice',next);
       assert(await page.locator('#player').evaluate(el=>el.hidden));
       assert(await page.evaluate(()=>window.__checkedAudio.paused && !window.__checkedAudio.getAttribute('src')));
       assert.equal(await page.locator('.current-word').count(),0);
@@ -272,8 +280,8 @@ async function voiceControls() {
     const sequences=[];
     for(const view of ['words','grammar']) for(const voice of ['female','male']) {
       await route(page,2,view);
-      await page.locator(`[data-pref="voice"][data-value="${voice}"]`).click();
-      await page.locator('[data-pref="speed"][data-value="1.5"]').click();
+      await setPref(page,'voice',voice);
+      await setPref(page,'speed',1.5);
       const count=await page.locator('.sentence').count();
       await page.evaluate(()=>{
         window.__voicesPlayed=[];
@@ -307,7 +315,7 @@ async function voiceControls() {
     // A failed request produces a useful message and the same clip can be retried.
     await page.route('**/audio/female/**',route=>route.abort());
     await route(page,1,'grammar');
-    await page.locator('[data-pref="voice"][data-value="female"]').click();
+    await setPref(page,'voice','female');
     await page.locator('[data-action="play-line"]').first().click();
     await page.waitForFunction(()=>document.querySelector('#status').textContent===DRAMA_CONFIG.text.msgLoadFailed);
     await page.unroute('**/audio/female/**');
@@ -337,30 +345,25 @@ async function grammarExperience() {
       assert.equal(await page.locator('.grammar-tip:visible').count(),sections.length);
       assert.equal(await page.locator('.grammar-explanation[open]').count(),0);
       for(const voice of ['female','male']) {
-        await page.locator(`[data-pref="voice"][data-value="${voice}"]`).click();
+        await setPref(page,'voice',voice);
         for(const [section,entry] of sections.entries()) {
+          // Note every clip as it starts and jump to its end, so the page itself moves through the whole section.
+          await page.evaluate(()=>{
+            window.__clips=[];
+            window.__checkedAudio.onplaying=()=>{
+              const audio=window.__checkedAudio, index=Number(document.querySelector('.sentence.is-playing')?.dataset.segment);
+              if(window.__clips.at(-1)?.index===index) return;
+              window.__clips.push({index,src:audio.src});
+              if(audio.duration>0.1 && audio.currentTime<audio.duration-0.1) audio.currentTime=audio.duration-0.06;
+            };
+          });
           await page.locator(`[data-action="play-section"][data-section="${section}"]`).click();
-          for(const index of entry.indices) {
-            await page.waitForFunction(index=>document.querySelector('.sentence.is-playing')?.dataset.segment===String(index) && window.__checkedAudio.currentTime>0.03 && !window.__checkedAudio.paused,index);
-            assert.equal(await page.locator('.sentence.is-playing').getAttribute('data-segment'),String(index));
-            assert((await page.evaluate(()=>window.__checkedAudio.src)).includes('/audio/'+voice+'/'));
-            await page.evaluate(async()=>{
-              const audio=window.__checkedAudio;
-              audio.pause();
-              await new Promise((resolve,reject)=>{
-                const timer=setTimeout(()=>reject(new Error('section seek timeout')),3000);
-                audio.addEventListener('seeked',()=>{clearTimeout(timer);resolve();},{once:true});
-                audio.currentTime=audio.duration-0.06;
-              });
-              await audio.play();
-            });
-            if(index===entry.indices.at(-1)) {
-              await page.waitForFunction(()=>window.__checkedAudio.ended && window.__checkedAudio.paused);
-              assert.equal(await page.locator('.sentence.is-playing').getAttribute('data-segment'),String(index));
-              assert(await page.locator('[data-action="player-next"]').isDisabled());
-            }
-            clips++;
-          }
+          await page.waitForFunction(last=>window.__checkedAudio.ended && document.querySelector('.sentence.is-playing')?.dataset.segment===String(last),entry.indices.at(-1),{timeout:60000});
+          const played=await page.evaluate(()=>{window.__checkedAudio.onplaying=null;return window.__clips;});
+          assert.deepEqual(played.map(clip=>clip.index),entry.indices);
+          assert(played.every(clip=>clip.src.includes('/audio/'+voice+'/')));
+          assert(await page.locator('[data-action="player-next"]').isDisabled());
+          clips+=played.length;
           await closeAudio(page);
           ranges++;
         }
@@ -375,7 +378,7 @@ async function grammarExperience() {
     assert.equal(ranges,50);assert.equal(clips,294);
     // A full section starting in the middle of a lesson stays within its boundaries.
     await route(page,4,'grammar');
-    await page.locator('[data-pref="speed"][data-value="1.5"]').click();
+    await setPref(page,'speed',1.5);
     await page.locator('[data-action="play-section"][data-section="1"]').click();
     await page.waitForFunction(()=>window.__checkedAudio.ended && document.querySelector('.sentence.is-playing')?.dataset.segment==='9',null,{timeout:20000});
     assert((await page.locator('.player-label small').innerText()).endsWith('2 / 2'));
@@ -390,25 +393,28 @@ async function grammarExperience() {
     // Mobile settings should not hide the learning goal on arrival.
     await page.setViewportSize({width:390,height:844});
     await route(page,12,'grammar');
-    assert.equal(await page.locator('.grammar-settings').evaluate(el=>el.open),false);
-    await page.locator('.grammar-settings > summary').click();
+    assert(await page.locator('#more-settings').isHidden());
+    await page.locator('.more-settings').click();
     await page.locator('.grammar-explanation').first().evaluate(el=>el.open=true);
     await page.locator('[data-pref="voice"][data-value="female"]').click();
     const position=await page.evaluate(()=>scrollY);
     await page.locator('[data-pref="voice"][data-value="male"]').click();
-    assert(await page.locator('.grammar-settings').evaluate(el=>el.open));
+    assert(await page.locator('#more-settings').isVisible());
     assert(await page.locator('.grammar-explanation').first().evaluate(el=>el.open));
     assert.equal(await page.evaluate(()=>document.activeElement.dataset.value),'male');
     assert(Math.abs(await page.evaluate(()=>scrollY)-position)<2);
-    assert((await page.locator('#grammar-settings-state').innerText()).includes('男性'));
-    for(const key of ['py','jp']) await page.locator(`[data-pref="${key}"][data-value="false"]`).click();
+    assert((await page.locator('#settings-state').innerText()).includes('男性'));
+    for(const key of ['py','jp']) await setPref(page,key,'false');
     assert.equal(await page.locator('.sentence rt:visible').count(),0);
     assert.equal(await page.locator('.sentence .jp:visible').count(),0);
     assert.equal(await page.locator('.grammar-goal:visible').count(),2);
-    await page.locator('.grammar-settings > summary').click();
+    await page.locator('.more-settings').click();
+    assert(await page.locator('#more-settings').isHidden());
     await page.locator('[data-action="grammar-jump"][data-section="1"]').click();
     assert.equal(await page.evaluate(()=>document.activeElement.id),'grammar-title-1');
-    assert((await page.locator('#grammar-title-1').boundingBox()).y>=60);
+    // The heading must stop below the bar with the tabs, which stays on screen.
+    const bar=await page.locator('.lesson-actions').boundingBox();
+    assert((await page.locator('#grammar-title-1').boundingBox()).y>=bar.y+bar.height);
     assert.equal(await page.locator('.tab.active').getAttribute('href'),'#lesson/12/grammar');
     report.checks.grammarExperience={visibleGuides:25,sectionQueues:ranges,sectionClips:clips,wholeSectionPlayback:true,repeatAtBoundary:true,keyboardTopicNavigation:true,topicChangeStopsAudio:true,mobileSettings:true,voiceChangePreservesReadingPosition:true,displaySettings:true};
     console.log('Student grammar flow, all 50 section queues and mobile settings PASS');
@@ -420,7 +426,7 @@ async function gachaExperience() {
   const saved = () => page.evaluate(key => JSON.parse(localStorage.getItem(key)), saveKey);
   try {
     await route(page, 8, 'words');
-    await page.locator('[data-pref="voice"][data-value="male"]').click();
+    await setPref(page, 'voice', 'male');
     assert.match(await page.getByRole('link', { name: 'もじバトル' }).getAttribute('href'), /game\/index\.html\?lesson=8&voice=male$/);
     await page.getByRole('link', { name: '単語ガチャ' }).click();
     assert.equal(await page.locator('#lesson-select').inputValue(), '8');
@@ -433,7 +439,10 @@ async function gachaExperience() {
     const reveal = page.locator('#draw-word');
     const newCards = new Set();
     for (let i = 0; i < 3; i++) {
+      // The machine drops a capsule; opening it shows the word.
       await draw.click();
+      await page.locator('#open-capsule').click();
+      await page.waitForFunction(() => document.querySelector('#machine').dataset.phase === 'idle');
       const hanzi = await reveal.innerText();
       assert(wordByText[hanzi], `Wrong lesson: ${hanzi}`);
       assert(!newCards.has(hanzi), `Duplicate draw: ${hanzi}`);
@@ -493,7 +502,13 @@ async function gachaExperience() {
     const lessonSizes = await page.evaluate(() => DRAMA_COURSE.map(lesson => lesson.words.length));
     for (const [index, size] of lessonSizes.entries()) {
       await page.locator('#lesson-select').selectOption(String(index + 1));
-      for (let n = 0; n < size; n++) await draw.evaluate(button => button.click());
+      await page.evaluate(async size => {
+        const until = async phase => { while (document.querySelector('#machine').dataset.phase !== phase) await new Promise(done => setTimeout(done, 5)); };
+        for (let n = 0; n < size; n++) {
+          document.querySelector('#draw-button').click(); await until('ready');
+          document.querySelector('#open-capsule').click(); await until('idle');
+        }
+      }, size);
       assert(await draw.isDisabled());
       assert.match(await draw.innerText(), /コンプリート/);
     }
@@ -513,10 +528,80 @@ async function gachaExperience() {
   } finally { await page.close(); }
 }
 
+async function homeAndFirstScreen() {
+  const progressKey='drama-progress-v1';
+  const page=await makePage({viewport:{width:390,height:844}});
+  try {
+    // First visit: the lesson list, with nothing to resume.
+    await page.goto(base);
+    await page.locator('.home-lesson').nth(13).waitFor();
+    assert.equal(await page.locator('.home-lesson').count(),14);
+    assert.equal(await page.locator('.home-resume').count(),0);
+    await page.locator('.home-lesson').last().scrollIntoViewIfNeeded();
+    await page.waitForFunction(()=>[...document.querySelectorAll('.home img')].every(img=>img.complete && img.naturalWidth>0));
+    const listScroll=await page.evaluate(()=>scrollY);
+    assert(listScroll>0);
+    // Opening a lesson is enough to be able to resume it; the browser's Back returns to the same place in the list.
+    await page.locator('.home-lesson[href="#lesson/11/reading"]').click();
+    await page.locator('.tab[href="#lesson/11/words"]').click();
+    await page.waitForURL('**/#lesson/11/words');
+    await page.goBack();await page.locator('.tab.active[href="#lesson/11/reading"]').waitFor();
+    await page.goBack();await page.locator('.home-resume').waitFor();
+    assert(Math.abs(await page.evaluate(()=>scrollY)-listScroll)<120);
+    assert.equal(await page.locator('.home-resume').getAttribute('href'),'#lesson/11/reading');
+    // Records saved by the earlier version of the site keep working.
+    await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({lastLesson:9,lastView:'words',counts:{'drama-9-r-1':2,'drama-9-w-1':3}})),progressKey);
+    await page.goto('about:blank');await page.goto(base);
+    assert.equal(await page.locator('.home-resume').getAttribute('href'),'#lesson/9/words');
+    const total=await page.evaluate(()=>DRAMA_COURSE[8].reading.length+DRAMA_COURSE[8].words.length);
+    assert.equal(await page.locator('.home-lesson[href="#lesson/9/reading"] .lesson-prog').innerText(),`2/${total}`);
+    await page.locator('.home-resume').click();await page.waitForURL('**/#lesson/9/words');
+    assert.equal(await page.locator('[data-listen-id="drama-9-w-1"]').innerText(),'★ 3回');
+    // Links and bookmarks that name a lesson open that lesson, not the list.
+    await page.goto('about:blank');await page.goto(base+'index.html#lesson/7/grammar');
+    await page.locator('.tab.active[href="#lesson/7/grammar"]').waitFor();
+    assert.equal(await page.locator('.home').count(),0);
+    // The first line and the first words are on the first screen, and the tabs stay when scrolling.
+    for(const [width,height] of [[390,844],[375,667],[820,1180],[1366,768]]) {
+      await page.setViewportSize({width,height});
+      for(let id=1;id<=14;id++) {
+        await route(page,id);
+        const line=await page.locator('.sentence .cn').first().boundingBox();
+        assert(line.y+30<height,`first line of lesson ${id} is below ${width}x${height}`);
+        assert.equal(await page.locator('.dv-poster').isVisible(),true);
+        await route(page,id,'words');
+        const visible=await page.evaluate(()=>[...document.querySelectorAll('.sentence')].filter(row=>row.getBoundingClientRect().bottom<=innerHeight).length);
+        assert(visible>=Math.min(3,await page.locator('.sentence').count()),`only ${visible} words of lesson ${id} at ${width}x${height}`);
+        await page.evaluate(()=>window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}));
+        const tab=await page.locator('.tab[href$="/grammar"]').boundingBox();
+        assert(tab.y>=0 && tab.y+tab.height<height/2,`tabs left the screen in lesson ${id} at ${width}x${height}`);
+        for(const name of ['もじバトル','単語ガチャ']) assert(await page.getByRole('link',{name}).isVisible());
+      }
+    }
+    // Picture → video; the folded practice and the two-role practice both open.
+    await page.setViewportSize({width:390,height:844});
+    await route(page,2);
+    assert.equal(await page.locator('[data-v="practice"]').isVisible(),false);
+    await page.locator('.dv-poster').click();
+    await page.waitForFunction(()=>{const v=document.querySelector('.dv video');return v.currentTime>0.1 && !v.paused && !v.muted;});
+    assert.equal(await page.locator('.dv-poster').isVisible(),false);
+    await page.locator('.dv-more > summary').click();
+    await page.locator('[data-v="practice"]').click();
+    assert(await page.locator('[data-v="listen"]').isVisible());
+    await page.locator('[data-v="watch"]').click();
+    assert.equal(await page.locator('[data-v="listen"]').isVisible(),false);
+    await page.locator('.rp-entry').click();
+    assert(await page.locator('.rp-dialog').evaluate(el=>el.open));
+    await page.locator('.rp-dialog [data-rp="close"]').click();
+    report.checks.home={firstVisit:true,resume:true,earlierRecordsKept:true,lessonLinksOpenLesson:true,backKeepsPlace:true,firstScreen:'14 lessons × 4 sizes',stickyTabs:true,videoPicture:true,foldedPractice:true};
+    console.log('Lesson list, resume, first screens, sticky tabs and video picture PASS');
+  } finally {await page.close();}
+}
+
 (async()=>{
   browser=await chromium.launch({...(process.env.CHROMIUM_PATH ? {executablePath:process.env.CHROMIUM_PATH} : {}),headless:true});
   try {
-    const available={layout:routesAndLayout,audio:allAudio,controls,voices:voiceControls,grammar:grammarExperience,gacha:gachaExperience};
+    const available={home:homeAndFirstScreen,layout:routesAndLayout,audio:allAudio,controls,voices:voiceControls,grammar:grammarExperience,gacha:gachaExperience};
     const selected=process.env.BROWSER_SUITES ? process.env.BROWSER_SUITES.split(',') : Object.keys(available);
     assert(selected.length && selected.every(name=>available[name]),'unknown BROWSER_SUITES');
     report.suites=selected;

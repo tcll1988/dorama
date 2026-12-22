@@ -68,8 +68,8 @@
     entry.className = 'rp-entry';
     entry.dataset.rp = 'open';
     entry.setAttribute('aria-haspopup','dialog');
-    entry.innerHTML = `<span class="rp-symbol">${icon('talk')}</span><span>役を選んで会話する<small>${pair}で役を交代できます</small></span>${icon('right')}`;
-    slot.prepend(entry);
+    entry.innerHTML = `<span class="rp-symbol">${icon('talk')}</span><span>役で会話する<small>${pair}で役を交代できます</small></span>${icon('right')}`;
+    slot.querySelector('.dv').after(entry);
     const d = document.createElement('dialog');
     d.className = 'rp-dialog';
     d.lang = 'ja';

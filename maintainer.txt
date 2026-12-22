@@ -18,6 +18,7 @@
  版面、字号、间距                         app.css（开头有目录）            保存后刷新浏览器
  语法页的学习提示、句型和例句分组          grammar-guide.js                node tests/study-check.js
  页面功能（一般不用改）                    app.js（开头有目录）             保存后刷新浏览器
+ レッスン一覧的小图                       media/home/01～14.webp（320×180）  保存后刷新浏览器
 
  ※ course-data.js、reading-alignment.js 和 voice-data.js 是生成的数据；修改时须保持内容、拼音、录音和高亮一致。
  ※ 放到网站上后，改了 css / js，请把 index.html 里对应 ?v= 的版本数字加 1，
