@@ -8,10 +8,11 @@
  *    reading-alignment.js 逐字高亮用的时间数据
  *    voice-data.js        当前男女声路径、时间戳和语法朗读条目
  *    grammar-guide.js     面向初学者的语法提示与例句分组
+ *    tap-data.js          点读：每个词的录音、文法例句的分词、本文里的文法标记
  *
  *  本文件分为 7 段，按顺序阅读即可：
  *    1. 工具函数          2. 设置的保存与读取     3. 网址（路由）
- *    4. 页面模板（HTML）   5. 画面渲染             6. 音频播放
+ *    4. 页面模板（HTML）   5. 画面渲染             6. 音频播放（6b 点读）
  *    7. 按钮事件与启动
  *
  *  不使用任何外部库；直接双击 index.html 或放到网站上都能运行。
@@ -25,9 +26,35 @@
   const T = config.text;
   const voiceData = window.DRAMA_VOICE_DATA;
   const grammarGuide = window.DRAMA_GRAMMAR_GUIDE;
+  const tap = window.DRAMA_TAP || { words: {}, sounds: {}, points: {}, pointNames: {}, explain: {}, say: {} };
   const VIEWS = ['reading', 'words', 'grammar'];
   const STORAGE_KEY = 'drama-preferences';
   const PROGRESS_KEY = 'drama-progress-v1';
+
+
+  // 文法例句的录音时间是逐字的：按 tap-data.js 的分词合成一个个词，点读和高亮都以词为单位。
+  for (const [id, cut] of Object.entries(tap.words)) {
+    for (const entry of Object.values(voiceData.entries[id] || {})) {
+      const chars = entry.words.filter(w => !w.punctuation);
+      if (chars.map(w => w.text).join('') !== cut.join('')) continue;
+      const grouped = [];
+      let n = 0;
+      let left = 0;
+      for (const w of entry.words) {
+        if (w.punctuation) { grouped.push(w); continue; }
+        if (left === 0) {
+          left = cut[n++].length;
+          grouped.push({ text: '', chars: [], start: w.start, end: w.end });
+        }
+        const word = grouped[grouped.length - 1];
+        word.text += w.text;
+        word.chars.push(...w.chars);
+        word.end = w.end;
+        left -= w.text.length;
+      }
+      entry.words = grouped;
+    }
+  }
 
 
   /* ============================================================
@@ -359,6 +386,8 @@
    *    （空）或 #home      → レッスン一覧（前回の続き・14課）
    *    #lesson/3/reading → 第3课 本文      #lesson/3/words → 第3课 単語
    *    #lesson/3/grammar → 第3课 文法
+   *    #lesson/3/grammar/2/1 → 第3课 文法的第2点（从本文第1句点过来的，页面上有返回的链接）
+   *    #lesson/3/reading/1   → 回到第3课 本文的第1句
    *    已删除的页面（教材・発音、練習、発音・声調）的旧链接
    *    会跳到同一课的本文页。
    * ============================================================ */
@@ -372,7 +401,9 @@
     if (removed) return { id: Number(removed[1]), view: 'reading', redirectedFrom: removed[2] };
     const parts = value.match(/^#lesson\/(\d+)\/(reading|words|grammar)(?:\/.*)?$/);
     if (!parts) return { id: 1, view: 'reading' };
-    return { id: Number(parts[1]), view: parts[2] };
+    const extra = value.split('/').slice(3).map(Number).filter(n => Number.isInteger(n) && n > 0);
+    return parts[2] === 'grammar' ? { id: Number(parts[1]), view: 'grammar', section: extra[0], from: extra[1] }
+      : { id: Number(parts[1]), view: parts[2], line: extra[0] };
   }
 
   function itemsFor(currentLesson, currentView) {
@@ -406,6 +437,7 @@
 
   let lesson;   // 当前课（一覧页面时为 null）
   let view;     // 当前页面：'home'、'reading'、'words' 或 'grammar'
+  let jump = {};  // 从本文跳到文法的哪一点、从第几句来的（见第3段「网址」）
 
   // 每课学到哪里的小标签（左栏和一覧共用）
   function progressBadgeHtml(l) {
@@ -569,9 +601,12 @@
     if (!alignment) {
       return `<p class="cn" lang="zh-Hans">${escape(line.ch)}</p>${line.py ? `<p class="py" lang="zh-Latn">${escape(line.py)}</p>` : ''}`;
     }
+    // 只有一个词的行（和単語页）点哪里都读整行，不用再分词
+    const single = view === 'words' || alignment.words.filter(w => !w.punctuation).length === 1;
+    const firstWord = alignment.words.findIndex(w => !w.punctuation);
     const words = alignment.words.map((word, i) => word.punctuation
       ? `<span class="reading-punctuation">${escape(word.text)}</span>`
-      : `<span class="reading-word" data-word="${i}">${word.chars.map(pair =>
+      : `<span class="reading-word" data-word="${i}"${single ? '' : ` role="button" tabindex="${i === firstWord ? 0 : -1}" aria-label="${escape(word.text)}"`}>${word.chars.map(pair =>
           `<ruby><span class="hanzi">${escape(pair.ch)}</span><rt lang="zh-Latn">${escape(pair.py)}</rt></ruby>`).join('')}</span>`);
     // 标点和前面的词放在一起，换行时不会单独掉到下一行
     const parts = [];
@@ -586,8 +621,11 @@
   function lineHtml(line, i) {
     const student = config.studentSpeakers.some(name => (line.speaker || '').includes(name));
     const speakerName = line.speaker || line.dialogueRole;
+    const points = view === 'reading' ? tap.points[line.id] || [] : [];
     const speaker = speakerName
-      ? `<span class="speaker ${student ? 'speaker-student' : 'speaker-partner'}">${escape(speakerName)}</span>` : '';
+      ? `<span class="speaker ${student ? 'speaker-student' : 'speaker-partner'}">${escape(speakerName)}</span>${points.map(n => `
+          <a class="point-link" href="${url(lesson.id, 'grammar')}/${n}/${i + 1}"
+            aria-label="${escape(fill(T.pointLinkLabel, { point: pointName(n) }))}"><small>${escape(T.tabs.grammar)}</small><span>${escape(pointName(n))}</span></a>`).join('')}` : '';
     return `
       <article class="sentence ${view === 'words' && line.ch.length > 5 ? 'is-long' : ''}" data-segment="${i}">
         <span class="sentence-num">${pad(i + 1)}</span>
@@ -634,6 +672,18 @@
       </aside>`;
   }
 
+  const pointName = n => tap.pointNames[`${lesson.id}-${n}`] || String(n);
+
+  // 提示里「」中的中文、句型里的中文：有录音的可以点
+  const sayHtml = (text, shown = text) => tap.say[text]
+    ? `<span class="tap-word" data-say="${escape(tap.say[text])}" lang="zh-Hans">${escape(shown)}</span>` : escape(shown);
+  const quotedHtml = text => String(text ?? '').split(/(「[^「」]+」)/).map((part, i) =>
+    i % 2 ? `「${sayHtml(part.slice(1, -1))}」` : escape(part)).join('');
+
+  // 从本文点文法过来时，回到原来那一句的链接
+  const backToTextHtml = () => `
+    <a class="back-to-text" href="${url(lesson.id)}/${jump.from}"><span aria-hidden="true">‹</span>${escape(T.backToText)}</a>`;
+
   function grammarHtml(items) {
     const guides = grammarGuide[lesson.id];
     const navigation = guides.length > 1 ? `<nav class="grammar-nav" aria-label="${escape(T.grammarTopics)}">
@@ -652,26 +702,28 @@
           <div class="grammar-group-heading">
             <h4>${escape(group.title)}</h4>
             ${group.pattern ? `<div class="grammar-pattern" role="group" aria-label="${escape(T.grammarPattern)}">${group.pattern.map((part, i) =>
-              `${i ? '<span class="pattern-plus" aria-hidden="true">＋</span>' : ''}<span class="pattern-part">${escape(part)}</span>`).join('')}</div>` : ''}
-            ${group.hint ? `<p>${escape(group.hint)}</p>` : ''}
+              `${i ? '<span class="pattern-plus" aria-hidden="true">＋</span>' : ''}<span class="pattern-part">${sayHtml(part)}</span>`).join('')}</div>` : ''}
+            ${group.hint ? `<p>${quotedHtml(group.hint)}</p>` : ''}
           </div>
           <div class="segments">${rows.map(({ item, i }) => lineHtml(item, i)).join('')}</div>
         </div>`;
       }).join('');
       return `<section class="grammar-section" id="grammar-section-${index}" aria-labelledby="grammar-title-${index}">
         <div class="grammar-section-heading">
+          ${jump.from && jump.section === index + 1 ? backToTextHtml() : ''}
           <span class="grammar-point">POINT ${pad(index + 1)}</span>
           <h3 id="grammar-title-${index}" tabindex="-1">${escape(guide.title)}</h3>
-          <p class="grammar-goal">${escape(guide.goal)}</p>
-          <p class="grammar-tip"><b>${escape(T.grammarKey)}</b>${escape(guide.tip)}</p>
+          <p class="grammar-goal">${quotedHtml(guide.goal)}</p>
+          <p class="grammar-tip"><b>${escape(T.grammarKey)}</b>${quotedHtml(guide.tip)}</p>
           <button class="secondary grammar-listen" data-action="play-section" data-section="${index}"
             aria-label="${escape(fill(T.grammarListenLabel, { title: guide.title }))}">${icon('play')}${escape(T.grammarListen)}<small>${entries.length}</small></button>
         </div>
         ${groups}
         <details class="grammar-explanation">
           <summary>${escape(T.grammarExplanation)}</summary>
-          <div class="grammar-source"><h4>${escape(section.title)}</h4>${section.html.replace(/ data-audio="[^"]*"/g, '')}</div>
+          <div class="grammar-source"><h4>${escape(section.title)}</h4>${tap.explain[`${lesson.id}-${index + 1}`] || section.html.replace(/ data-audio="[^"]*"/g, '')}</div>
         </details>
+        ${jump.from && jump.section === index + 1 ? backToTextHtml() : ''}
       </section>`;
     }).join('');
   }
@@ -708,7 +760,8 @@
           <div class="study-head">
             ${isWords ? `<button type="button" class="secondary words-play" data-action="play-all">${icon('play')}${escape(t.playAll)}</button>` : ''}
             ${settingsHtml()}
-            ${view === 'grammar' ? '' : `<span class="count-label">${escape(fill(t.count, { n: items.length }))}<span id="view-progress-summary">${escape(progText)}</span></span>`}
+            ${view === 'grammar' ? '' : `<p class="tap-hint">${escape(T.tapHint)}</p>
+            <span class="count-label">${escape(fill(t.count, { n: items.length }))}<span id="view-progress-summary">${escape(progText)}</span></span>`}
           </div>
           ${view === 'grammar' ? grammarHtml(items) :
             `<div class="segments ${isWords ? 'word-list' : ''}">${items.map(lineHtml).join('')}</div>`}
@@ -816,6 +869,7 @@
     const resolved = resolveHash(location.hash);
     if (resolved.redirectedFrom) history.replaceState(null, '', url(resolved.id));
     const home = resolved.view === 'home';
+    jump = resolved;
     lesson = home ? null : course.find(l => l.id === resolved.id) || course[0];
     view = resolved.view;
     document.body.classList.toggle('is-home', home);
@@ -841,6 +895,26 @@
 
     applyPrefs();
     window.scrollTo({ top: 0, behavior: 'instant' });
+    showJumpTarget();
+  }
+
+  // 本文 ⇄ 文法：直接停在那一点 / 那一句，并把焦点放过去
+  function showJumpTarget() {
+    if (view === 'grammar' && jump.section) {
+      const heading = $(`#grammar-title-${jump.section - 1}`);
+      heading?.focus({ preventScroll: true });
+      (jump.from ? $('.back-to-text') : heading)?.scrollIntoView({ block: 'start', behavior: 'instant' });
+      return !!heading;
+    }
+    if (view === 'reading' && jump.line) {
+      const row = $(`.sentence[data-segment="${jump.line - 1}"]`);
+      if (!row) return false;
+      row.classList.add('is-back');
+      row.scrollIntoView({ block: 'center', behavior: 'instant' });
+      ($('[data-word][tabindex="0"]', row) || $('.line-play', row))?.focus({ preventScroll: true });
+      return true;
+    }
+    return false;
   }
 
   // 屏幕下方的短提示
@@ -905,7 +979,8 @@
     range: null,
     repCount: 1,
     gapTimer: null,
-    inGap: false
+    inGap: false,
+    host: null      // 「教科書の説明」里点的那一句（平时是 null，高亮列表里的句子）
   };
   let followFrame = null;
   let currentWord = null;
@@ -946,7 +1021,7 @@
     if (!alignment) { clearWord(); return; }
     const time = audio.currentTime;
     const wordIndex = alignment.words.findIndex(w => !w.punctuation && time >= w.start && time < w.end);
-    const row = $(`.sentence[data-segment="${player.index}"]`);
+    const row = player.host || $(`.sentence[data-segment="${player.index}"]`);
     const target = wordIndex < 0 || !row ? null : $(`[data-word="${wordIndex}"]`, row);
     if (target !== currentWord) {
       clearWord();
@@ -979,6 +1054,7 @@
   }
 
   function stopAudio() {
+    stopWord();
     if (!audio) return;
     player.session++;
     clearGapTimer();
@@ -990,6 +1066,7 @@
     player.queue = [];
     player.playing = false;
     player.repCount = 1;
+    player.host = null;
     $('#player').hidden = true;
     document.body.classList.remove('has-player');
     $$('.is-playing').forEach(el => el.classList.remove('is-playing'));
@@ -997,8 +1074,10 @@
   }
 
   // items: 句子数组   start: 从第几句开始   all: 是否连续播放   isAutoRepeat: 是否同一句自动重复
-  async function play(items, start, all, range = null, isAutoRepeat = false) {
+  // host: 在「教科書の説明」里点的那一句（高亮显示在那里）
+  async function play(items, start, all, range = null, isAutoRepeat = false, host = null) {
     window.DoramaVideo?.pause();
+    stopWord();
     player.session++;
     const session = player.session;
     clearGapTimer();
@@ -1009,6 +1088,7 @@
     player.index = start;
     player.continuous = all;
     player.range = range;
+    player.host = host;
     player.repCount = isAutoRepeat ? (player.repCount + 1) : 1;
     const end = range?.end ?? items.length - 1;
     if (all && !isAutoRepeat) while (player.index <= end && !audioEntry(items[player.index])) player.index++;
@@ -1066,8 +1146,9 @@
     box.hidden = false;
     document.body.classList.add('has-player');
     box.innerHTML = playerHtml();
+    $$('.tap-line').forEach(line => line.classList.toggle('is-playing', line === player.host));
     $$('.sentence').forEach((row, i) => {
-      const active = i === player.index;
+      const active = !player.host && i === player.index;
       row.classList.toggle('is-playing', active);
       const button = $('.line-play', row);
       if (button) button.innerHTML = icon(active && player.playing ? 'sound' : 'play');
@@ -1079,7 +1160,7 @@
     const targetRepeats = prefs.repeat;
     const shouldRepeatSame = targetRepeats === 0 || player.repCount < targetRepeats;
     if (shouldRepeatSame) {
-      play(player.queue, player.index, player.continuous, player.range, true);
+      play(player.queue, player.index, player.continuous, player.range, true, player.host);
       return;
     }
     const end = player.range?.end ?? player.queue.length - 1;
@@ -1114,6 +1195,110 @@
       return;
     }
     proceedAfterClip();
+  }
+
+
+  /* ============================================================
+   * 6b. 点读：点一个词读这个词，点这一行的其他地方读整句
+   *     词的录音在 tap-data.js 的 sounds 里；没有录音的词就读整句。
+   * ============================================================ */
+
+  let wordAudio;
+  let tappedWord = null;
+
+  function stopWord() {
+    if (tappedWord) {
+      tappedWord.classList.remove('current-word');
+      tappedWord = null;
+    }
+    if (wordAudio && !wordAudio.paused) wordAudio.pause();
+  }
+
+  // 本文用说这句话的人的声音，其他页面用「設定」里选的声音
+  function wordSound(key, voice) {
+    const sound = tap.sounds[key] || key;   // 提示里的整句直接写录音编号
+    const choices = typeof sound === 'string' ? voiceData.entries[sound] : sound;
+    return choices ? choices[voice] || Object.values(choices)[0] : null;
+  }
+
+  // element 是哪个词 → 「词|拼音」和声音
+  function soundOf(element) {
+    if (element.dataset.say) return wordSound(element.dataset.say, prefs.voice);
+    const item = element.closest('.tap-line') ? { id: element.closest('.tap-line').dataset.line }
+      : itemsFor(lesson, view)[Number(element.closest('.sentence')?.dataset.segment)];
+    const choices = voiceData.entries[item?.id];
+    const words = audioEntry(item)?.words.filter(w => !w.punctuation);
+    if (!words) return null;
+    // 列表里的 data-word 含标点，「教科書の説明」里的只数词
+    const word = element.closest('.tap-line') ? words[Number(element.dataset.word)]
+      : audioEntry(item).words[Number(element.dataset.word)];
+    const voice = view === 'reading' ? Object.keys(choices)[0] : prefs.voice;
+    return word && wordSound(`${word.text}|${word.chars.map(c => c.py.toLowerCase()).join(' ')}`, voice);
+  }
+
+  async function playWord(element, sound) {
+    window.DoramaVideo?.pause();
+    stopAudio();
+    tappedWord = element;
+    element.classList.add('current-word');
+    wordAudio.src = `${sound.audio}?v=${encodeURIComponent(sound.audioVersion)}`;
+    wordAudio.playbackRate = prefs.speed;
+    try {
+      await wordAudio.play();
+    } catch (error) {
+      if (tappedWord !== element || error?.name === 'AbortError') return;
+      stopWord();
+      notify(wordAudio.error ? T.msgLoadFailed : T.msgPlayFailed);
+    }
+  }
+
+  // 点到中文（或这一行的空白处）时读出来；处理了就返回 true
+  function tapToHear(target, clicks = 1) {
+    if (!lesson || target.closest('a, button, summary, input, .pron-panel')) return false;
+    // 用鼠标拖着选文字时不出声；连点两下（想再听一遍）时照样读
+    if (window.getSelection?.()?.toString()) {
+      if (clicks < 2) return false;
+      window.getSelection().removeAllRanges();
+    }
+    const row = target.closest('.sentence');
+    // 「教科書の説明」：同一段（或表格的同一行）里只有一句中文时，点旁边的拼音和日语也读这一句
+    const block = target.closest('.grammar-source p, .grammar-source tr');
+    const nearby = block ? $$('.tap-line', block) : [];
+    const line = target.closest('.tap-line') || (nearby.length === 1 ? nearby[0] : null);
+    const word = target.closest('.reading-word[role="button"], .tap-word');
+    if (!row && !line && !word) return false;
+    const onlyWord = line?.contains(word) && $$('.tap-word', line).length === 1;
+    const sound = word && !onlyWord ? soundOf(word) : null;
+    if (sound) { playWord(word, sound); return true; }
+    const items = itemsFor(lesson, view);
+    if (line) {
+      const index = items.findIndex(item => item.id === line.dataset.line);
+      play(items, index, false, { start: index, end: index }, false, line);
+      return true;
+    }
+    if (row && audioEntry(items[Number(row.dataset.segment)])) {
+      play(items, Number(row.dataset.segment), false);
+      return true;
+    }
+    return false;
+  }
+
+  // 键盘：Tab 到一行，← → 换词，Enter / 空格 读
+  function wordKeys(event) {
+    const word = event.target.closest?.('.reading-word[role="button"]');
+    if (!word || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      tapToHear(word);
+    } else if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+      const words = $$('.reading-word[role="button"]', word.closest('.sentence'));
+      const next = words[words.indexOf(word) + (event.key === 'ArrowRight' ? 1 : -1)];
+      if (!next) return;
+      event.preventDefault();
+      word.tabIndex = -1;
+      next.tabIndex = 0;
+      next.focus();
+    }
   }
 
 
@@ -1196,7 +1381,7 @@
       if (indices.length) play(items, indices[0], true, { start: indices[0], end: indices.at(-1) });
     },
     'player-toggle':  () => togglePause(),
-    'player-repeat':  () => play(player.queue, player.index, false, player.range),
+    'player-repeat':  () => play(player.queue, player.index, false, player.range, false, player.host),
     'player-next':    () => play(player.queue, player.index + 1, player.continuous, player.range),
     'player-close':   () => stopAudio()
   };
@@ -1211,6 +1396,10 @@
     if ($('#pron-dialog')) $('#pron-dialog').innerHTML = pronDialogHtml();
     $('.skip').textContent = T.skipLink;
     $('#footer').innerHTML = `<span>${escape(T.brandName)} <span class="footer-dot">·</span> ${escape(T.siteTitle)}</span><span>${escape(T.footerNote)}</span>`;
+
+    // 点读单词用另一个播放器，不影响下面播放条的状态
+    wordAudio = document.createElement('audio');
+    wordAudio.addEventListener('ended', stopWord);
 
     audio = new Audio();
     audio.preload = 'metadata';
@@ -1229,10 +1418,12 @@
     // 点击：按 data-action 分发
     document.addEventListener('click', event => {
       const button = event.target.closest('[data-action]');
-      if (!button || button.disabled) return;
+      if (!button) { tapToHear(event.target, event.detail); return; }
+      if (button.disabled) return;
       const handler = actions[button.dataset.action];
       if (handler) { event.preventDefault(); handler(button); }
     });
+    document.addEventListener('keydown', wordKeys);
     // 「本文へスキップ」
     $('.skip').addEventListener('click', event => {
       event.preventDefault();
@@ -1245,13 +1436,13 @@
     $('#pron-dialog')?.addEventListener('click', event => { if (event.target === event.currentTarget) event.currentTarget.close(); });
     $('#main').addEventListener('click', event => { if (event.target.closest('.home a')) homeScroll = window.scrollY; });
     window.addEventListener('pagehide', () => stopAudio());
-    window.addEventListener('hashchange', () => { render(); $('#main').focus({ preventScroll: true }); });
+    window.addEventListener('hashchange', () => { render(); if (!jump.section && !jump.line) $('#main').focus({ preventScroll: true }); });
 
     render();
   }
 
   // 给测试脚本用的接口
-  window.DRAMA = { tabs: VIEWS.map(v => T.tabs[v]), resolveHash, playablePaths, itemsFor, audioEntry,
+  window.DRAMA = { tabs: VIEWS.map(v => T.tabs[v]), resolveHash, playablePaths, itemsFor, audioEntry, wordSound,
     speeds: config.speeds.map(s => s.value) };
   boot();
 })();

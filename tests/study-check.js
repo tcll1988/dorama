@@ -135,6 +135,40 @@ function check(root) {
     }
   }
   if (grammarItems !== 147) note('grammar audio items ' + grammarItems);
+  // 点读：每个词都有录音，剪出的录音文件和指纹一致，说明的文字和教材原文完全一样
+  const tap = sandbox.DRAMA_TAP;
+  if (!tap) note('missing tap-data.js');
+  else {
+    const files = new Set();
+    for (const [key, sound] of Object.entries(tap.sounds)) {
+      if (typeof sound === 'string') { if (!voices.entries[sound]) note('tap sound ' + key); continue; }
+      for (const [voice, clip] of Object.entries(sound)) {
+        if (!clip.audio.startsWith(`audio/tap/${voice}/`) || !fileOk(root, clip.audio)) { note('tap clip ' + key + ' ' + voice); continue; }
+        files.add(clip.audio);
+        const hash = crypto.createHash('sha256').update(fs.readFileSync(path.join(root, clip.audio))).digest('hex');
+        if (!hash.startsWith(clip.audioVersion)) note('tap clip hash ' + clip.audio);
+      }
+    }
+    if (files.size !== 197) note('tap clips ' + files.size);
+    for (const lesson of course) {
+      for (const kind of ['reading', 'grammar']) for (const item of api.itemsFor(lesson, kind)) for (const [voice, entry] of Object.entries(voices.entries[item.id])) {
+        for (const word of entry.words.filter(w => !w.punctuation)) {
+          const key = word.text + '|' + word.chars.map(c => c.py.toLowerCase()).join(' ');
+          const choices = typeof tap.sounds[key] === 'string' ? voices.entries[tap.sounds[key]] : tap.sounds[key];
+          if (!choices || !choices[voice]) note('no tap sound ' + voice + ' ' + item.id + ' ' + key);
+        }
+      }
+      lesson.grammar.forEach((section, index) => {
+        const strip = html => html.replace(/ data-audio="[^"]*"/g, '').replace(/<\/?span[^>]*>/g, '');
+        if (strip(tap.explain[lesson.id + '-' + (index + 1)] || '') !== strip(section.html)) note('tap explanation text ' + lesson.id + '/' + (index + 1));
+      });
+    }
+    for (const [id, points] of Object.entries(tap.points)) {
+      const lesson = course[Number(id.split('-')[1]) - 1];
+      if (!lesson.reading.some(line => line.id === id)) note('tap point line ' + id);
+      for (const n of points) if (!lesson.grammar[n - 1] || !tap.pointNames[lesson.id + '-' + n]) note('tap point ' + id + ' ' + n);
+    }
+  }
   const guides = sandbox.DRAMA_GRAMMAR_GUIDE;
   for (const lesson of course) {
     if (!Array.isArray(guides?.[lesson.id]) || guides[lesson.id].length !== lesson.grammar.length) {
@@ -163,6 +197,7 @@ function check(root) {
   }
   for (const view of ['reading', 'words', 'grammar']) if (!config || !config.text[view] || !config.text[view].count.includes('{n}')) note('config.text.' + view + '.count lost {n}');
   if (!sources.includes('voice-data.js') || sources.indexOf('voice-data.js') > sources.indexOf('app.js')) note('voice-data.js must load before app.js');
+  if (!sources.includes('tap-data.js') || sources.indexOf('tap-data.js') > sources.indexOf('app.js')) note('tap-data.js must load before app.js');
   if (!sources.includes('config.js') || sources.indexOf('config.js') > sources.indexOf('app.js')) note('config.js must load before app.js');
   if (!sources.includes('course-data.js') || !sources.includes('app.js')) note('page scripts ' + sources.join(','));
   return failures;

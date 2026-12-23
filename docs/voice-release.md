@@ -59,3 +59,17 @@ python3 tools/pack-web.py /tmp/dorama-web.zip
 练习页继续隐藏。本次没有重建 `course-data.js`，上述旧资源缺失不影响已发布页面。
 
 语法学习流程与独立播放的后续优化见 [grammar-learning.md](grammar-learning.md)。
+
+## 点读（2026-12-23）
+
+`tap-data.js` 由 `tools/build-tap.py` 从 `voice-data.js`、`course-data.js` 和
+`tools/tap-source.json` 生成；`python3 tools/build-tap.py --check` 检查它是不是最新。
+
+- `words`：147 条文法例句的分词。`app.js` 启动时按它把逐字时间合成逐词时间，`voice-data.js` 不变。
+- `sounds`：265 个「词|拼音」。157 个用已有的单词・文法录音，108 个用 `audio/tap/` 里剪出的录音
+  （男女声合计 197 条；只在本文出现的词只有说话人的声音）。
+- `points`：本文每句对应的同课文法；`explain`：加了标记的教材说明，去掉标记后和原文完全相同。
+
+剪出位置记录在 `tools/tap-source.json` 的 `clips`（来自哪条录音、起止秒数、SHA-256）。
+`tests/browser-check.cjs` 的 `tap` 一组在 14 课、三个标签、男女声下逐个点词、点句、点说明，
+核对播放的文件，并检查文法链接的往返、键盘操作和加载失败的提示。

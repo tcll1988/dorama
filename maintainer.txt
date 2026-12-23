@@ -16,6 +16,7 @@
  更换男女声录音                           voice-data.js + audio/男女声目录  见 docs/voice-release.md
  只换某句 / 某词 / 某条语法录音           同上，必须同步高亮和文件指纹      见下面「更换录音」
  版面、字号、间距                         app.css（开头有目录）            保存后刷新浏览器
+ 点读：文法例句的分词、本文的文法链接    tools/tap-source.json            执行 py -3 tools/build-tap.py
  语法页的学习提示、句型和例句分组          grammar-guide.js                node tests/study-check.js
  页面功能（一般不用改）                    app.js（开头有目录）             保存后刷新浏览器
  レッスン一覧的小图                       media/home/01～14.webp（320×180）  保存后刷新浏览器
@@ -64,6 +65,10 @@
  voice-data.js 按条目 ID 和性别记录实际路径、逐字时间、时长、SHA-256 和 audioVersion。
  更新某个 MP3 必须同时更新以上字段，否则可能播放旧缓存或出现高亮错位。
  本文由角色决定声音；单词和语法由用户选择女性或男性。
+
+ 点读（点一个词就读）：有自己录音的词直接用 voice-data.js 里的单词・文法录音；
+ 其余 108 个词在 audio/tap/female/ 和 audio/tap/male/（共 197 条，从句子录音里剪出）。
+ tap-data.js 由 tools/build-tap.py 生成，换过录音、分词或单词后要重新执行一次。
 
  旧 tools/import-audio.py 面向 textbook-audio 格式，只修改旧目录与数据，
  不适用于当前男女声包。旧 audio/lessonXX/、audio/clips/ 和原资料保留供追溯。

@@ -28,7 +28,9 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ffmpeg
       - name: Check course and audio alignment
-        run: node tests/study-check.js
+        run: |
+          node tests/study-check.js
+          python3 tools/build-tap.py --check
       - name: Wait for this release and audit every published asset
         run: |
           mkdir -p verification

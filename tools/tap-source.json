@@ -1,0 +1,3375 @@
+{
+ "note": "tools/build-tap.py 用的原始资料：segments 文法例句的分词；clips 从句子录音里剪出的单词；其余见 build-tap.py 开头",
+ "segments": [
+  "我 是 留学生",
+  "李明 不是 留学生",
+  "山本 是 大学生 吗",
+  "一月 五号",
+  "几月 几号",
+  "今天 是 星期三",
+  "今天 星期三",
+  "今天 不是 九月 十号",
+  "两点 十分",
+  "八点 十五分",
+  "八点 一刻",
+  "九点 三十分",
+  "九点 半",
+  "十一点 五十六分",
+  "差 四分 十二点",
+  "要 下雨 了",
+  "优子 要 毕业 了",
+  "你 几岁了",
+  "你 多大 了",
+  "您 多大 岁数 了",
+  "明天 我 去 打工",
+  "我 不去 大学 学习 中文",
+  "他 没 去 图书馆 看书",
+  "早上 七点 半 起床",
+  "晚上 八点 回家",
+  "我 喜欢 名古屋",
+  "我 不 喜欢 看 小说",
+  "你 喜欢 看 漫画 吗",
+  "今天 是 星期天 吗",
+  "是 今天 是 星期天",
+  "今天 是 十一月 十二号 吗",
+  "不是 今天 是 十一月 十三号",
+  "今天 我 请 你 你 想 吃 什么",
+  "我 想 吃 小笼包",
+  "你 想 去 图书馆 吗",
+  "我 不 想 去 我 想 睡觉",
+  "要 三杯 奶茶",
+  "要 一个 麻辣烫 和 两杯 乌龙茶",
+  "三块 四",
+  "三块 四毛 钱",
+  "五块 钱",
+  "十块 钱",
+  "二十块 钱",
+  "一百块 钱",
+  "太 贵 了",
+  "便宜 一点儿",
+  "你 是 北京人 吧",
+  "你 有 男朋友 吧",
+  "爱知淑德大学 的 留学生 很 多",
+  "打工 辛苦 吗",
+  "不 辛苦",
+  "李明 在 大学 吗",
+  "他 在 大学",
+  "你家 在 名古屋 吗",
+  "我家 不在 名古屋",
+  "往 北 走 就是",
+  "请 一直 往 前 走",
+  "我 去过 北京",
+  "优子 学过 中文",
+  "我 没 去过 北京",
+  "优子 没 学过 中文",
+  "昨天 我 去 大学 了",
+  "昨天 我 去 了",
+  "昨天 我 没 打工",
+  "昨天 我 没有 打工",
+  "昨天 你 打工 了 吗",
+  "祝 你 生日快乐",
+  "祝 王 老师 新年快乐",
+  "新年快乐",
+  "春节 快乐",
+  "恭喜发财",
+  "天天 好心情",
+  "工作 顺利",
+  "龙年 快乐",
+  "蛇年 快乐"
+ ],
+ "readings": {
+  "不": "不|bù",
+  "没": "没|méi",
+  "了": "了|le",
+  "过": "过|guo",
+  "个": "个|gè",
+  "一": "一|yī"
+ },
+ "explainSkip": [
+  "drama-3-g-2-1-v1",
+  "drama-3-g-2-1-v2",
+  "drama-13-g-2-1-v1",
+  "drama-13-g-2-1-v2",
+  "drama-13-g-2-2-v1",
+  "drama-13-g-2-2-v2",
+  "drama-10-g-1-8-v1",
+  "drama-10-g-1-8-v2"
+ ],
+ "explainLines": {
+  "3-2": {
+   "今天(是)星期三。": [
+    "drama-3-g-2-1-v1",
+    [
+     [
+      "今天",
+      0
+     ],
+     "(",
+     [
+      "是",
+      1
+     ],
+     ")",
+     [
+      "星期三",
+      2
+     ],
+     "。"
+    ]
+   ],
+   "今天不是9月10号。": [
+    "drama-3-g-2-2",
+    [
+     [
+      "今天",
+      0
+     ],
+     [
+      "不是",
+      1
+     ],
+     [
+      "9月",
+      2
+     ],
+     [
+      "10号",
+      3
+     ],
+     "。"
+    ]
+   ]
+  },
+  "5-2": {
+   "５岁。": [
+    "drama-5-g-2-2",
+    [
+     [
+      "５岁",
+      0
+     ],
+     "。"
+    ]
+   ],
+   "25岁。": [
+    "drama-5-g-2-4",
+    [
+     [
+      "25岁",
+      0
+     ],
+     "。"
+    ]
+   ],
+   "76岁。": [
+    "drama-5-g-2-6",
+    [
+     [
+      "76岁",
+      0
+     ],
+     "。"
+    ]
+   ]
+  },
+  "7-2": {
+   "今天是11月12号吗？": [
+    "drama-7-g-2-3",
+    [
+     [
+      "今天",
+      0
+     ],
+     [
+      "是",
+      1
+     ],
+     [
+      "11月",
+      2
+     ],
+     [
+      "12号",
+      3
+     ],
+     [
+      "吗",
+      4
+     ],
+     "？"
+    ]
+   ],
+   "不是，今天是11月13号。": [
+    "drama-7-g-2-4",
+    [
+     [
+      "不是",
+      0
+     ],
+     "，",
+     [
+      "今天",
+      1
+     ],
+     [
+      "是",
+      2
+     ],
+     [
+      "11月",
+      3
+     ],
+     [
+      "13号",
+      4
+     ],
+     "。"
+    ]
+   ]
+  },
+  "10-1": {
+   "三块四（毛钱）": [
+    "drama-10-g-1-8-v2",
+    [
+     [
+      "三块",
+      0
+     ],
+     [
+      "四（毛",
+      1
+     ],
+     [
+      "钱",
+      2
+     ],
+     "）"
+    ]
+   ]
+  },
+  "13-2": {
+   "昨天我去（大学）了。": [
+    "drama-13-g-2-1-v1",
+    [
+     [
+      "昨天",
+      0
+     ],
+     [
+      "我",
+      1
+     ],
+     [
+      "去",
+      2
+     ],
+     "（",
+     [
+      "大学",
+      3
+     ],
+     "）",
+     [
+      "了",
+      4
+     ],
+     "。"
+    ]
+   ],
+   "昨天我没/没有打工。": [
+    "drama-13-g-2-2-v1",
+    [
+     [
+      "昨天",
+      0
+     ],
+     [
+      "我",
+      1
+     ],
+     [
+      "没",
+      2
+     ],
+     "/",
+     [
+      "没有",
+      "没有|méi yǒu"
+     ],
+     [
+      "打工",
+      3
+     ],
+     "。"
+    ]
+   ]
+  }
+ },
+ "explainWords": {
+  "2-1": [
+   "意味：“[是]”",
+   "肯定：主語+[是]+",
+   "否定：主語+[不是]+",
+   "疑問：主語+[是]+目的語+[吗]？"
+  ],
+  "3-1": [
+   "曜日は「[星期]＋",
+   "日付は「…[月]…[号]」"
+  ],
+  "3-2": [
+   "主語+([是])+",
+   "主語+[不是]+"
+  ],
+  "4-1": [
+   "２時は“[二]”"
+  ],
+  "4-2": [
+   "意味：“[要]……[了]”"
+  ],
+  "5-1": [
+   "「[我家][有]…[口人]」"
+  ],
+  "6-1": [
+   "意味：“[去]”",
+   "主語+[不]/[没]+[去]+"
+  ],
+  "7-1": [
+   "意味：“[喜欢]”",
+   "肯定：主語+（[很]/非常/最など）+[喜欢]+",
+   "否定：主語+（[很]/非常/最など）+[不]+[喜欢]+",
+   "疑問：主語+[喜欢]+目的語（動詞文・名詞）+[吗]？"
+  ],
+  "7-2": [
+   "意味：“[吗]”",
+   "文+[吗]？"
+  ],
+  "8-1": [
+   "意味：“[想]”",
+   "肯定：[想]+",
+   "否定：[不]+[想]+",
+   "疑問：[想]+動詞/動詞文+[吗]？"
+  ],
+  "9-1": [
+   "意味：“[要]”",
+   "使い方：[要]+数字+助数詞（[个]，"
+  ],
+  "11-1": [
+   "意味：“[吧]”",
+   "文+[吧]？"
+  ],
+  "11-2": [
+   "主語+副詞（[很]）+",
+   "主語+[不]+述語",
+   "述語（形容詞）+[吗]？"
+  ],
+  "12-1": [
+   "意味：“[在]”",
+   "肯定：主語（人・もの）+[在]＋",
+   "否定：主語（人・もの）+[不在]＋",
+   "疑問：主語（人・もの）+[在]＋場所+[吗]?"
+  ],
+  "12-2": [
+   "意味：“[往]”",
+   "使い方：[往]+"
+  ],
+  "13-1": [
+   "意味：“[过]”",
+   "肯定：動詞+[过]",
+   "否定：[没]+動詞+[过]"
+  ],
+  "13-2": [
+   "<p>「[了]」は",
+   "（短い目的語）+[了]。",
+   "主語+[没]/[没有]+",
+   "（目的語）+[了]+[吗]？"
+  ],
+  "14-1": [
+   "使い方：[祝]＋",
+   "＋[快乐]！"
+  ]
+ },
+ "say": {
+  "是": "是|shì",
+  "不是": "不是|bú shì",
+  "吗": "吗|ma",
+  "吗？": "吗|ma",
+  "（是）": "是|shì",
+  "星期": "星期|xīng qī",
+  "月": "月|yuè",
+  "号": "号|hào",
+  "星期一": "drama-3-g-1-1",
+  "星期天": "drama-3-g-1-7",
+  "星期几": "drama-3-g-1-8",
+  "几月几号": "drama-3-g-1-12",
+  "今天": "今天|jīn tiān",
+  "今天是星期三": "drama-3-g-2-1-v1",
+  "今天星期三": "drama-3-g-2-1-v2",
+  "点": "点|diǎn",
+  "分": "分|fēn",
+  "差": "差|chà",
+  "两点": "两点|liǎng diǎn",
+  "一刻": "一刻|yí kè",
+  "半": "半|bàn",
+  "差四分十二点": "drama-4-g-1-8",
+  "要": "要|yào",
+  "了": "了|le",
+  "您": "您|nín",
+  "你": "你|nǐ",
+  "去": "去|qù",
+  "不去": "不去|bú qù",
+  "喜欢": "喜欢|xǐ huan",
+  "不": "不|bù",
+  "什么": "什么|shén me",
+  "想": "想|xiǎng",
+  "和": "和|hé",
+  "两杯": "两杯|liǎng bēi",
+  "元": "元|yuán",
+  "块": "块|kuài",
+  "角": "角|jiǎo",
+  "毛": "毛|máo",
+  "三块四": "drama-10-g-1-8-v1",
+  "三块四毛钱": "drama-10-g-1-8-v2",
+  "吧": "吧|ba",
+  "吧？": "吧|ba",
+  "很": "很|hěn",
+  "在": "在|zài",
+  "不在": "不在|bú zài",
+  "往": "往|wǎng",
+  "走": "走|zǒu",
+  "请": "请|qǐng",
+  "（请）": "请|qǐng",
+  "过": "过|guo",
+  "没": "没|méi",
+  "没有": "没有|méi yǒu",
+  "祝": "祝|zhù",
+  "快乐！": "快乐|kuài lè",
+  "龙年": "龙年|lóng nián",
+  "蛇年": "蛇年|shé nián"
+ },
+ "points": {
+  "drama-2-r-1": [
+   1
+  ],
+  "drama-3-r-1": [
+   1,
+   2
+  ],
+  "drama-3-r-2": [
+   1,
+   2
+  ],
+  "drama-3-r-3": [
+   1,
+   2
+  ],
+  "drama-3-r-4": [
+   1,
+   2
+  ],
+  "drama-4-r-1": [
+   1
+  ],
+  "drama-4-r-2": [
+   1,
+   2
+  ],
+  "drama-4-r-3": [
+   1
+  ],
+  "drama-4-r-4": [
+   1
+  ],
+  "drama-5-r-1": [
+   1
+  ],
+  "drama-5-r-2": [
+   1
+  ],
+  "drama-5-r-3": [
+   1,
+   2
+  ],
+  "drama-5-r-4": [
+   1,
+   2
+  ],
+  "drama-6-r-1": [
+   2
+  ],
+  "drama-6-r-2": [
+   2
+  ],
+  "drama-6-r-3": [
+   2
+  ],
+  "drama-6-r-4": [
+   1,
+   2
+  ],
+  "drama-7-r-1": [
+   1
+  ],
+  "drama-7-r-2": [
+   1
+  ],
+  "drama-7-r-3": [
+   1
+  ],
+  "drama-7-r-4": [
+   1,
+   2
+  ],
+  "drama-7-r-5": [
+   1
+  ],
+  "drama-8-r-1": [
+   1
+  ],
+  "drama-8-r-2": [
+   1
+  ],
+  "drama-8-r-3": [
+   1
+  ],
+  "drama-8-r-4": [
+   1
+  ],
+  "drama-9-r-3": [
+   1
+  ],
+  "drama-9-r-4": [
+   1
+  ],
+  "drama-9-r-5": [
+   1
+  ],
+  "drama-10-r-1": [
+   1
+  ],
+  "drama-10-r-2": [
+   1
+  ],
+  "drama-11-r-2": [
+   1
+  ],
+  "drama-11-r-4": [
+   2
+  ],
+  "drama-12-r-1": [
+   1
+  ],
+  "drama-12-r-2": [
+   1
+  ],
+  "drama-12-r-4": [
+   2
+  ],
+  "drama-13-r-1": [
+   1
+  ],
+  "drama-13-r-2": [
+   1
+  ],
+  "drama-13-r-3": [
+   2
+  ],
+  "drama-14-r-1": [
+   2
+  ],
+  "drama-14-r-2": [
+   1,
+   2
+  ],
+  "drama-14-r-4": [
+   1,
+   2
+  ]
+ },
+ "pointNames": {
+  "1-1": "数字",
+  "2-1": "是",
+  "3-1": "曜日・日付",
+  "3-2": "名詞の文",
+  "4-1": "時刻",
+  "4-2": "要……了",
+  "5-1": "家族",
+  "5-2": "年齢",
+  "6-1": "去＋動詞",
+  "6-2": "時間のことば",
+  "7-1": "喜欢",
+  "7-2": "吗",
+  "8-1": "想",
+  "8-2": "料理",
+  "9-1": "要",
+  "9-2": "料理",
+  "10-1": "お金",
+  "11-1": "吧",
+  "11-2": "形容詞の文",
+  "12-1": "在",
+  "12-2": "往",
+  "13-1": "过",
+  "13-2": "了",
+  "14-1": "祝……快乐",
+  "14-2": "新年のあいさつ"
+ },
+ "clips": [
+  [
+   "优子",
+   "yōu zǐ",
+   "male",
+   {
+    "audio": "audio/tap/male/you1zi3.mp3",
+    "audioVersion": "465b3a5531ea",
+    "sha256": "465b3a5531ea6aac37d3049672e9547f51ee8c7991cff43923ac5a271f83edba",
+    "duration": 0.88,
+    "from": "drama-2-r-4",
+    "start": 0.05,
+    "end": 0.69
+   }
+  ],
+  [
+   "王",
+   "wáng",
+   "female",
+   {
+    "audio": "audio/tap/female/wang2.mp3",
+    "audioVersion": "367ef98a0288",
+    "sha256": "367ef98a0288d5005bf20d095c53d3be0bb7ed73a6238e75fa3c4acc9924170d",
+    "duration": 0.6,
+    "from": "drama-4-r-1",
+    "start": 0.07,
+    "end": 0.43
+   }
+  ],
+  [
+   "几月",
+   "jǐ yuè",
+   "female",
+   {
+    "audio": "audio/tap/female/ji3yue4.mp3",
+    "audioVersion": "dd8307d02236",
+    "sha256": "dd8307d02236f0a318b5260768bb3abd56f59213aa4eef3dad05dc653f590f41",
+    "duration": 0.92,
+    "from": "drama-3-g-1-12",
+    "start": 0.05,
+    "end": 0.725
+   }
+  ],
+  [
+   "几号",
+   "jǐ hào",
+   "female",
+   {
+    "audio": "audio/tap/female/ji3hao4.mp3",
+    "audioVersion": "ad0148ee22c5",
+    "sha256": "ad0148ee22c55913f326ebbdfa950d90c8af51be040120186026ae78bde7cf1d",
+    "duration": 0.98,
+    "from": "drama-3-g-1-12",
+    "start": 0.725,
+    "end": 1.475
+   }
+  ],
+  [
+   "二十五",
+   "èr shí wǔ",
+   "male",
+   {
+    "audio": "audio/tap/male/er4shi2wu3.mp3",
+    "audioVersion": "41239cc1d06c",
+    "sha256": "41239cc1d06c77b7fc90b9ed9fc6c1f153c20f9e1c9dc586bb63beaad49e6469",
+    "duration": 0.78,
+    "from": "drama-3-r-2",
+    "start": 4.105,
+    "end": 4.645
+   }
+  ],
+  [
+   "几点",
+   "jǐ diǎn",
+   "female",
+   {
+    "audio": "audio/tap/female/ji3dian3.mp3",
+    "audioVersion": "8dcdb863f3c8",
+    "sha256": "8dcdb863f3c83237152d32a225d847f3cae90e0ca0ff05444fc41701db3cad61",
+    "duration": 0.91,
+    "from": "drama-4-r-1",
+    "start": 1.97,
+    "end": 2.655
+   }
+  ],
+  [
+   "九点",
+   "jiǔ diǎn",
+   "male",
+   {
+    "audio": "audio/tap/male/jiu3dian3.mp3",
+    "audioVersion": "c62fb994b763",
+    "sha256": "c62fb994b763f16206c2ac103b108f85b43a132b081b95f75f26f1aff84fc763",
+    "duration": 1.03,
+    "from": "drama-4-g-1-6",
+    "start": 0.04,
+    "end": 0.83
+   }
+  ],
+  [
+   "二十分",
+   "èr shí fēn",
+   "male",
+   {
+    "audio": "audio/tap/male/er4shi2fen1.mp3",
+    "audioVersion": "0c8e2e24b496",
+    "sha256": "0c8e2e24b496f93f9ded147d002633241cf068d102846cb658b72afa2fdde779",
+    "duration": 0.99,
+    "from": "drama-4-r-2",
+    "start": 2.515,
+    "end": 3.275
+   }
+  ],
+  [
+   "您",
+   "nín",
+   "female",
+   {
+    "audio": "audio/tap/female/nin2.mp3",
+    "audioVersion": "c37051bce027",
+    "sha256": "c37051bce027a896dec8fbe7e1cb767187cb4dac79aece14b6c6f0f8e62fe706",
+    "duration": 0.67,
+    "from": "drama-5-g-2-5",
+    "start": 0.04,
+    "end": 0.465
+   }
+  ],
+  [
+   "今天下午",
+   "jīn tiān xià wǔ",
+   "male",
+   {
+    "audio": "audio/tap/male/jin1tian1xia4wu3.mp3",
+    "audioVersion": "7a29fed3d966",
+    "sha256": "7a29fed3d966f2a3ef448f5d4ae83f7d5ec9df238181db2a82318483b71302ec",
+    "duration": 1.28,
+    "from": "drama-4-r-4",
+    "start": 0.485,
+    "end": 1.52
+   }
+  ],
+  [
+   "三点",
+   "sān diǎn",
+   "male",
+   {
+    "audio": "audio/tap/male/san1dian3.mp3",
+    "audioVersion": "20d04270dc05",
+    "sha256": "20d04270dc05eb24f28f8248605db7628bf3d85f62ac9986492fa9927887a7d4",
+    "duration": 0.78,
+    "from": "drama-4-r-4",
+    "start": 1.52,
+    "end": 2.055
+   }
+  ],
+  [
+   "你家",
+   "nǐ jiā",
+   "male",
+   {
+    "audio": "audio/tap/male/ni3jia1.mp3",
+    "audioVersion": "b1b6e7b96c60",
+    "sha256": "b1b6e7b96c60db441470847bb635aa156a4839ad684f5b0545f3328a099f4c68",
+    "duration": 0.96,
+    "from": "drama-12-g-1-3",
+    "start": 0.05,
+    "end": 0.77
+   }
+  ],
+  [
+   "几口",
+   "jǐ kǒu",
+   "male",
+   {
+    "audio": "audio/tap/male/ji3kou3.mp3",
+    "audioVersion": "1ec532cb3ba2",
+    "sha256": "1ec532cb3ba219c91dbcb32d048c48dfa88bd5f166431d9dc3a50d807b81c877",
+    "duration": 0.69,
+    "from": "drama-5-r-1",
+    "start": 1.155,
+    "end": 1.6
+   }
+  ],
+  [
+   "人",
+   "rén",
+   "male",
+   {
+    "audio": "audio/tap/male/ren2.mp3",
+    "audioVersion": "4f629f8549c5",
+    "sha256": "4f629f8549c5dd25708107ffae91579a790e4768ca29e629600fca62ab986ae5",
+    "duration": 0.69,
+    "from": "drama-5-r-1",
+    "start": 1.66,
+    "end": 2.125
+   }
+  ],
+  [
+   "我家",
+   "wǒ jiā",
+   "female",
+   {
+    "audio": "audio/tap/female/wo3jia1.mp3",
+    "audioVersion": "975c9fcebf6c",
+    "sha256": "975c9fcebf6c2947278ceb3ba191825592a3c491b91f47bed67cbc8c663a2947",
+    "duration": 0.99,
+    "from": "drama-12-g-1-4",
+    "start": 0.05,
+    "end": 0.8
+   }
+  ],
+  [
+   "你",
+   "nǐ",
+   "male",
+   {
+    "audio": "audio/tap/male/ni3.mp3",
+    "audioVersion": "10c90f223c64",
+    "sha256": "10c90f223c644fa06cb75639fd4e2c8a740dc30b0ba3b0cf3540a5ed8c1a20ed",
+    "duration": 0.71,
+    "from": "drama-7-r-1",
+    "start": 0.04,
+    "end": 0.51
+   }
+  ],
+  [
+   "八岁",
+   "bā suì",
+   "female",
+   {
+    "audio": "audio/tap/female/ba1sui4.mp3",
+    "audioVersion": "5a8b45b865e0",
+    "sha256": "5a8b45b865e007106d182b37a7cccb2e290f595695e1e465b294de7587fa7947",
+    "duration": 0.86,
+    "from": "drama-5-r-4",
+    "start": 1.37,
+    "end": 2.005
+   }
+  ],
+  [
+   "几点",
+   "jǐ diǎn",
+   "male",
+   {
+    "audio": "audio/tap/male/ji3dian3.mp3",
+    "audioVersion": "2510d25dc4db",
+    "sha256": "2510d25dc4dbc2c26925c2576efab4b34bc773dc44d901ce6dbf10b92ec2e46a",
+    "duration": 0.76,
+    "from": "drama-6-r-3",
+    "start": 1.055,
+    "end": 1.575
+   }
+  ],
+  [
+   "早上",
+   "zǎo shang",
+   "female",
+   {
+    "audio": "audio/tap/female/zao3shang5.mp3",
+    "audioVersion": "9fd5fd57d0c9",
+    "sha256": "9fd5fd57d0c9967cc0d8d268061dbbfb54830d153b132ab1346c079c9e80d17f",
+    "duration": 0.95,
+    "from": "drama-6-g-2-1",
+    "start": 0.06,
+    "end": 0.77
+   }
+  ],
+  [
+   "七点",
+   "qī diǎn",
+   "female",
+   {
+    "audio": "audio/tap/female/qi1dian3.mp3",
+    "audioVersion": "547a512b7a9b",
+    "sha256": "547a512b7a9ba001e726e0d767a7f37983507b5e8eeb085d44c0cb77411ba854",
+    "duration": 0.78,
+    "from": "drama-6-g-2-1",
+    "start": 0.77,
+    "end": 1.31
+   }
+  ],
+  [
+   "八点半",
+   "bā diǎn bàn",
+   "female",
+   {
+    "audio": "audio/tap/female/ba1dian3ban4.mp3",
+    "audioVersion": "f11049c1952e",
+    "sha256": "f11049c1952ed2e3a86250617caaab98709ae9f2c9c764ca59ca4bc9066fb9b9",
+    "duration": 0.9,
+    "from": "drama-6-r-4",
+    "start": 2.555,
+    "end": 3.21
+   }
+  ],
+  [
+   "干什么",
+   "gàn shén me",
+   "male",
+   {
+    "audio": "audio/tap/male/gan4shen2me5.mp3",
+    "audioVersion": "982e2524b5f1",
+    "sha256": "982e2524b5f1642edffe908c6215c02414ea107f0f37ef088803ec4ee8394d97",
+    "duration": 0.86,
+    "from": "drama-7-r-1",
+    "start": 1.59,
+    "end": 2.225
+   }
+  ],
+  [
+   "户外活动",
+   "hù wài huó dòng",
+   "male",
+   {
+    "audio": "audio/tap/male/hu4wai4huo2dong4.mp3",
+    "audioVersion": "51ca4d43924a",
+    "sha256": "51ca4d43924afc32bf2788dcf2b30e47b3e052c050fba66eab4abf200f69aa06",
+    "duration": 1.21,
+    "from": "drama-7-r-3",
+    "start": 1.825,
+    "end": 2.805
+   }
+  ],
+  [
+   "一个",
+   "yí gè",
+   "female",
+   {
+    "audio": "audio/tap/female/yi2ge4.mp3",
+    "audioVersion": "c917340ccbc0",
+    "sha256": "c917340ccbc0fdb8f3b35f152f8e2f8b6baf0c7ecc5694718431e099d32a46bf",
+    "duration": 0.54,
+    "from": "drama-9-r-3",
+    "start": 1.95,
+    "end": 2.25
+   }
+  ],
+  [
+   "还要",
+   "hái yào",
+   "male",
+   {
+    "audio": "audio/tap/male/hai2yao4.mp3",
+    "audioVersion": "d4597c715662",
+    "sha256": "d4597c71566244616319cd842f99021dc86dfad812af4cf19063e358565420e8",
+    "duration": 0.92,
+    "from": "drama-9-r-4",
+    "start": 0.02,
+    "end": 0.7
+   }
+  ],
+  [
+   "不要",
+   "bú yào",
+   "female",
+   {
+    "audio": "audio/tap/female/bu2yao4.mp3",
+    "audioVersion": "61dbbf2cd19c",
+    "sha256": "61dbbf2cd19c00677908e295eb3f0274e86086278624ccc6f9ea7858595477c7",
+    "duration": 0.94,
+    "from": "drama-9-r-5",
+    "start": 0.05,
+    "end": 0.745
+   }
+  ],
+  [
+   "一百块",
+   "yì bǎi kuài",
+   "male",
+   {
+    "audio": "audio/tap/male/yi4bai3kuai4.mp3",
+    "audioVersion": "14bf973e8de3",
+    "sha256": "14bf973e8de3edb10469956c4634204b03252aef7f605d118c9c283d52bfab22",
+    "duration": 1.28,
+    "from": "drama-10-r-2",
+    "start": 1.725,
+    "end": 2.775
+   }
+  ],
+  [
+   "几个",
+   "jǐ gè",
+   "male",
+   {
+    "audio": "audio/tap/male/ji3ge4.mp3",
+    "audioVersion": "f4dcaf805455",
+    "sha256": "f4dcaf805455625abdd4fe9c561f4685229e06f7d619cfc9fec852ca28455fa7",
+    "duration": 0.86,
+    "from": "drama-10-r-2",
+    "start": 4.065,
+    "end": 4.695
+   }
+  ],
+  [
+   "您",
+   "nín",
+   "male",
+   {
+    "audio": "audio/tap/male/nin2.mp3",
+    "audioVersion": "afd38ab69299",
+    "sha256": "afd38ab692991ca7cd8569c80ceafad59db1f60c96234a68f9b9b43c1eaa3546",
+    "duration": 0.89,
+    "from": "drama-5-g-2-5",
+    "start": 0.04,
+    "end": 0.695
+   }
+  ],
+  [
+   "好",
+   "hǎo",
+   "male",
+   {
+    "audio": "audio/tap/male/hao3.mp3",
+    "audioVersion": "6f5e38f68b56",
+    "sha256": "6f5e38f68b564e72d7195e2ced97294f21db5844b4dc274aaf25b031c6920f4b",
+    "duration": 0.67,
+    "from": "drama-11-r-4",
+    "start": 1.485,
+    "end": 1.925
+   }
+  ],
+  [
+   "五十六",
+   "wǔ shí liù",
+   "male",
+   {
+    "audio": "audio/tap/male/wu3shi2liu4.mp3",
+    "audioVersion": "067cf6dec004",
+    "sha256": "067cf6dec00483ac5c3f350362fc4beec83140b10fb0caae55b70a95035be92d",
+    "duration": 0.9,
+    "from": "drama-11-r-6",
+    "start": 1.425,
+    "end": 2.08
+   }
+  ],
+  [
+   "去过",
+   "qù guo",
+   "male",
+   {
+    "audio": "audio/tap/male/qu4guo5.mp3",
+    "audioVersion": "6fe937f490c1",
+    "sha256": "6fe937f490c18c1eb3e7678e4f826ca764f0a83129b8b31868bece53ace278b1",
+    "duration": 0.92,
+    "from": "drama-13-g-1-1",
+    "start": 0.475,
+    "end": 1.155
+   }
+  ],
+  [
+   "上海",
+   "shàng hǎi",
+   "male",
+   {
+    "audio": "audio/tap/male/shang4hai3.mp3",
+    "audioVersion": "dd9a55ef713a",
+    "sha256": "dd9a55ef713a9692ead586fda1e7d4daf0e83a0d6625b46e299b6e2d3e923fed",
+    "duration": 0.76,
+    "from": "drama-13-r-1",
+    "start": 0.875,
+    "end": 1.39
+   }
+  ],
+  [
+   "迪士尼",
+   "dí shì ní",
+   "male",
+   {
+    "audio": "audio/tap/male/di2shi4ni2.mp3",
+    "audioVersion": "28e7737b4bfe",
+    "sha256": "28e7737b4bfe6f058447f50d825b1925d8f9cc484c7dde54fbb4a8b381aed99e",
+    "duration": 0.73,
+    "from": "drama-13-r-3",
+    "start": 1.835,
+    "end": 2.325
+   }
+  ],
+  [
+   "乐园",
+   "lè yuán",
+   "male",
+   {
+    "audio": "audio/tap/male/le4yuan2.mp3",
+    "audioVersion": "b76896b598ae",
+    "sha256": "b76896b598ae8b028b4b4cb873704e10c1eaaa368fdd151df16ee39c81d0b48c",
+    "duration": 0.74,
+    "from": "drama-13-r-3",
+    "start": 2.325,
+    "end": 2.825
+   }
+  ],
+  [
+   "没",
+   "méi",
+   "female",
+   {
+    "audio": "audio/tap/female/mei2.mp3",
+    "audioVersion": "44166bb848b7",
+    "sha256": "44166bb848b7bca20b1c83ae897265a6ef63d332b20c5241ae8e1fa298141c2a",
+    "duration": 0.58,
+    "from": "drama-13-r-2",
+    "start": 0.38,
+    "end": 0.715
+   }
+  ],
+  [
+   "去过",
+   "qù guo",
+   "female",
+   {
+    "audio": "audio/tap/female/qu4guo5.mp3",
+    "audioVersion": "2423f343ce99",
+    "sha256": "2423f343ce99840d7e99bed5a703fe2fa3ce507358df6be7a2b72bdea1d63cfc",
+    "duration": 1.03,
+    "from": "drama-13-r-2",
+    "start": 0.715,
+    "end": 1.515
+   }
+  ],
+  [
+   "太",
+   "tài",
+   "female",
+   {
+    "audio": "audio/tap/female/tai4.mp3",
+    "audioVersion": "ef4819460d21",
+    "sha256": "ef4819460d21de22331c8c76cb909168f0971c2a2ae6767e08fc2d0f4d8cb3e3",
+    "duration": 0.73,
+    "from": "drama-10-g-1-13",
+    "start": 0.045,
+    "end": 0.535
+   }
+  ],
+  [
+   "生日",
+   "shēng rì",
+   "female",
+   {
+    "audio": "audio/tap/female/sheng1ri4.mp3",
+    "audioVersion": "d7b39a2776d1",
+    "sha256": "d7b39a2776d198fa977d90928b81cdfe7ad08d2d0693ae0eb678c3a9ba9178a5",
+    "duration": 0.94,
+    "from": "drama-14-r-3",
+    "start": 1.53,
+    "end": 2.235
+   }
+  ],
+  [
+   "留学生",
+   "liú xué shēng",
+   "female",
+   {
+    "audio": "audio/tap/female/liu2xue2sheng1.mp3",
+    "audioVersion": "2c2174feb6fe",
+    "sha256": "2c2174feb6fee58dd0640645521970cb79e5cdd9a805828857f8fc52c6aa5629",
+    "duration": 1.22,
+    "from": "drama-2-g-1-1",
+    "start": 0.695,
+    "end": 1.685
+   }
+  ],
+  [
+   "留学生",
+   "liú xué shēng",
+   "male",
+   {
+    "audio": "audio/tap/male/liu2xue2sheng1.mp3",
+    "audioVersion": "c7cb0ea025b8",
+    "sha256": "c7cb0ea025b83ac9b5e0e028b140416ffdfee144adc1d6b098baab91939331e1",
+    "duration": 1.13,
+    "from": "drama-2-g-1-1",
+    "start": 0.755,
+    "end": 1.655
+   }
+  ],
+  [
+   "李明",
+   "lǐ míng",
+   "female",
+   {
+    "audio": "audio/tap/female/li3ming2.mp3",
+    "audioVersion": "cf3cb625c938",
+    "sha256": "cf3cb625c9384c6f83f7de932d207446f0f3a42db2d66fa3c0af72923ca80c8c",
+    "duration": 1.07,
+    "from": "drama-12-g-1-1",
+    "start": 0.05,
+    "end": 0.88
+   }
+  ],
+  [
+   "李明",
+   "lǐ míng",
+   "male",
+   {
+    "audio": "audio/tap/male/li3ming2.mp3",
+    "audioVersion": "7f43bc34ecfc",
+    "sha256": "7f43bc34ecfc797783c0192234dda45beb729d43a4bcc746fa417c43afa996ba",
+    "duration": 1.02,
+    "from": "drama-2-g-1-2",
+    "start": 0.04,
+    "end": 0.82
+   }
+  ],
+  [
+   "不是",
+   "bú shì",
+   "female",
+   {
+    "audio": "audio/tap/female/bu2shi4.mp3",
+    "audioVersion": "a37f9b73264f",
+    "sha256": "a37f9b73264f705ac87a9a521b31b966ef2b3445d91e8464270405ca6d987d07",
+    "duration": 0.94,
+    "from": "drama-7-g-2-4",
+    "start": 0.03,
+    "end": 0.735
+   }
+  ],
+  [
+   "不是",
+   "bú shì",
+   "male",
+   {
+    "audio": "audio/tap/male/bu2shi4.mp3",
+    "audioVersion": "67270df21201",
+    "sha256": "67270df21201b0938d227f9e2749b79e1958b982147afd511a133a12c321cda9",
+    "duration": 1.12,
+    "from": "drama-7-g-2-4",
+    "start": 0.05,
+    "end": 0.945
+   }
+  ],
+  [
+   "山本",
+   "shān běn",
+   "female",
+   {
+    "audio": "audio/tap/female/shan1ben3.mp3",
+    "audioVersion": "9adf95bb2bb3",
+    "sha256": "9adf95bb2bb3ab54deb6c75d80796bec0f44a2faf53712dddb629753f08237d1",
+    "duration": 0.99,
+    "from": "drama-2-g-1-3",
+    "start": 0.06,
+    "end": 0.805
+   }
+  ],
+  [
+   "山本",
+   "shān běn",
+   "male",
+   {
+    "audio": "audio/tap/male/shan1ben3.mp3",
+    "audioVersion": "5c4210b3e7b9",
+    "sha256": "5c4210b3e7b9744c9cfa24116715ef3fac5fa2773f1ea6b48a7c85447de81e5a",
+    "duration": 1.03,
+    "from": "drama-2-g-1-3",
+    "start": 0.05,
+    "end": 0.84
+   }
+  ],
+  [
+   "大学生",
+   "dà xué shēng",
+   "female",
+   {
+    "audio": "audio/tap/female/da4xue2sheng1.mp3",
+    "audioVersion": "5b45be571e01",
+    "sha256": "5b45be571e0122b9d156f424b4d457e8802b7bd0243d071accd3593c72b0b3f4",
+    "duration": 1.01,
+    "from": "drama-2-g-1-3",
+    "start": 1.11,
+    "end": 1.88
+   }
+  ],
+  [
+   "大学生",
+   "dà xué shēng",
+   "male",
+   {
+    "audio": "audio/tap/male/da4xue2sheng1.mp3",
+    "audioVersion": "d2d04b211564",
+    "sha256": "d2d04b211564f05ed25d207c2857f60896c141fbd362b40c4680da28db71dd59",
+    "duration": 0.94,
+    "from": "drama-2-g-1-3",
+    "start": 1.115,
+    "end": 1.815
+   }
+  ],
+  [
+   "五号",
+   "wǔ hào",
+   "female",
+   {
+    "audio": "audio/tap/female/wu3hao4.mp3",
+    "audioVersion": "29819debf94c",
+    "sha256": "29819debf94caf272390b09d45b05a3faf1bda1b2c70832b6ead4fbc6f2232b6",
+    "duration": 1.02,
+    "from": "drama-3-g-1-11",
+    "start": 0.725,
+    "end": 1.515
+   }
+  ],
+  [
+   "五号",
+   "wǔ hào",
+   "male",
+   {
+    "audio": "audio/tap/male/wu3hao4.mp3",
+    "audioVersion": "258c8c3601db",
+    "sha256": "258c8c3601db9d21d997765e2845bf1b254d3882a4d507f37702da3f717fa404",
+    "duration": 1.04,
+    "from": "drama-3-g-1-11",
+    "start": 0.765,
+    "end": 1.575
+   }
+  ],
+  [
+   "几月",
+   "jǐ yuè",
+   "male",
+   {
+    "audio": "audio/tap/male/ji3yue4.mp3",
+    "audioVersion": "52b8131f3749",
+    "sha256": "52b8131f3749fc0bb451a5734986cf9d57ff3269c35ebc34c8885d5caf54387e",
+    "duration": 1.13,
+    "from": "drama-3-g-1-12",
+    "start": 0.01,
+    "end": 0.895
+   }
+  ],
+  [
+   "几号",
+   "jǐ hào",
+   "male",
+   {
+    "audio": "audio/tap/male/ji3hao4.mp3",
+    "audioVersion": "21993c816ab1",
+    "sha256": "21993c816ab1412e1386c1331706582af6a21b54b7d0140c203ca62884218ff8",
+    "duration": 1.22,
+    "from": "drama-3-g-1-12",
+    "start": 0.895,
+    "end": 1.885
+   }
+  ],
+  [
+   "九月",
+   "jiǔ yuè",
+   "female",
+   {
+    "audio": "audio/tap/female/jiu3yue4.mp3",
+    "audioVersion": "7ed4a58018d3",
+    "sha256": "7ed4a58018d37e08e20e031980c08a2893fa6e7dc5fa55462920e6906c71824a",
+    "duration": 0.73,
+    "from": "drama-3-g-2-2",
+    "start": 1.365,
+    "end": 1.85
+   }
+  ],
+  [
+   "九月",
+   "jiǔ yuè",
+   "male",
+   {
+    "audio": "audio/tap/male/jiu3yue4.mp3",
+    "audioVersion": "d49ca1663463",
+    "sha256": "d49ca1663463c1aa1d4aed6cea189f50c4d408af158254d95f9891c2082c0f35",
+    "duration": 0.72,
+    "from": "drama-3-g-2-2",
+    "start": 1.475,
+    "end": 1.955
+   }
+  ],
+  [
+   "十号",
+   "shí hào",
+   "female",
+   {
+    "audio": "audio/tap/female/shi2hao4.mp3",
+    "audioVersion": "f6c8ee355b31",
+    "sha256": "f6c8ee355b31cb1867afc7d68595d6b03f2ee65bcf6d1651b73fc1d10c717802",
+    "duration": 0.9,
+    "from": "drama-3-g-2-2",
+    "start": 1.85,
+    "end": 2.515
+   }
+  ],
+  [
+   "十号",
+   "shí hào",
+   "male",
+   {
+    "audio": "audio/tap/male/shi2hao4.mp3",
+    "audioVersion": "4d20acadf2b3",
+    "sha256": "4d20acadf2b3c61c6883982a4979ec968aab58c4828b9f4e3351ef311cf48f14",
+    "duration": 0.96,
+    "from": "drama-3-g-2-2",
+    "start": 1.955,
+    "end": 2.685
+   }
+  ],
+  [
+   "两点",
+   "liǎng diǎn",
+   "female",
+   {
+    "audio": "audio/tap/female/liang3dian3.mp3",
+    "audioVersion": "33e6a326a0cf",
+    "sha256": "33e6a326a0cf8d9dbd81298aaec7350580a6e3a8ed32ea618e53b14509a0b39c",
+    "duration": 0.96,
+    "from": "drama-4-g-1-2",
+    "start": 0.065,
+    "end": 0.785
+   }
+  ],
+  [
+   "两点",
+   "liǎng diǎn",
+   "male",
+   {
+    "audio": "audio/tap/male/liang3dian3.mp3",
+    "audioVersion": "248acb42f674",
+    "sha256": "248acb42f674f10dfcc6375a7ae09b5853253fa4a7a0d79ea9bec78924d408ee",
+    "duration": 0.96,
+    "from": "drama-4-g-1-2",
+    "start": 0.05,
+    "end": 0.77
+   }
+  ],
+  [
+   "十分",
+   "shí fēn",
+   "female",
+   {
+    "audio": "audio/tap/female/shi2fen1.mp3",
+    "audioVersion": "85c652c6e0f5",
+    "sha256": "85c652c6e0f5e16cde139f85d4063e4d06465a8c777ef3db1695537294269ea6",
+    "duration": 1.0,
+    "from": "drama-4-g-1-2",
+    "start": 0.785,
+    "end": 1.555
+   }
+  ],
+  [
+   "十分",
+   "shí fēn",
+   "male",
+   {
+    "audio": "audio/tap/male/shi2fen1.mp3",
+    "audioVersion": "5638a1e47ab0",
+    "sha256": "5638a1e47ab039fbe0da6ca980e6e9ba64e534ab6696c037b447894fa69073d1",
+    "duration": 0.98,
+    "from": "drama-4-g-1-2",
+    "start": 0.77,
+    "end": 1.525
+   }
+  ],
+  [
+   "八点",
+   "bā diǎn",
+   "female",
+   {
+    "audio": "audio/tap/female/ba1dian3.mp3",
+    "audioVersion": "382291c84fac",
+    "sha256": "382291c84fac8c22f6137572a20cbb7fe4f693d577bd1b37ccf7f40143b779ab",
+    "duration": 0.96,
+    "from": "drama-4-g-1-3",
+    "start": 0.04,
+    "end": 0.755
+   }
+  ],
+  [
+   "八点",
+   "bā diǎn",
+   "male",
+   {
+    "audio": "audio/tap/male/ba1dian3.mp3",
+    "audioVersion": "3696c3ee6fcb",
+    "sha256": "3696c3ee6fcb1af51bc757d7a28fc2c6796b3c503a378412b92d230ff574dabc",
+    "duration": 0.97,
+    "from": "drama-4-g-1-3",
+    "start": 0.03,
+    "end": 0.755
+   }
+  ],
+  [
+   "十五分",
+   "shí wǔ fēn",
+   "female",
+   {
+    "audio": "audio/tap/female/shi2wu3fen1.mp3",
+    "audioVersion": "777e1edcabcb",
+    "sha256": "777e1edcabcba18fa7140ffea0fc43215a84033c9912574bd21298b38a5480f9",
+    "duration": 1.35,
+    "from": "drama-4-g-1-3",
+    "start": 0.755,
+    "end": 1.875
+   }
+  ],
+  [
+   "十五分",
+   "shí wǔ fēn",
+   "male",
+   {
+    "audio": "audio/tap/male/shi2wu3fen1.mp3",
+    "audioVersion": "e21fc833e2bc",
+    "sha256": "e21fc833e2bc0937f0c6686d078947ecf98f8f5449b5343cf837ddd8462a364e",
+    "duration": 1.35,
+    "from": "drama-4-g-1-3",
+    "start": 0.755,
+    "end": 1.875
+   }
+  ],
+  [
+   "一刻",
+   "yí kè",
+   "female",
+   {
+    "audio": "audio/tap/female/yi2ke4.mp3",
+    "audioVersion": "ae4926bc63cf",
+    "sha256": "ae4926bc63cfe8ac69a33b22800e874cc93d7167ebb3894b1f40121efb3b3605",
+    "duration": 1.07,
+    "from": "drama-4-g-1-4",
+    "start": 0.78,
+    "end": 1.625
+   }
+  ],
+  [
+   "一刻",
+   "yí kè",
+   "male",
+   {
+    "audio": "audio/tap/male/yi2ke4.mp3",
+    "audioVersion": "03fb67f947f9",
+    "sha256": "03fb67f947f962155781254d713cfedeb27cf5b51bdf954621116be8524d4c10",
+    "duration": 1.06,
+    "from": "drama-4-g-1-4",
+    "start": 0.765,
+    "end": 1.595
+   }
+  ],
+  [
+   "九点",
+   "jiǔ diǎn",
+   "female",
+   {
+    "audio": "audio/tap/female/jiu3dian3.mp3",
+    "audioVersion": "3244c542dcb9",
+    "sha256": "3244c542dcb97b39d5a2a97fd733641e060b98274719216234bdc7d956946913",
+    "duration": 1.02,
+    "from": "drama-4-g-1-6",
+    "start": 0.05,
+    "end": 0.825
+   }
+  ],
+  [
+   "三十分",
+   "sān shí fēn",
+   "female",
+   {
+    "audio": "audio/tap/female/san1shi2fen1.mp3",
+    "audioVersion": "07c8a7a73ce9",
+    "sha256": "07c8a7a73ce9972bbc534f9103e8af9e5c5cab86fba98612b547f0a5355df988",
+    "duration": 1.24,
+    "from": "drama-4-g-1-5",
+    "start": 0.745,
+    "end": 1.755
+   }
+  ],
+  [
+   "三十分",
+   "sān shí fēn",
+   "male",
+   {
+    "audio": "audio/tap/male/san1shi2fen1.mp3",
+    "audioVersion": "9da61a9bfe62",
+    "sha256": "9da61a9bfe624f178a9e82cad62eedd0481323eaed8bd330fff1cb88b15d0d14",
+    "duration": 1.25,
+    "from": "drama-4-g-1-5",
+    "start": 0.83,
+    "end": 1.845
+   }
+  ],
+  [
+   "十一点",
+   "shí yī diǎn",
+   "female",
+   {
+    "audio": "audio/tap/female/shi2yi1dian3.mp3",
+    "audioVersion": "11b2a585d266",
+    "sha256": "11b2a585d266835e0be04c972ba95a115986fe7f87709df2c7ce195b39dcb386",
+    "duration": 1.31,
+    "from": "drama-4-g-1-7",
+    "start": 0.04,
+    "end": 1.11
+   }
+  ],
+  [
+   "十一点",
+   "shí yī diǎn",
+   "male",
+   {
+    "audio": "audio/tap/male/shi2yi1dian3.mp3",
+    "audioVersion": "8c898a3a83c1",
+    "sha256": "8c898a3a83c10968b7e18472bedb2e5ba8c969ab11ff818f1f68408337c34aa3",
+    "duration": 1.28,
+    "from": "drama-4-g-1-7",
+    "start": 0.03,
+    "end": 1.065
+   }
+  ],
+  [
+   "五十六分",
+   "wǔ shí liù fēn",
+   "female",
+   {
+    "audio": "audio/tap/female/wu3shi2liu4fen1.mp3",
+    "audioVersion": "3cb4a4d4a4ed",
+    "sha256": "3cb4a4d4a4ed4400e4f8d770faa375cc0c4b526e271ef951e88315d95c6d8026",
+    "duration": 1.57,
+    "from": "drama-4-g-1-7",
+    "start": 1.095,
+    "end": 2.435
+   }
+  ],
+  [
+   "五十六分",
+   "wǔ shí liù fēn",
+   "male",
+   {
+    "audio": "audio/tap/male/wu3shi2liu4fen1.mp3",
+    "audioVersion": "f336f72e15bf",
+    "sha256": "f336f72e15bfa6711ad0149c179071890bc469ea7c9d9b1758b4f166b7749e3b",
+    "duration": 1.35,
+    "from": "drama-4-g-1-7",
+    "start": 1.065,
+    "end": 2.185
+   }
+  ],
+  [
+   "差",
+   "chà",
+   "female",
+   {
+    "audio": "audio/tap/female/cha4.mp3",
+    "audioVersion": "302a25e041d3",
+    "sha256": "302a25e041d3982cb82540e74ffd28cf682c6bf5f1871c60db6155606c9e4556",
+    "duration": 0.63,
+    "from": "drama-4-g-1-8",
+    "start": 0.05,
+    "end": 0.44
+   }
+  ],
+  [
+   "差",
+   "chà",
+   "male",
+   {
+    "audio": "audio/tap/male/cha4.mp3",
+    "audioVersion": "ba5a9688de60",
+    "sha256": "ba5a9688de6052c2dde767aaafa016ea0016cc615cabdc71ea9e78eb2e9df9dc",
+    "duration": 0.77,
+    "from": "drama-4-g-1-8",
+    "start": 0.035,
+    "end": 0.56
+   }
+  ],
+  [
+   "四分",
+   "sì fēn",
+   "female",
+   {
+    "audio": "audio/tap/female/si4fen1.mp3",
+    "audioVersion": "349d468a3b74",
+    "sha256": "349d468a3b7456673a0534fe17d25eccd4c19a290baafb44d9a088c7d982406a",
+    "duration": 0.87,
+    "from": "drama-4-g-1-8",
+    "start": 0.55,
+    "end": 1.18
+   }
+  ],
+  [
+   "四分",
+   "sì fēn",
+   "male",
+   {
+    "audio": "audio/tap/male/si4fen1.mp3",
+    "audioVersion": "4b580f3f1b91",
+    "sha256": "4b580f3f1b912e79f07878286d8f3969ec9ebd0c2ebcbc0ebb8f29aec2acf0bc",
+    "duration": 0.96,
+    "from": "drama-4-g-1-8",
+    "start": 0.56,
+    "end": 1.28
+   }
+  ],
+  [
+   "十二点",
+   "shí èr diǎn",
+   "female",
+   {
+    "audio": "audio/tap/female/shi2er4dian3.mp3",
+    "audioVersion": "80654dd1cd55",
+    "sha256": "80654dd1cd55101e11360912af13e5fbbdd4bf9c47812700429e94099e87c31d",
+    "duration": 1.2,
+    "from": "drama-4-g-1-8",
+    "start": 1.18,
+    "end": 2.145
+   }
+  ],
+  [
+   "十二点",
+   "shí èr diǎn",
+   "male",
+   {
+    "audio": "audio/tap/male/shi2er4dian3.mp3",
+    "audioVersion": "4738d772ec6b",
+    "sha256": "4738d772ec6b07b5e9c06032044385548cce3d30e0670c1f4d5751390d38b412",
+    "duration": 1.16,
+    "from": "drama-4-g-1-8",
+    "start": 1.275,
+    "end": 2.205
+   }
+  ],
+  [
+   "下雨",
+   "xià yǔ",
+   "female",
+   {
+    "audio": "audio/tap/female/xia4yu3.mp3",
+    "audioVersion": "96932b942823",
+    "sha256": "96932b942823dcf5acc22d7a82c0f6b66bc771a245f5d5a7c0f5700789db343e",
+    "duration": 0.84,
+    "from": "drama-4-g-2-1",
+    "start": 0.445,
+    "end": 1.045
+   }
+  ],
+  [
+   "下雨",
+   "xià yǔ",
+   "male",
+   {
+    "audio": "audio/tap/male/xia4yu3.mp3",
+    "audioVersion": "4ed4a2681e48",
+    "sha256": "4ed4a2681e4855c506d41255fc93dd8d18c3aa5009a6ea74c155eceb6cfcbc70",
+    "duration": 0.96,
+    "from": "drama-4-g-2-1",
+    "start": 0.49,
+    "end": 1.21
+   }
+  ],
+  [
+   "优子",
+   "yōu zǐ",
+   "female",
+   {
+    "audio": "audio/tap/female/you1zi3.mp3",
+    "audioVersion": "624ec7ef3e57",
+    "sha256": "624ec7ef3e5774abff35d50a6bb99a1247cfbc7475ac8d68b14738dd81e6250f",
+    "duration": 0.87,
+    "from": "drama-13-g-1-2",
+    "start": 0.05,
+    "end": 0.68
+   }
+  ],
+  [
+   "毕业",
+   "bì yè",
+   "female",
+   {
+    "audio": "audio/tap/female/bi4ye4.mp3",
+    "audioVersion": "cd88bc836c66",
+    "sha256": "cd88bc836c669c694c3ecec44623c9176e5ad0431ba7535750cb7fdae300c3d0",
+    "duration": 0.7,
+    "from": "drama-4-g-2-2",
+    "start": 1.045,
+    "end": 1.5
+   }
+  ],
+  [
+   "毕业",
+   "bì yè",
+   "male",
+   {
+    "audio": "audio/tap/male/bi4ye4.mp3",
+    "audioVersion": "52ae8c10a80c",
+    "sha256": "52ae8c10a80c00e29cd75e9e83a6b50554521a403095bd531bcb6d0b1063d370",
+    "duration": 0.76,
+    "from": "drama-4-g-2-2",
+    "start": 1.025,
+    "end": 1.545
+   }
+  ],
+  [
+   "你",
+   "nǐ",
+   "female",
+   {
+    "audio": "audio/tap/female/ni3.mp3",
+    "audioVersion": "ca93614955d3",
+    "sha256": "ca93614955d3f95b7da2f518d32a035f29e9d133987f2398076848fea9fc849a",
+    "duration": 0.75,
+    "from": "drama-5-g-2-3",
+    "start": 0.05,
+    "end": 0.56
+   }
+  ],
+  [
+   "多大",
+   "duō dà",
+   "female",
+   {
+    "audio": "audio/tap/female/duo1da4.mp3",
+    "audioVersion": "5aca9c1c397c",
+    "sha256": "5aca9c1c397c6f3fef0adc3faa202c8703e17a7faa7a5f8d9ad0b20f5e4168be",
+    "duration": 0.69,
+    "from": "drama-5-g-2-5",
+    "start": 0.465,
+    "end": 0.91
+   }
+  ],
+  [
+   "多大",
+   "duō dà",
+   "male",
+   {
+    "audio": "audio/tap/male/duo1da4.mp3",
+    "audioVersion": "07b5ad8a4005",
+    "sha256": "07b5ad8a40056439c16d5cc1b5ca4aeee190955313800a199713cedc78d5ed72",
+    "duration": 0.78,
+    "from": "drama-5-g-2-5",
+    "start": 0.73,
+    "end": 1.265
+   }
+  ],
+  [
+   "岁数",
+   "suì shu",
+   "female",
+   {
+    "audio": "audio/tap/female/sui4shu5.mp3",
+    "audioVersion": "4e6238b168ad",
+    "sha256": "4e6238b168ad842bbfa4a5e27105f4e41aa3a9291901267ca0ad11b2f0a85e74",
+    "duration": 0.63,
+    "from": "drama-5-g-2-5",
+    "start": 0.905,
+    "end": 1.29
+   }
+  ],
+  [
+   "岁数",
+   "suì shu",
+   "male",
+   {
+    "audio": "audio/tap/male/sui4shu5.mp3",
+    "audioVersion": "4a7a31713e95",
+    "sha256": "4a7a31713e95d47f710e94a4a0aecfafdb153b7c985a6f3ce8fac69ac1d7407c",
+    "duration": 0.68,
+    "from": "drama-5-g-2-5",
+    "start": 1.265,
+    "end": 1.705
+   }
+  ],
+  [
+   "明天",
+   "míng tiān",
+   "female",
+   {
+    "audio": "audio/tap/female/ming2tian1.mp3",
+    "audioVersion": "fab7a342671a",
+    "sha256": "fab7a342671aec3c5b301c9862826cdded50441676c0c9cee6b2bf092585efb6",
+    "duration": 1.09,
+    "from": "drama-6-g-1-1",
+    "start": 0.055,
+    "end": 0.9
+   }
+  ],
+  [
+   "明天",
+   "míng tiān",
+   "male",
+   {
+    "audio": "audio/tap/male/ming2tian1.mp3",
+    "audioVersion": "9989a439e745",
+    "sha256": "9989a439e7454005de7f7d341194f2d9ae07f09e7d419d9d3810553b70e7c7da",
+    "duration": 1.11,
+    "from": "drama-6-g-1-1",
+    "start": 0.04,
+    "end": 0.905
+   }
+  ],
+  [
+   "不去",
+   "bú qù",
+   "female",
+   {
+    "audio": "audio/tap/female/bu2qu4.mp3",
+    "audioVersion": "55020f74118b",
+    "sha256": "55020f74118b2e108e75e566948babb92f802390296107575c2c79ae91c2cbb0",
+    "duration": 0.71,
+    "from": "drama-6-g-1-2",
+    "start": 0.385,
+    "end": 0.85
+   }
+  ],
+  [
+   "不去",
+   "bú qù",
+   "male",
+   {
+    "audio": "audio/tap/male/bu2qu4.mp3",
+    "audioVersion": "1682037a9b3a",
+    "sha256": "1682037a9b3a749539825c54baad247c238c91a390f9512bf45be9a9d0eb9687",
+    "duration": 0.84,
+    "from": "drama-6-g-1-2",
+    "start": 0.415,
+    "end": 1.015
+   }
+  ],
+  [
+   "大学",
+   "dà xué",
+   "female",
+   {
+    "audio": "audio/tap/female/da4xue2.mp3",
+    "audioVersion": "fc79194aad62",
+    "sha256": "fc79194aad62a7e47c992e275a26b6c96bf9159161dbcc1c24f3975375c66fb6",
+    "duration": 1.06,
+    "from": "drama-12-g-1-2",
+    "start": 0.815,
+    "end": 1.645
+   }
+  ],
+  [
+   "大学",
+   "dà xué",
+   "male",
+   {
+    "audio": "audio/tap/male/da4xue2.mp3",
+    "audioVersion": "d49e13d88a5c",
+    "sha256": "d49e13d88a5cf162e86be981bf287cdfddc43e2df754628fd9ddf61758ec5aed",
+    "duration": 1.09,
+    "from": "drama-12-g-1-2",
+    "start": 0.77,
+    "end": 1.635
+   }
+  ],
+  [
+   "学习",
+   "xué xí",
+   "female",
+   {
+    "audio": "audio/tap/female/xue2xi2.mp3",
+    "audioVersion": "3f34662a431a",
+    "sha256": "3f34662a431ab18b632c83a2eda3ca8c8af400aff7de03257d6ccdf2d1e0c358",
+    "duration": 0.66,
+    "from": "drama-6-g-1-2",
+    "start": 1.305,
+    "end": 1.72
+   }
+  ],
+  [
+   "学习",
+   "xué xí",
+   "male",
+   {
+    "audio": "audio/tap/male/xue2xi2.mp3",
+    "audioVersion": "e6f5eccf45c1",
+    "sha256": "e6f5eccf45c1795258745c952ec66a3f2a1716f9074fa816d4cdafd8721b1153",
+    "duration": 0.69,
+    "from": "drama-6-g-1-2",
+    "start": 1.525,
+    "end": 1.97
+   }
+  ],
+  [
+   "他",
+   "tā",
+   "female",
+   {
+    "audio": "audio/tap/female/ta1.mp3",
+    "audioVersion": "54400f98fcba",
+    "sha256": "54400f98fcbadd9d6d5072a1caa9504315e8ad206736890f85bf8b1df336e21b",
+    "duration": 0.66,
+    "from": "drama-12-g-1-2",
+    "start": 0.045,
+    "end": 0.465
+   }
+  ],
+  [
+   "他",
+   "tā",
+   "male",
+   {
+    "audio": "audio/tap/male/ta1.mp3",
+    "audioVersion": "9995b8dc8271",
+    "sha256": "9995b8dc8271a169552cbcf5fedc7ae33465a8fc3954a917a918f561fe555351",
+    "duration": 0.66,
+    "from": "drama-12-g-1-2",
+    "start": 0.03,
+    "end": 0.45
+   }
+  ],
+  [
+   "没",
+   "méi",
+   "male",
+   {
+    "audio": "audio/tap/male/mei2.mp3",
+    "audioVersion": "4454a76fd4c5",
+    "sha256": "4454a76fd4c52842b08beeedad84662c7290f7988222e2beaa9f7524c9da3e7a",
+    "duration": 0.6,
+    "from": "drama-13-g-2-2-v1",
+    "start": 1.13,
+    "end": 1.49
+   }
+  ],
+  [
+   "图书馆",
+   "tú shū guǎn",
+   "female",
+   {
+    "audio": "audio/tap/female/tu2shu1guan3.mp3",
+    "audioVersion": "2d0ce246e110",
+    "sha256": "2d0ce246e110e0f21dd13215015fe80eab0ff23b452561b177066ed62a285819",
+    "duration": 0.91,
+    "from": "drama-6-g-1-3",
+    "start": 0.99,
+    "end": 1.655
+   }
+  ],
+  [
+   "图书馆",
+   "tú shū guǎn",
+   "male",
+   {
+    "audio": "audio/tap/male/tu2shu1guan3.mp3",
+    "audioVersion": "5fa9ea467bfd",
+    "sha256": "5fa9ea467bfdcca49cbcf27e1177dd5f3cff5b53a17d3f110672316a263413b7",
+    "duration": 0.96,
+    "from": "drama-6-g-1-3",
+    "start": 1.17,
+    "end": 1.89
+   }
+  ],
+  [
+   "看书",
+   "kàn shū",
+   "female",
+   {
+    "audio": "audio/tap/female/kan4shu1.mp3",
+    "audioVersion": "226f294b0e1d",
+    "sha256": "226f294b0e1d20e3faecb79a922259c3bc41b80b1c2c599c15e62d01e20b675f",
+    "duration": 0.96,
+    "from": "drama-6-g-1-3",
+    "start": 1.655,
+    "end": 2.385
+   }
+  ],
+  [
+   "看书",
+   "kàn shū",
+   "male",
+   {
+    "audio": "audio/tap/male/kan4shu1.mp3",
+    "audioVersion": "88ad33a61017",
+    "sha256": "88ad33a6101709fdbf15e00e1c47a8336ce3936195634c0284044ac028cca8c6",
+    "duration": 0.86,
+    "from": "drama-6-g-1-3",
+    "start": 1.89,
+    "end": 2.525
+   }
+  ],
+  [
+   "早上",
+   "zǎo shang",
+   "male",
+   {
+    "audio": "audio/tap/male/zao3shang5.mp3",
+    "audioVersion": "220338704e2e",
+    "sha256": "220338704e2e75bc49c5b1866b2d4afdd01aa328181d900300f6b10aed441d79",
+    "duration": 0.95,
+    "from": "drama-6-g-2-1",
+    "start": 0.05,
+    "end": 0.755
+   }
+  ],
+  [
+   "七点",
+   "qī diǎn",
+   "male",
+   {
+    "audio": "audio/tap/male/qi1dian3.mp3",
+    "audioVersion": "1ec4cb592bb0",
+    "sha256": "1ec4cb592bb0435f33f553c733b190927dba1b64deb5b3967b5cb208af639619",
+    "duration": 0.81,
+    "from": "drama-6-g-2-1",
+    "start": 0.755,
+    "end": 1.32
+   }
+  ],
+  [
+   "名古屋",
+   "míng gǔ wū",
+   "female",
+   {
+    "audio": "audio/tap/female/ming2gu3wu1.mp3",
+    "audioVersion": "f1b06ce3d166",
+    "sha256": "f1b06ce3d166d54071f0aea906baa69408553e7e940069876fb010e32b678251",
+    "duration": 1.24,
+    "from": "drama-7-g-1-1",
+    "start": 0.975,
+    "end": 1.985
+   }
+  ],
+  [
+   "名古屋",
+   "míng gǔ wū",
+   "male",
+   {
+    "audio": "audio/tap/male/ming2gu3wu1.mp3",
+    "audioVersion": "439ef5e474fe",
+    "sha256": "439ef5e474fe07244cec2b20c1294e8292eaec70e51673910b086a92ef078b33",
+    "duration": 1.15,
+    "from": "drama-12-g-1-4",
+    "start": 1.44,
+    "end": 2.355
+   }
+  ],
+  [
+   "看",
+   "kàn",
+   "female",
+   {
+    "audio": "audio/tap/female/kan4.mp3",
+    "audioVersion": "80ff836fdb4c",
+    "sha256": "80ff836fdb4c0479a80506292b7ebd229fd4b4120383a858e15bc803408329f7",
+    "duration": 0.58,
+    "from": "drama-7-g-1-2",
+    "start": 1.43,
+    "end": 1.77
+   }
+  ],
+  [
+   "看",
+   "kàn",
+   "male",
+   {
+    "audio": "audio/tap/male/kan4.mp3",
+    "audioVersion": "ede18282ee9e",
+    "sha256": "ede18282ee9e72791383e62a5322be56d667f03221a515d1eeecb3e880bdf7bb",
+    "duration": 0.53,
+    "from": "drama-7-g-1-2",
+    "start": 1.395,
+    "end": 1.68
+   }
+  ],
+  [
+   "小说",
+   "xiǎo shuō",
+   "female",
+   {
+    "audio": "audio/tap/female/xiao3shuo1.mp3",
+    "audioVersion": "0b7511be264d",
+    "sha256": "0b7511be264d3e04dca57b3df5a3cdf59839ef55439dc8915f909de204637fe2",
+    "duration": 0.99,
+    "from": "drama-7-g-1-2",
+    "start": 1.765,
+    "end": 2.525
+   }
+  ],
+  [
+   "小说",
+   "xiǎo shuō",
+   "male",
+   {
+    "audio": "audio/tap/male/xiao3shuo1.mp3",
+    "audioVersion": "f018a908f6cb",
+    "sha256": "f018a908f6cb9c548ed177dfa11b4e391227950006d3fe21b41f1424381c71ff",
+    "duration": 0.96,
+    "from": "drama-7-g-1-2",
+    "start": 1.68,
+    "end": 2.415
+   }
+  ],
+  [
+   "漫画",
+   "màn huà",
+   "female",
+   {
+    "audio": "audio/tap/female/man4hua4.mp3",
+    "audioVersion": "9f18d3488c39",
+    "sha256": "9f18d3488c39514d5af1dbb2c09b1479b376f32b0cd0e64a6cc0e854c6242a9c",
+    "duration": 0.82,
+    "from": "drama-7-g-1-3",
+    "start": 1.03,
+    "end": 1.61
+   }
+  ],
+  [
+   "漫画",
+   "màn huà",
+   "male",
+   {
+    "audio": "audio/tap/male/man4hua4.mp3",
+    "audioVersion": "ca5239bc9bf6",
+    "sha256": "ca5239bc9bf618f88cf007e2a778bca17e7ac2b9bf46d8f49e9657c1cbd3f771",
+    "duration": 0.77,
+    "from": "drama-7-g-1-3",
+    "start": 1.31,
+    "end": 1.84
+   }
+  ],
+  [
+   "十一月",
+   "shí yī yuè",
+   "female",
+   {
+    "audio": "audio/tap/female/shi2yi1yue4.mp3",
+    "audioVersion": "4f3bc96211d1",
+    "sha256": "4f3bc96211d1dd9fe0374c527f38da25ae3e45e72f14a219b32c20df81239b2d",
+    "duration": 0.98,
+    "from": "drama-7-g-2-3",
+    "start": 1.205,
+    "end": 1.94
+   }
+  ],
+  [
+   "十一月",
+   "shí yī yuè",
+   "male",
+   {
+    "audio": "audio/tap/male/shi2yi1yue4.mp3",
+    "audioVersion": "57e1bd17bd01",
+    "sha256": "57e1bd17bd01855f80ccf4d2b9bf13e58ad6864b60285f16bd2674e9758617bd",
+    "duration": 0.97,
+    "from": "drama-7-g-2-3",
+    "start": 1.065,
+    "end": 1.79
+   }
+  ],
+  [
+   "十二号",
+   "shí èr hào",
+   "female",
+   {
+    "audio": "audio/tap/female/shi2er4hao4.mp3",
+    "audioVersion": "4f89c9c9b649",
+    "sha256": "4f89c9c9b649b7968d15388debe70e867eb7625c3825d971cbb201ffa66c337a",
+    "duration": 0.89,
+    "from": "drama-7-g-2-3",
+    "start": 1.94,
+    "end": 2.585
+   }
+  ],
+  [
+   "十二号",
+   "shí èr hào",
+   "male",
+   {
+    "audio": "audio/tap/male/shi2er4hao4.mp3",
+    "audioVersion": "6cf6db9d96ca",
+    "sha256": "6cf6db9d96ca7c64d694ff7d844c28478c10403c9e4448aeb9d205d63c447423",
+    "duration": 0.87,
+    "from": "drama-7-g-2-3",
+    "start": 1.79,
+    "end": 2.415
+   }
+  ],
+  [
+   "十三号",
+   "shí sān hào",
+   "female",
+   {
+    "audio": "audio/tap/female/shi2san1hao4.mp3",
+    "audioVersion": "520ab4e93b83",
+    "sha256": "520ab4e93b83de223364ef22f3e8646108855992af15740e40235c98c5d6fbb5",
+    "duration": 1.03,
+    "from": "drama-7-g-2-4",
+    "start": 2.255,
+    "end": 3.055
+   }
+  ],
+  [
+   "十三号",
+   "shí sān hào",
+   "male",
+   {
+    "audio": "audio/tap/male/shi2san1hao4.mp3",
+    "audioVersion": "d2c25e1aff3c",
+    "sha256": "d2c25e1aff3c6880a25c31bd85fdc3e1c39db8c6a8a58c0fe873ecee90aa669f",
+    "duration": 1.12,
+    "from": "drama-7-g-2-4",
+    "start": 2.605,
+    "end": 3.495
+   }
+  ],
+  [
+   "请",
+   "qǐng",
+   "female",
+   {
+    "audio": "audio/tap/female/qing3.mp3",
+    "audioVersion": "aec9f4e71caa",
+    "sha256": "aec9f4e71caa004e775c9558af4d1427bee43b7a4dbf1109e5ca6e34cade8469",
+    "duration": 0.68,
+    "from": "drama-12-g-2-2",
+    "start": 0.05,
+    "end": 0.485
+   }
+  ],
+  [
+   "请",
+   "qǐng",
+   "male",
+   {
+    "audio": "audio/tap/male/qing3.mp3",
+    "audioVersion": "431ff37bac7e",
+    "sha256": "431ff37bac7ef451147bfe82cd5530596babb0ac998c9ac1b693e0cf4b711c03",
+    "duration": 0.78,
+    "from": "drama-12-g-2-2",
+    "start": 0.05,
+    "end": 0.585
+   }
+  ],
+  [
+   "小笼包",
+   "xiǎo lóng bāo",
+   "female",
+   {
+    "audio": "audio/tap/female/xiao3long2bao1.mp3",
+    "audioVersion": "075bf7948ce5",
+    "sha256": "075bf7948ce528744228852c1b02eb061b290f2231d215c49508e15a09b89b14",
+    "duration": 1.26,
+    "from": "drama-8-g-1-2",
+    "start": 1.055,
+    "end": 2.085
+   }
+  ],
+  [
+   "小笼包",
+   "xiǎo lóng bāo",
+   "male",
+   {
+    "audio": "audio/tap/male/xiao3long2bao1.mp3",
+    "audioVersion": "b673c1aefb84",
+    "sha256": "b673c1aefb841030b17c7d4f6dd18a8ba8305032ae6e3dbcb4b955d80a1dbda5",
+    "duration": 1.25,
+    "from": "drama-8-g-1-2",
+    "start": 1.12,
+    "end": 2.145
+   }
+  ],
+  [
+   "睡觉",
+   "shuì jiào",
+   "female",
+   {
+    "audio": "audio/tap/female/shui4jiao4.mp3",
+    "audioVersion": "d3fbd08468dc",
+    "sha256": "d3fbd08468dccc1b524c76ba1c87b6b297ec85b677986486ff900ccd4f0f4764",
+    "duration": 0.94,
+    "from": "drama-8-g-1-4",
+    "start": 2.165,
+    "end": 2.875
+   }
+  ],
+  [
+   "睡觉",
+   "shuì jiào",
+   "male",
+   {
+    "audio": "audio/tap/male/shui4jiao4.mp3",
+    "audioVersion": "1e2bc2f16f11",
+    "sha256": "1e2bc2f16f112ed875fa7545acf54848e06ea73e3c368c2ed97fde342a4fd600",
+    "duration": 0.95,
+    "from": "drama-8-g-1-4",
+    "start": 2.2,
+    "end": 2.925
+   }
+  ],
+  [
+   "三杯",
+   "sān bēi",
+   "female",
+   {
+    "audio": "audio/tap/female/san1bei1.mp3",
+    "audioVersion": "7c95a2c22ad0",
+    "sha256": "7c95a2c22ad01355c7245456c8fd0aa44e7daefccec04ac80c712f36218fb91d",
+    "duration": 0.89,
+    "from": "drama-9-g-1-1",
+    "start": 0.455,
+    "end": 1.1
+   }
+  ],
+  [
+   "三杯",
+   "sān bēi",
+   "male",
+   {
+    "audio": "audio/tap/male/san1bei1.mp3",
+    "audioVersion": "fca0f504269d",
+    "sha256": "fca0f504269df17009bd6e604bde04295fdd03e230b6bd895568c91287889714",
+    "duration": 0.96,
+    "from": "drama-9-g-1-1",
+    "start": 0.505,
+    "end": 1.22
+   }
+  ],
+  [
+   "一个",
+   "yí gè",
+   "male",
+   {
+    "audio": "audio/tap/male/yi2ge4.mp3",
+    "audioVersion": "c78f0cdf7ccc",
+    "sha256": "c78f0cdf7cccc457307b38ff818b38ecab18c65e1b4434950618aa17d56eeefb",
+    "duration": 0.6,
+    "from": "drama-9-g-1-2",
+    "start": 0.39,
+    "end": 0.745
+   }
+  ],
+  [
+   "两杯",
+   "liǎng bēi",
+   "female",
+   {
+    "audio": "audio/tap/female/liang3bei1.mp3",
+    "audioVersion": "27edcfc85eb2",
+    "sha256": "27edcfc85eb258c7f1cbd3695ee2ee7c308fbc48b55ef3a72553aa076178b9f8",
+    "duration": 0.71,
+    "from": "drama-9-g-1-2",
+    "start": 1.77,
+    "end": 2.24
+   }
+  ],
+  [
+   "两杯",
+   "liǎng bēi",
+   "male",
+   {
+    "audio": "audio/tap/male/liang3bei1.mp3",
+    "audioVersion": "e817f1f7b2a4",
+    "sha256": "e817f1f7b2a4426d27a5d6411cf1f2eb30f25c7fee08ccbf9e9ddefaae55f9aa",
+    "duration": 0.78,
+    "from": "drama-9-g-1-2",
+    "start": 1.915,
+    "end": 2.45
+   }
+  ],
+  [
+   "乌龙茶",
+   "wū lóng chá",
+   "female",
+   {
+    "audio": "audio/tap/female/wu1long2cha2.mp3",
+    "audioVersion": "c9c2e44524c8",
+    "sha256": "c9c2e44524c882993708fde2ddcbf325085df1ed436b77b8e6b94defa1df83a5",
+    "duration": 1.07,
+    "from": "drama-9-g-1-2",
+    "start": 2.235,
+    "end": 3.075
+   }
+  ],
+  [
+   "乌龙茶",
+   "wū lóng chá",
+   "male",
+   {
+    "audio": "audio/tap/male/wu1long2cha2.mp3",
+    "audioVersion": "0f095c094131",
+    "sha256": "0f095c0941312d957de3a524c247337089de61489fb57fdc374fe351d0f5d547",
+    "duration": 1.2,
+    "from": "drama-9-g-1-2",
+    "start": 2.44,
+    "end": 3.405
+   }
+  ],
+  [
+   "三块",
+   "sān kuài",
+   "female",
+   {
+    "audio": "audio/tap/female/san1kuai4.mp3",
+    "audioVersion": "ef7950cda4d5",
+    "sha256": "ef7950cda4d5d7e75a711b30e68cd5f84b3b29ab9699102b734a2c9980550ab6",
+    "duration": 1.18,
+    "from": "drama-10-g-1-8-v1",
+    "start": 0.05,
+    "end": 0.985
+   }
+  ],
+  [
+   "三块",
+   "sān kuài",
+   "male",
+   {
+    "audio": "audio/tap/male/san1kuai4.mp3",
+    "audioVersion": "4f078a2146ed",
+    "sha256": "4f078a2146edbc02b84487fad9e14de58b0a6ff3f63a07e2f7f549c44007d7fb",
+    "duration": 1.18,
+    "from": "drama-10-g-1-8-v2",
+    "start": 0.02,
+    "end": 0.955
+   }
+  ],
+  [
+   "四毛",
+   "sì máo",
+   "female",
+   {
+    "audio": "audio/tap/female/si4mao2.mp3",
+    "audioVersion": "4a8ee6471eb7",
+    "sha256": "4a8ee6471eb737bb4bb927cd4c53af8575db50d77a882a2e51abb747738f1b9d",
+    "duration": 0.82,
+    "from": "drama-10-g-1-8-v2",
+    "start": 0.885,
+    "end": 1.465
+   }
+  ],
+  [
+   "四毛",
+   "sì máo",
+   "male",
+   {
+    "audio": "audio/tap/male/si4mao2.mp3",
+    "audioVersion": "910dac82dfb5",
+    "sha256": "910dac82dfb51048a00de225afee30a6a526805b62cdea4a87bb49f9c123c3d6",
+    "duration": 0.92,
+    "from": "drama-10-g-1-8-v2",
+    "start": 0.955,
+    "end": 1.63
+   }
+  ],
+  [
+   "五块",
+   "wǔ kuài",
+   "female",
+   {
+    "audio": "audio/tap/female/wu3kuai4.mp3",
+    "audioVersion": "7871a72bdee0",
+    "sha256": "7871a72bdee089b3f7c99d8407d63a42235fd7018616d4da207cf99515809e73",
+    "duration": 0.97,
+    "from": "drama-10-g-1-9",
+    "start": 0.06,
+    "end": 0.79
+   }
+  ],
+  [
+   "五块",
+   "wǔ kuài",
+   "male",
+   {
+    "audio": "audio/tap/male/wu3kuai4.mp3",
+    "audioVersion": "833e910cb91c",
+    "sha256": "833e910cb91c65d717d92faac18f56b79f9bdda50764988facb82ea1c8427b06",
+    "duration": 1.12,
+    "from": "drama-10-g-1-9",
+    "start": 0.055,
+    "end": 0.935
+   }
+  ],
+  [
+   "十块",
+   "shí kuài",
+   "female",
+   {
+    "audio": "audio/tap/female/shi2kuai4.mp3",
+    "audioVersion": "f6363229d72b",
+    "sha256": "f6363229d72b96c74b6a2a273201a21057be9268f919d1419ed6672e0701e8ef",
+    "duration": 1.04,
+    "from": "drama-10-g-1-10",
+    "start": 0.035,
+    "end": 0.835
+   }
+  ],
+  [
+   "十块",
+   "shí kuài",
+   "male",
+   {
+    "audio": "audio/tap/male/shi2kuai4.mp3",
+    "audioVersion": "ddd877b8182c",
+    "sha256": "ddd877b8182c976297cb3ac0482bfea5d8d1ccacde161c1c47ae618c4c372a50",
+    "duration": 1.09,
+    "from": "drama-10-g-1-10",
+    "start": 0.035,
+    "end": 0.88
+   }
+  ],
+  [
+   "二十块",
+   "èr shí kuài",
+   "female",
+   {
+    "audio": "audio/tap/female/er4shi2kuai4.mp3",
+    "audioVersion": "835d84a597b6",
+    "sha256": "835d84a597b69d2f76aca7d49f51f0d165423c4274b24a346e11e7ce3415183d",
+    "duration": 1.1,
+    "from": "drama-10-g-1-11",
+    "start": 0.05,
+    "end": 0.905
+   }
+  ],
+  [
+   "二十块",
+   "èr shí kuài",
+   "male",
+   {
+    "audio": "audio/tap/male/er4shi2kuai4.mp3",
+    "audioVersion": "2cf42e85aa8f",
+    "sha256": "2cf42e85aa8ff0d80b775c56229be2cbf09424f34e55a0104e3b2a6ba0446574",
+    "duration": 1.12,
+    "from": "drama-10-g-1-11",
+    "start": 0.05,
+    "end": 0.93
+   }
+  ],
+  [
+   "一百块",
+   "yì bǎi kuài",
+   "female",
+   {
+    "audio": "audio/tap/female/yi4bai3kuai4.mp3",
+    "audioVersion": "c3dca23d4385",
+    "sha256": "c3dca23d43853be2a015dcee6c70fa4d1b940ea79c9eec6855e2fc6af3d4f24b",
+    "duration": 1.28,
+    "from": "drama-10-g-1-12",
+    "start": 0.06,
+    "end": 1.095
+   }
+  ],
+  [
+   "太",
+   "tài",
+   "male",
+   {
+    "audio": "audio/tap/male/tai4.mp3",
+    "audioVersion": "769fa3db8961",
+    "sha256": "769fa3db89619085c7295bd45f42b6ff494068b0f867f4906abd14d0e9d0a8e2",
+    "duration": 0.87,
+    "from": "drama-10-g-1-13",
+    "start": 0.03,
+    "end": 0.655
+   }
+  ],
+  [
+   "贵",
+   "guì",
+   "female",
+   {
+    "audio": "audio/tap/female/gui4.mp3",
+    "audioVersion": "4865e0c1bc82",
+    "sha256": "4865e0c1bc829766a87309640ea750da39520dce9e6e84f6ff23f0e3e08eeed0",
+    "duration": 0.6,
+    "from": "drama-10-g-1-13",
+    "start": 0.535,
+    "end": 0.895
+   }
+  ],
+  [
+   "贵",
+   "guì",
+   "male",
+   {
+    "audio": "audio/tap/male/gui4.mp3",
+    "audioVersion": "805c1e8221fc",
+    "sha256": "805c1e8221fcd3b9aa1aaa5164885ba90e121ed336d16b6831842dfb09a0e8b0",
+    "duration": 0.63,
+    "from": "drama-10-g-1-13",
+    "start": 0.685,
+    "end": 1.07
+   }
+  ],
+  [
+   "便宜",
+   "pián yi",
+   "female",
+   {
+    "audio": "audio/tap/female/pian2yi5.mp3",
+    "audioVersion": "4ecb1e43a1ec",
+    "sha256": "4ecb1e43a1ecbfe5cdbe56bde95d59ab4ed771d69a9ac3d91943c432a223f823",
+    "duration": 0.6,
+    "from": "drama-10-g-1-14",
+    "start": 0.05,
+    "end": 0.41
+   }
+  ],
+  [
+   "便宜",
+   "pián yi",
+   "male",
+   {
+    "audio": "audio/tap/male/pian2yi5.mp3",
+    "audioVersion": "664540840e05",
+    "sha256": "664540840e05916a7da6d2eb1f5d2b36beb7cdfe7998bcc6e33557c5a5ee650a",
+    "duration": 0.86,
+    "from": "drama-10-g-1-14",
+    "start": 0.05,
+    "end": 0.67
+   }
+  ],
+  [
+   "一点儿",
+   "yì diǎn r",
+   "female",
+   {
+    "audio": "audio/tap/female/yi4dian3r.mp3",
+    "audioVersion": "de7a7c5abd6a",
+    "sha256": "de7a7c5abd6a963d4f20f3af8cd15d94b67c19c843606fad22c35cd8def9cefa",
+    "duration": 1.11,
+    "from": "drama-10-g-1-14",
+    "start": 0.47,
+    "end": 1.355
+   }
+  ],
+  [
+   "一点儿",
+   "yì diǎn r",
+   "male",
+   {
+    "audio": "audio/tap/male/yi4dian3r.mp3",
+    "audioVersion": "313c8ebf69e8",
+    "sha256": "313c8ebf69e816ba737a4d59f0c44d012b92c592f9daf4d966cf664287c9d565",
+    "duration": 0.94,
+    "from": "drama-10-g-1-14",
+    "start": 0.67,
+    "end": 1.385
+   }
+  ],
+  [
+   "北京人",
+   "běi jīng rén",
+   "female",
+   {
+    "audio": "audio/tap/female/bei3jing1ren2.mp3",
+    "audioVersion": "49711b47a33b",
+    "sha256": "49711b47a33b94d0f819458eeb925add56c11fd1505b0748831e4b5e4a3b56b9",
+    "duration": 0.95,
+    "from": "drama-11-g-1-1",
+    "start": 0.785,
+    "end": 1.49
+   }
+  ],
+  [
+   "北京人",
+   "běi jīng rén",
+   "male",
+   {
+    "audio": "audio/tap/male/bei3jing1ren2.mp3",
+    "audioVersion": "cc8a49b77da4",
+    "sha256": "cc8a49b77da4aac5a124d3206ee79c8e6af17bd2995e9574fdef89cd09b6d788",
+    "duration": 1.01,
+    "from": "drama-11-g-1-1",
+    "start": 0.965,
+    "end": 1.73
+   }
+  ],
+  [
+   "男朋友",
+   "nán péng yǒu",
+   "female",
+   {
+    "audio": "audio/tap/female/nan2peng2you3.mp3",
+    "audioVersion": "933d333c635d",
+    "sha256": "933d333c635d0dff58a9dc9d6028e9e54482c6d92de1598c72d65800ad90c4f1",
+    "duration": 1.03,
+    "from": "drama-11-g-1-2",
+    "start": 0.745,
+    "end": 1.53
+   }
+  ],
+  [
+   "男朋友",
+   "nán péng yǒu",
+   "male",
+   {
+    "audio": "audio/tap/male/nan2peng2you3.mp3",
+    "audioVersion": "0309c905b21c",
+    "sha256": "0309c905b21c30b83447c0561f0932b4eb8c36c0f1b27881d98bd99ef068436e",
+    "duration": 1.12,
+    "from": "drama-11-g-1-2",
+    "start": 0.75,
+    "end": 1.625
+   }
+  ],
+  [
+   "爱知淑德大学",
+   "ài zhī shū dé dà xué",
+   "female",
+   {
+    "audio": "audio/tap/female/ai4zhi1shu1de2da4xue2.mp3",
+    "audioVersion": "b116112d05de",
+    "sha256": "b116112d05ded3780a3064caf2166d178dac7ec9387147a59ce34cc047ece607",
+    "duration": 1.69,
+    "from": "drama-11-g-2-1",
+    "start": 0.065,
+    "end": 1.51
+   }
+  ],
+  [
+   "爱知淑德大学",
+   "ài zhī shū dé dà xué",
+   "male",
+   {
+    "audio": "audio/tap/male/ai4zhi1shu1de2da4xue2.mp3",
+    "audioVersion": "ce0ecdce3821",
+    "sha256": "ce0ecdce3821582d7ba829f40ef2e76df0e1ae764a10b5dbd7c1dd6ded4ad781",
+    "duration": 1.87,
+    "from": "drama-11-g-2-1",
+    "start": 0.055,
+    "end": 1.68
+   }
+  ],
+  [
+   "多",
+   "duō",
+   "female",
+   {
+    "audio": "audio/tap/female/duo1.mp3",
+    "audioVersion": "e33954822f46",
+    "sha256": "e33954822f4673b8012da4fc6b696b44fe45ebf0352b2a633cfaed77520b8eac",
+    "duration": 0.58,
+    "from": "drama-11-g-2-1",
+    "start": 2.495,
+    "end": 2.845
+   }
+  ],
+  [
+   "多",
+   "duō",
+   "male",
+   {
+    "audio": "audio/tap/male/duo1.mp3",
+    "audioVersion": "bc7199b3f7b1",
+    "sha256": "bc7199b3f7b1be473e5f6205550b55fb21aa1b6f02f7b0c7825e27b12b538b99",
+    "duration": 0.59,
+    "from": "drama-11-g-2-1",
+    "start": 2.765,
+    "end": 3.125
+   }
+  ],
+  [
+   "辛苦",
+   "xīn kǔ",
+   "female",
+   {
+    "audio": "audio/tap/female/xin1ku3.mp3",
+    "audioVersion": "7df842407037",
+    "sha256": "7df842407037a9b79740d07734a4d20e9410ef731af2cbb2208d747bae63d521",
+    "duration": 1.03,
+    "from": "drama-11-g-2-3",
+    "start": 0.42,
+    "end": 1.225
+   }
+  ],
+  [
+   "辛苦",
+   "xīn kǔ",
+   "male",
+   {
+    "audio": "audio/tap/male/xin1ku3.mp3",
+    "audioVersion": "0a6544c9ca5a",
+    "sha256": "0a6544c9ca5ac561e20d5f273a8066b42a2c5bd10b1951718c0a24333726b9ce",
+    "duration": 1.34,
+    "from": "drama-11-g-2-3",
+    "start": 0.48,
+    "end": 1.595
+   }
+  ],
+  [
+   "你家",
+   "nǐ jiā",
+   "female",
+   {
+    "audio": "audio/tap/female/ni3jia1.mp3",
+    "audioVersion": "1fb94913ac80",
+    "sha256": "1fb94913ac80fceab75403b834806d58aa30513060febef063bd3884d9c8f4b8",
+    "duration": 0.94,
+    "from": "drama-12-g-1-3",
+    "start": 0.05,
+    "end": 0.75
+   }
+  ],
+  [
+   "我家",
+   "wǒ jiā",
+   "male",
+   {
+    "audio": "audio/tap/male/wo3jia1.mp3",
+    "audioVersion": "e4aed73dda20",
+    "sha256": "e4aed73dda20180df0d4cd085a29068b9e680a600f8864a5db195d523fda5241",
+    "duration": 1.02,
+    "from": "drama-12-g-1-4",
+    "start": 0.06,
+    "end": 0.84
+   }
+  ],
+  [
+   "不在",
+   "bú zài",
+   "female",
+   {
+    "audio": "audio/tap/female/bu2zai4.mp3",
+    "audioVersion": "1462d4b7cdd9",
+    "sha256": "1462d4b7cdd985d1a574ba7c57546f50d57abe734e051f3c77b9d3591c47a3a2",
+    "duration": 0.72,
+    "from": "drama-12-g-1-4",
+    "start": 0.825,
+    "end": 1.3
+   }
+  ],
+  [
+   "不在",
+   "bú zài",
+   "male",
+   {
+    "audio": "audio/tap/male/bu2zai4.mp3",
+    "audioVersion": "03768acb9ed8",
+    "sha256": "03768acb9ed8c714756bf49c6d58230801151e454abdd3e8b925267ac75a9ddf",
+    "duration": 0.86,
+    "from": "drama-12-g-1-4",
+    "start": 0.83,
+    "end": 1.45
+   }
+  ],
+  [
+   "往",
+   "wǎng",
+   "female",
+   {
+    "audio": "audio/tap/female/wang3.mp3",
+    "audioVersion": "a5fc2a711dde",
+    "sha256": "a5fc2a711ddebe9eacae9d7ddee30eef67dc3fde8c501dad0308fa421f07442a",
+    "duration": 0.68,
+    "from": "drama-12-g-2-1",
+    "start": 0.04,
+    "end": 0.475
+   }
+  ],
+  [
+   "往",
+   "wǎng",
+   "male",
+   {
+    "audio": "audio/tap/male/wang3.mp3",
+    "audioVersion": "77f7debe80f9",
+    "sha256": "77f7debe80f9fd354f3766f543383e9a5c50549aac8715fc042c4f396368b19b",
+    "duration": 0.7,
+    "from": "drama-12-g-2-1",
+    "start": 0.04,
+    "end": 0.5
+   }
+  ],
+  [
+   "北",
+   "běi",
+   "female",
+   {
+    "audio": "audio/tap/female/bei3.mp3",
+    "audioVersion": "0ecebbed40d3",
+    "sha256": "0ecebbed40d35091c783658074385635ed1f1fd12fdfe9d71125833bb2e44f6e",
+    "duration": 0.5,
+    "from": "drama-12-g-2-1",
+    "start": 0.475,
+    "end": 0.735
+   }
+  ],
+  [
+   "北",
+   "běi",
+   "male",
+   {
+    "audio": "audio/tap/male/bei3.mp3",
+    "audioVersion": "fc2bbbda98b7",
+    "sha256": "fc2bbbda98b7c253a443d5b85b50216052ea92e144d09facd39d6ea40e27f4e6",
+    "duration": 0.53,
+    "from": "drama-12-g-2-1",
+    "start": 0.5,
+    "end": 0.79
+   }
+  ],
+  [
+   "走",
+   "zǒu",
+   "female",
+   {
+    "audio": "audio/tap/female/zou3.mp3",
+    "audioVersion": "ccf5b71b874d",
+    "sha256": "ccf5b71b874d057d1253cfcdf47f019bca33a933915c1ab74f21b30d1aae7d88",
+    "duration": 0.58,
+    "from": "drama-12-g-2-2",
+    "start": 1.64,
+    "end": 1.995
+   }
+  ],
+  [
+   "走",
+   "zǒu",
+   "male",
+   {
+    "audio": "audio/tap/male/zou3.mp3",
+    "audioVersion": "1bb1ac2c6d74",
+    "sha256": "1bb1ac2c6d74be7f400a65d5a02398f1bb40e8000faaa3b4aae747c344ec9442",
+    "duration": 0.64,
+    "from": "drama-12-g-2-2",
+    "start": 1.72,
+    "end": 2.135
+   }
+  ],
+  [
+   "一直",
+   "yì zhí",
+   "female",
+   {
+    "audio": "audio/tap/female/yi4zhi2.mp3",
+    "audioVersion": "3c0e6bab0779",
+    "sha256": "3c0e6bab0779133059193d753c0fdee23c2c36b7e4d3e0def8b1b99d674bfe91",
+    "duration": 0.82,
+    "from": "drama-12-g-2-2",
+    "start": 0.485,
+    "end": 1.065
+   }
+  ],
+  [
+   "一直",
+   "yì zhí",
+   "male",
+   {
+    "audio": "audio/tap/male/yi4zhi2.mp3",
+    "audioVersion": "e84f1e01a775",
+    "sha256": "e84f1e01a77580b754f1d0be550552b8a40e13e30efbc920e2eb18bb41eb7e6c",
+    "duration": 0.84,
+    "from": "drama-12-g-2-2",
+    "start": 0.585,
+    "end": 1.185
+   }
+  ],
+  [
+   "前",
+   "qián",
+   "female",
+   {
+    "audio": "audio/tap/female/qian2.mp3",
+    "audioVersion": "5fc2777caa38",
+    "sha256": "5fc2777caa385e2125360b1229def8ad8b46634e3ad56315e132ad638e4df98e",
+    "duration": 0.59,
+    "from": "drama-12-g-2-2",
+    "start": 1.295,
+    "end": 1.64
+   }
+  ],
+  [
+   "前",
+   "qián",
+   "male",
+   {
+    "audio": "audio/tap/male/qian2.mp3",
+    "audioVersion": "a09a7c81d1e0",
+    "sha256": "a09a7c81d1e056b1bb373698769e5dfd54f9ab9845a6cc4991b7860d6108341a",
+    "duration": 0.55,
+    "from": "drama-12-g-2-2",
+    "start": 1.415,
+    "end": 1.72
+   }
+  ],
+  [
+   "北京",
+   "běi jīng",
+   "female",
+   {
+    "audio": "audio/tap/female/bei3jing1.mp3",
+    "audioVersion": "24f938f36a9f",
+    "sha256": "24f938f36a9f3b81ce5a128432f60fd5652388caa25aa6bc1fbfd54877352d2e",
+    "duration": 0.91,
+    "from": "drama-13-g-1-3",
+    "start": 1.11,
+    "end": 1.785
+   }
+  ],
+  [
+   "北京",
+   "běi jīng",
+   "male",
+   {
+    "audio": "audio/tap/male/bei3jing1.mp3",
+    "audioVersion": "e50dd1008490",
+    "sha256": "e50dd1008490cd6702f591aa6e95eaceda26ab03780776e6a7e8cb9ef8aa6694",
+    "duration": 0.92,
+    "from": "drama-13-g-1-3",
+    "start": 1.355,
+    "end": 2.045
+   }
+  ],
+  [
+   "学过",
+   "xué guo",
+   "female",
+   {
+    "audio": "audio/tap/female/xue2guo5.mp3",
+    "audioVersion": "e56f9eed250b",
+    "sha256": "e56f9eed250b9bb63cef44ef2b54727b104f2b3eb7280a149114a8f0820c727c",
+    "duration": 0.78,
+    "from": "drama-13-g-1-2",
+    "start": 0.655,
+    "end": 1.195
+   }
+  ],
+  [
+   "学过",
+   "xué guo",
+   "male",
+   {
+    "audio": "audio/tap/male/xue2guo5.mp3",
+    "audioVersion": "5b50ac43a0d3",
+    "sha256": "5b50ac43a0d3df9ea79149bf5185053f094d4aa2b5a3de81aa797bf3f1574088",
+    "duration": 0.8,
+    "from": "drama-13-g-1-2",
+    "start": 0.685,
+    "end": 1.245
+   }
+  ],
+  [
+   "没有",
+   "méi yǒu",
+   "female",
+   {
+    "audio": "audio/tap/female/mei2you3.mp3",
+    "audioVersion": "b4fa89938997",
+    "sha256": "b4fa89938997a57d206bfd725d735b8f304ef2f8728fae193e5530459747583a",
+    "duration": 0.78,
+    "from": "drama-13-g-2-2-v2",
+    "start": 1.035,
+    "end": 1.57
+   }
+  ],
+  [
+   "没有",
+   "méi yǒu",
+   "male",
+   {
+    "audio": "audio/tap/male/mei2you3.mp3",
+    "audioVersion": "2edc21ad8cd6",
+    "sha256": "2edc21ad8cd60cd3a38feed39150251fbfee69833437e34b375c51628a7ff4f6",
+    "duration": 0.79,
+    "from": "drama-13-g-2-2-v2",
+    "start": 1.08,
+    "end": 1.625
+   }
+  ],
+  [
+   "王",
+   "wáng",
+   "male",
+   {
+    "audio": "audio/tap/male/wang2.mp3",
+    "audioVersion": "a29d97b58a55",
+    "sha256": "a29d97b58a5585e2e0a694aa6cf88c5ceb372acc562b792995328296bd5547b4",
+    "duration": 0.51,
+    "from": "drama-14-g-1-2",
+    "start": 0.4,
+    "end": 0.67
+   }
+  ],
+  [
+   "快乐",
+   "kuài lè",
+   "female",
+   {
+    "audio": "audio/tap/female/kuai4le4.mp3",
+    "audioVersion": "f70f9b89d8b3",
+    "sha256": "f70f9b89d8b311b399fab9ea67e689548deaeeada60c225db33e9a937ac96957",
+    "duration": 0.95,
+    "from": "drama-14-g-2-3",
+    "start": 0.77,
+    "end": 1.495
+   }
+  ],
+  [
+   "快乐",
+   "kuài lè",
+   "male",
+   {
+    "audio": "audio/tap/male/kuai4le4.mp3",
+    "audioVersion": "12900abe4a1e",
+    "sha256": "12900abe4a1e6d5294d420a08a51a8cb4a69f1e5c1507f142a4564326dfc58fe",
+    "duration": 1.01,
+    "from": "drama-14-g-2-3",
+    "start": 0.885,
+    "end": 1.665
+   }
+  ],
+  [
+   "天天",
+   "tiān tiān",
+   "female",
+   {
+    "audio": "audio/tap/female/tian1tian1.mp3",
+    "audioVersion": "7eb7fb2c9771",
+    "sha256": "7eb7fb2c9771e15d874b1e26377a5eb62e0de1c809e870c395d0009f94fe4d87",
+    "duration": 1.05,
+    "from": "drama-14-g-2-8",
+    "start": 0.05,
+    "end": 0.86
+   }
+  ],
+  [
+   "天天",
+   "tiān tiān",
+   "male",
+   {
+    "audio": "audio/tap/male/tian1tian1.mp3",
+    "audioVersion": "956ea171227d",
+    "sha256": "956ea171227d5a4ef1540c8e97bb99e53872c494c6ea1a74123ce4eda80660f3",
+    "duration": 1.12,
+    "from": "drama-14-g-2-8",
+    "start": 0.035,
+    "end": 0.91
+   }
+  ],
+  [
+   "好心情",
+   "hǎo xīn qíng",
+   "female",
+   {
+    "audio": "audio/tap/female/hao3xin1qing2.mp3",
+    "audioVersion": "efa716152f49",
+    "sha256": "efa716152f49cf6c0a7b5dd39ff2762be4dcdf3d684977ab7b0c402784a92b9c",
+    "duration": 1.3,
+    "from": "drama-14-g-2-8",
+    "start": 0.855,
+    "end": 1.925
+   }
+  ],
+  [
+   "好心情",
+   "hǎo xīn qíng",
+   "male",
+   {
+    "audio": "audio/tap/male/hao3xin1qing2.mp3",
+    "audioVersion": "db2fcfd80964",
+    "sha256": "db2fcfd8096472f38e989b68c19a22e7e8ee206f56328d5c4677498704799288",
+    "duration": 1.35,
+    "from": "drama-14-g-2-8",
+    "start": 0.905,
+    "end": 2.025
+   }
+  ],
+  [
+   "工作",
+   "gōng zuò",
+   "female",
+   {
+    "audio": "audio/tap/female/gong1zuo4.mp3",
+    "audioVersion": "baf272b5e1c9",
+    "sha256": "baf272b5e1c909076776d6a0d5c20c1c08ce407213d8e3220fe9c8b4980be5d3",
+    "duration": 0.93,
+    "from": "drama-14-g-2-10",
+    "start": 0.04,
+    "end": 0.73
+   }
+  ],
+  [
+   "工作",
+   "gōng zuò",
+   "male",
+   {
+    "audio": "audio/tap/male/gong1zuo4.mp3",
+    "audioVersion": "1fa902a06135",
+    "sha256": "1fa902a06135107ee4bbdecf27467d4044eb0060a0c05b8e1e5e59b80796222c",
+    "duration": 0.91,
+    "from": "drama-14-g-2-10",
+    "start": 0.03,
+    "end": 0.7
+   }
+  ],
+  [
+   "顺利",
+   "shùn lì",
+   "female",
+   {
+    "audio": "audio/tap/female/shun4li4.mp3",
+    "audioVersion": "10fec4fbd5ac",
+    "sha256": "10fec4fbd5acbdc87d34f22689eedbe27dc9a9c1e7cb340a725f5aadc4e7a58c",
+    "duration": 1.03,
+    "from": "drama-14-g-2-10",
+    "start": 0.73,
+    "end": 1.535
+   }
+  ],
+  [
+   "顺利",
+   "shùn lì",
+   "male",
+   {
+    "audio": "audio/tap/male/shun4li4.mp3",
+    "audioVersion": "e9288f29c9a9",
+    "sha256": "e9288f29c9a9d124978e5cb194b505077cbd2192ad0d669463f6a1fb34acad96",
+    "duration": 1.0,
+    "from": "drama-14-g-2-10",
+    "start": 0.695,
+    "end": 1.465
+   }
+  ],
+  [
+   "龙年",
+   "lóng nián",
+   "female",
+   {
+    "audio": "audio/tap/female/long2nian2.mp3",
+    "audioVersion": "4f6d59ca099f",
+    "sha256": "4f6d59ca099f19b211db571088cbb1275338d0f07d983735123891fefd69473d",
+    "duration": 0.95,
+    "from": "drama-14-g-2-11",
+    "start": 0.05,
+    "end": 0.76
+   }
+  ],
+  [
+   "龙年",
+   "lóng nián",
+   "male",
+   {
+    "audio": "audio/tap/male/long2nian2.mp3",
+    "audioVersion": "b7f5eb407aba",
+    "sha256": "b7f5eb407aba84ea586a52a0aed40200a7249bd973f51e9c1cf61b1a8bd59f12",
+    "duration": 1.02,
+    "from": "drama-14-g-2-11",
+    "start": 0.055,
+    "end": 0.83
+   }
+  ],
+  [
+   "蛇年",
+   "shé nián",
+   "female",
+   {
+    "audio": "audio/tap/female/she2nian2.mp3",
+    "audioVersion": "9c8a520b8880",
+    "sha256": "9c8a520b888000eb3e564785e284192642507532957ea7e2d4b3e5e1f43b5701",
+    "duration": 1.01,
+    "from": "drama-14-g-2-12",
+    "start": 0.055,
+    "end": 0.825
+   }
+  ],
+  [
+   "蛇年",
+   "shé nián",
+   "male",
+   {
+    "audio": "audio/tap/male/she2nian2.mp3",
+    "audioVersion": "9dade80219ac",
+    "sha256": "9dade80219aceb35f46a33cde4f178ee3c14ac0cd58df3a68cc4aa34396cf0a9",
+    "duration": 1.07,
+    "from": "drama-14-g-2-12",
+    "start": 0.04,
+    "end": 0.865
+   }
+  ]
+ ]
+}

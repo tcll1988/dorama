@@ -598,10 +598,132 @@ async function homeAndFirstScreen() {
   } finally {await page.close();}
 }
 
+// 点读: tapping a word reads the word, tapping the rest of the line reads the line, on every tab.
+async function tapToHear() {
+  const page=await makePage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  try {
+    await page.addInitScript(()=>{
+      const play=HTMLMediaElement.prototype.play;
+      window.__plays=[];
+      HTMLMediaElement.prototype.play=function(){window.__plays.push(this.getAttribute('src'));return play.call(this);};
+    });
+    const total={words:0,lines:0,explained:0,links:0,quotes:0};
+    for(let id=1;id<=14;id++) for(const view of ['reading','words','grammar']) for(const voice of view==='reading'?['characters']:['female','male']) {
+      await route(page,id,view);
+      if(voice!=='characters') await setPref(page,'voice',voice);
+      if(view==='grammar') await page.locator('.grammar-explanation').evaluateAll(all=>all.forEach(item=>item.open=true));
+      const result=await page.evaluate(({id,view})=>{
+        const items=DRAMA.itemsFor(DRAMA_COURSE.find(l=>l.id===id),view), bad=[], n={words:0,lines:0,explained:0,links:0,quotes:0};
+        const voice=view==='reading'?null:document.querySelector('[data-pref="voice"][aria-pressed="true"]').dataset.value;
+        const say=(key,who)=>{const e=DRAMA.wordSound(key,who);return e && e.audio+'?v='+e.audioVersion;};
+        const tap=el=>{window.__plays.length=0;el.click();return window.__plays.slice();};
+        const lit=()=>[...document.querySelectorAll('.current-word')];
+        const lineSound=item=>{const e=DRAMA.audioEntry(item,voice||undefined);return e.audio+'?v='+e.audioVersion;};
+        document.querySelectorAll('.sentence').forEach((row,index)=>{
+          const item=items[index], entry=DRAMA.audioEntry(item,voice||undefined), who=voice||Object.keys(DRAMA_VOICE_DATA.entries[item.id])[0];
+          const words=[...row.querySelectorAll('.reading-word')], real=entry.words.filter(w=>!w.punctuation);
+          if(words.length!==real.length) bad.push(item.id+' words');
+          if(view==='words' || real.length===1) { if(row.querySelector('[role="button"]')) bad.push(item.id+' split'); }
+          else if(words.filter(w=>w.tabIndex===0).length!==1) bad.push(item.id+' tab stops');
+          words.forEach((el,i)=>{
+            const got=tap(el.querySelector('.hanzi')), whole=view==='words' || real.length===1;
+            const want=whole?lineSound(item):say(real[i].text+'|'+real[i].chars.map(c=>c.py.toLowerCase()).join(' '),who);
+            if(got.length!==1 || got[0]!==want) bad.push(item.id+' '+real[i].text+' '+got);
+            if(!whole && (lit().length!==1 || lit()[0]!==el || !document.querySelector('#player').hidden)) bad.push(item.id+' '+real[i].text+' lit');
+            n.words++;
+          });
+          for(const spot of [row, row.querySelector('.jp'), row.querySelector('.reading-punctuation')].filter(Boolean)) {
+            const got=tap(spot);
+            if(got.length!==1 || got[0]!==lineSound(item) || !row.classList.contains('is-playing')) bad.push(item.id+' line '+got);
+            n.lines++;
+          }
+          if(tap(row.querySelector('.pron-panel')).length) bad.push(item.id+' tips panel plays');
+        });
+        document.querySelectorAll('.grammar-source .tap-line').forEach(line=>{
+          const item=items.find(x=>x.id===line.dataset.line), all=[...line.querySelectorAll('.tap-word')];
+          all.forEach(el=>{
+            const got=tap(el), real=DRAMA.audioEntry(item,voice).words.filter(w=>!w.punctuation), w=real[Number(el.dataset.word)];
+            const want=all.length===1?lineSound(item):el.dataset.say?say(el.dataset.say,voice):say(w.text+'|'+w.chars.map(c=>c.py.toLowerCase()).join(' '),voice);
+            if(got.length!==1 || got[0]!==want) bad.push(line.dataset.line+' explanation '+el.textContent+' '+got);
+            n.explained++;
+          });
+          const got=tap(line), active=[...document.querySelectorAll('.is-playing')];
+          if(got.length!==1 || got[0]!==lineSound(item) || active.length!==1 || active[0]!==line) bad.push(line.dataset.line+' explanation line');
+          if(!document.querySelector('[data-action="player-next"]').disabled) bad.push(line.dataset.line+' next');
+          n.explained++;
+        });
+        document.querySelectorAll('.tap-word[data-say]').forEach(el=>{
+          if(el.closest('.tap-line')) return;
+          const key=el.dataset.say, got=tap(el);
+          const want=key.startsWith('drama-')?DRAMA_VOICE_DATA.entries[key][voice].audio+'?v='+DRAMA_VOICE_DATA.entries[key][voice].audioVersion:say(key,voice);
+          if(got.length!==1 || got[0]!==want || lit()[0]!==el) bad.push('hint '+key+' '+got);
+          n.quotes++;
+        });
+        document.querySelectorAll('.point-link').forEach(a=>{ if(!DRAMA_COURSE[id-1].grammar[Number(a.hash.split('/')[3])-1]) bad.push('link '+a.hash); n.links++; });
+        if(document.querySelector('.tap-word:not([data-say]):not([data-word])')) bad.push('dead word');
+        document.querySelector('[data-action="player-close"]')?.click();
+        return {bad,n};
+      },{id,view});
+      assert.deepEqual(result.bad,[],`lesson ${id} ${view} ${voice}`);
+      for(const key in total) total[key]+=result.n[key];
+    }
+    // Every link from the text goes to its explanation, and the way back leads to the same line.
+    let trips=0;
+    for(let id=2;id<=14;id++) {
+      await route(page,id);
+      const hrefs=await page.locator('.point-link').evaluateAll(all=>all.map(a=>a.getAttribute('href')));
+      for(const [i,href] of hrefs.entries()) {
+        const [,,,section,from]=href.split('/');
+        await page.locator('.point-link').nth(i).tap();
+        await page.waitForURL('**/'+href);
+        await page.waitForFunction(id=>document.activeElement.id===id,`grammar-title-${section-1}`);
+        const back=page.locator('.back-to-text');
+        assert.equal(await back.count(),2);
+        const box=await back.first().boundingBox(), bar=await page.locator('.lesson-actions').boundingBox();
+        assert(box.y>=bar.y+bar.height-1 && box.y<400,'way back is not on the screen '+href);
+        await back.first().tap();
+        await page.waitForURL(`**/#lesson/${id}/reading/${from}`);
+        await page.locator('.sentence.is-back').waitFor();
+        const row=await page.locator(`.sentence.is-back[data-segment="${from-1}"]`).boundingBox();
+        assert(row.y+row.height>120 && row.y<700,'line is not on the screen '+href);
+        trips++;
+      }
+    }
+    // Real taps: the word sounds to its end, a sentence stops it, and the other way round.
+    await route(page,4);
+    await page.evaluate(()=>{window.__plays.length=0;});
+    const word=page.locator('.sentence').first().locator('.reading-word').nth(2);
+    await word.tap();
+    await page.waitForFunction(()=>document.querySelector('.current-word'));
+    await page.waitForFunction(()=>!document.querySelector('.current-word'),null,{timeout:4000});
+    await page.locator('.sentence .jp').first().tap();
+    await page.waitForFunction(()=>window.__checkedAudio.currentTime>0.05 && !window.__checkedAudio.paused);
+    await word.tap();
+    assert(await page.evaluate(()=>window.__checkedAudio.paused && document.querySelector('#player').hidden));
+    assert.equal(await page.evaluate(()=>window.__plays.length),3);
+    // Keyboard: one stop per line, arrows move, Enter and Space read.
+    await word.focus();
+    await page.evaluate(()=>{const row=document.querySelector('.sentence');row.querySelector('[tabindex="0"]').focus();window.__plays.length=0;});
+    await page.keyboard.press('ArrowRight');
+    assert.equal(await page.evaluate(()=>document.activeElement.dataset.word),'1');
+    await page.keyboard.press('Enter');await page.keyboard.press('Space');
+    assert.equal(await page.evaluate(()=>window.__plays.length),2);
+    // A file that cannot be loaded gives a message, and the page keeps working.
+    await page.route('**/audio/**',route=>route.abort());
+    await route(page,6);
+    await page.locator('.sentence').first().locator('.reading-word').nth(3).tap();
+    await page.waitForFunction(()=>document.querySelector('#status').textContent===DRAMA_CONFIG.text.msgLoadFailed);
+    assert.equal(await page.locator('.current-word').count(),0);
+    await page.unroute('**/audio/**');
+    report.checks.tapToHear={...total,pointLinks:trips,keyboard:true,wordAndSentenceNeverOverlap:true};
+    console.log('Tap to hear PASS '+JSON.stringify(report.checks.tapToHear));
+  } finally {await page.close();}
+}
+
 (async()=>{
   browser=await chromium.launch({...(process.env.CHROMIUM_PATH ? {executablePath:process.env.CHROMIUM_PATH} : {}),headless:true});
   try {
-    const available={home:homeAndFirstScreen,layout:routesAndLayout,audio:allAudio,controls,voices:voiceControls,grammar:grammarExperience,gacha:gachaExperience};
+    const available={home:homeAndFirstScreen,layout:routesAndLayout,audio:allAudio,controls,voices:voiceControls,grammar:grammarExperience,gacha:gachaExperience,tap:tapToHear};
     const selected=process.env.BROWSER_SUITES ? process.env.BROWSER_SUITES.split(',') : Object.keys(available);
     assert(selected.length && selected.every(name=>available[name]),'unknown BROWSER_SUITES');
     report.suites=selected;

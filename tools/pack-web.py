@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PAGE_FILES = [
     "index.html", "app.css", "app.js", "config.js", "course-data.js",
     "reading-alignment.js", "manifest.webmanifest",
-    "voice-data.js", "grammar-guide.js",
+    "voice-data.js", "grammar-guide.js", "tap-data.js",
 ]
 for directory in ("game", "hanzi-gacha"):
     PAGE_FILES += sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / directory).rglob("*")
@@ -32,6 +32,7 @@ def main():
     dest = Path(sys.argv[1])
     dest.parent.mkdir(parents=True, exist_ok=True)
     pictures = list((ROOT / "icons").glob("*.png")) + list((ROOT / "media" / "home").glob("*.webp"))
+    pictures += (ROOT / "audio" / "tap").rglob("*.mp3")   # 点读用的单词录音
     files = PAGE_FILES + sorted(p.relative_to(ROOT).as_posix() for p in pictures) + page_audio()
     missing = [f for f in files if not (ROOT / f).is_file()]
     if missing:

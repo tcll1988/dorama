@@ -498,6 +498,47 @@ h1 { font: 700 34px/1.35 var(--cn); letter-spacing: .02em; color: var(--navy); t
 .hide-py .ruby-line rt { display: none; }
 .hide-py .ruby-line { gap: 3px 2px; }
 
+/* 点读：点一个词读这个词，点这一行的其他地方读整句 */
+.tap-hint { align-self: center; margin-left: auto; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+.tap-hint + .count-label { margin-left: 0; }
+.sentence, .tap-line, .tap-word, .reading-word[role="button"],
+.grammar-source p:has(.tap-line), .grammar-source tr:has(.tap-line) { cursor: pointer; }
+.sentence .pron-panel { cursor: auto; }
+.sentence, .grammar-source, .tap-word { touch-action: manipulation; }   /* 连点时不放大页面 */
+.sentence, .tap-line, .tap-word { -webkit-tap-highlight-color: rgba(33, 81, 158, .12); }
+.reading-word[role="button"]:active, .tap-word:active { background: var(--highlight); }
+.reading-word:focus-visible { outline-offset: 1px; }
+.tap-word { border-radius: 5px; }
+.grammar-source .tap-line { display: inline-block; max-width: 100%; border-radius: 6px; }
+.grammar-source .tap-word {
+  display: inline-block; padding: 3px 2px; color: var(--blue-dark); font-family: var(--cn); font-weight: 600; line-height: 1.5;
+  text-decoration: underline dotted 1px; text-underline-offset: 5px;
+}
+.grammar-source .tap-line.is-playing { background: var(--pale); box-shadow: 0 0 0 4px var(--pale); }
+.grammar-tip .tap-word, .grammar-goal .tap-word, .grammar-group-heading > p .tap-word {
+  padding: 4px 2px; font-family: var(--cn); font-weight: 600; text-decoration: underline dotted 1px; text-underline-offset: 4px;
+}
+.pattern-part:has(.tap-word) { padding: 0; }
+.pattern-part .tap-word { display: inline-block; padding: 6px 12px; }
+.tap-word.current-word { background: var(--highlight); color: #50330c; box-shadow: 0 0 0 1px #ebd08f; }
+
+/* 本文の文法リンク（説明へ）と、もどるリンク */
+.point-link {
+  position: relative; display: inline-flex; align-items: center; gap: 5px; margin: 0 0 2px 7px; padding: 2px 9px;
+  border: 1px solid var(--line); border-radius: 6px; background: var(--paper); color: var(--blue-dark);
+  font: 600 12.5px/1.45 var(--cn); white-space: nowrap;
+}
+.point-link::after { content: ""; position: absolute; inset: -12px -4px -8px; }   /* 指で押せる広さ */
+.point-link small { color: var(--muted); font: 600 11px/1.4 var(--jp); }
+.point-link span { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--blue-border); }
+.back-to-text {
+  display: inline-flex; align-items: center; gap: 6px; min-height: var(--touch); padding: 0 16px 0 12px; margin-bottom: 14px;
+  border: 1px solid var(--blue-border); border-radius: 999px; background: var(--pale); color: var(--blue-dark);
+  font-size: 14px; font-weight: 700;
+}
+.grammar-explanation + .back-to-text { margin: 0 25px 22px; }
+.sentence.is-back { background: var(--pale); }
+
 
 /* ---------- 10. 右栏（学习提示） ---------- */
 .rail { display: flex; flex-direction: column; gap: 16px; }
@@ -596,7 +637,9 @@ dialog::backdrop { background: rgba(16, 28, 46, 0.52); overflow: hidden; overscr
   .lesson-link:hover:not(.active) { background: var(--bg); }
   .tab:hover:not(.active) { color: var(--blue-dark); background: #f1f5fc; }
   .icon-button:hover:not(:disabled) { background: var(--pale); color: var(--blue-dark); }
-  .sentence:hover:not(.is-playing) { background: #fcfbf8; }
+  .sentence:hover:not(.is-playing):not(.is-back) { background: #fcfbf8; }
+  .reading-word[role="button"]:hover:not(.current-word), .tap-word:hover:not(.current-word) { background: #e3ecfb; }
+  .point-link:hover { background: var(--pale); border-color: var(--blue-border); }
   .sentence .icon-button:hover:not(:disabled) { background: #dde8fb; border-color: #a9c3ec; }
   .sentence.is-playing .icon-button:hover:not(:disabled) { background: var(--blue-dark); border-color: var(--blue-dark); color: #fff; }
   .primary:hover:not(:disabled) { background: var(--blue-dark); box-shadow: 0 4px 12px rgba(21, 57, 115, 0.22); }
@@ -736,6 +779,9 @@ dialog::backdrop { background: rgba(16, 28, 46, 0.52); overflow: hidden; overscr
   .lesson-games { padding: 16px 14px; }
   .lesson-games nav { display: grid; grid-template-columns: 1fr 1fr; }
   .tab-game { padding: 7px 8px; }
+
+  .tap-hint { flex: 1 0 100%; margin: -2px 2px 0; }
+  .grammar-explanation + .back-to-text { margin: 0 14px 18px; }
 
   /* 逐字拼音：手机上字距收紧 */
   .ruby-line { column-gap: 1px; row-gap: 10px; }
@@ -964,7 +1010,8 @@ dialog::backdrop { background: rgba(16, 28, 46, 0.52); overflow: hidden; overscr
   .lesson-link.active,
   .sentence.is-playing,
   .seg-option[aria-pressed="true"],
-  .reading-word.current-word {
+  .reading-word.current-word,
+  .tap-word.current-word {
     border: 2px solid Highlight;
   }
   .tab.active { border-bottom: 3px solid Highlight; }
