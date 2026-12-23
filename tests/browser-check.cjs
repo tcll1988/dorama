@@ -429,6 +429,8 @@ async function gachaExperience() {
     await setPref(page, 'voice', 'male');
     assert.match(await page.getByRole('link', { name: 'もじバトル' }).getAttribute('href'), /game\/index\.html\?lesson=8&voice=male$/);
     await page.getByRole('link', { name: '単語ガチャ' }).click();
+    // On the live site the list of lessons is filled in a moment after the page opens.
+    await page.waitForFunction(() => document.querySelector('#lesson-select')?.options.length > 1);
     assert.equal(await page.locator('#lesson-select').inputValue(), '8');
     assert.equal(await page.locator('#voice-select').inputValue(), 'male');
     assert.equal(await page.locator('#coin-count').innerText(), '3 コイン');
