@@ -17,6 +17,8 @@
  只换某句 / 某词 / 某条语法录音           同上，必须同步高亮和文件指纹      见下面「更换录音」
  版面、字号、间距                         app.css（开头有目录）            保存后刷新浏览器
  点读：文法例句的分词、本文的文法链接    tools/tap-source.json            执行 py -3 tools/build-tap.py
+ 「役で会話する」的录音和「まねして言う」  voice-recorder.js（录音）        node tests/study-check.js
+                                          lesson11-trial.js（画面和顺序）  BROWSER_SUITES=speaking 再跑 browser-check.cjs
  语法页的学习提示、句型和例句分组          grammar-guide.js                node tests/study-check.js
  页面功能（一般不用改）                    app.js（开头有目录）             保存后刷新浏览器
  レッスン一覧的小图                       media/home/01～14.webp（320×180）  保存后刷新浏览器

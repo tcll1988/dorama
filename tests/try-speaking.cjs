@@ -5,18 +5,24 @@ let failed=0;
 async function run(name,type,options,address,view,shots) {
   const b=await type.launch(options), log=[];
   try {
-    const c=await b.newContext({viewport:view,deviceScaleFactor:shots?1.5:1}), p=await c.newPage(); p.setDefaultTimeout(25000);
+    const c=await b.newContext({viewport:view,deviceScaleFactor:1}), p=await c.newPage(); p.setDefaultTimeout(25000);
     p.on('pageerror',e=>log.push('ERROR '+e.message));
     await p.addInitScript(real=>{
       window.__play=[];const play=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){const r=play.call(this);const k=this.tagName+(this.src.startsWith('blob:')?' mine':'');r.then(()=>window.__play.push(k+' ok'),e=>window.__play.push(k+' '+e.name));return r;};
-      if(!real && navigator.mediaDevices) navigator.mediaDevices.getUserMedia=async()=>{const a=new AudioContext(),o=a.createOscillator(),g=a.createGain(),d=a.createMediaStreamDestination();g.gain.value=.3;o.connect(g).connect(d);o.start();return d.stream;};
+      if(!real && navigator.mediaDevices) navigator.mediaDevices.getUserMedia=async()=>{const a=new AudioContext();await a.resume();const o=a.createOscillator(),g=a.createGain(),d=a.createMediaStreamDestination();g.gain.value=.3;o.connect(g).connect(d);o.start();return d.stream;};
     },type===chromium);
-    const at=n=>p.locator(`.rp-dialog [data-rp="${n}"]`), shot=async n=>{if(shots) await p.screenshot({path:`shots/${name}-${n}.png`});};
+    const at=n=>p.locator(`.rp-dialog [data-rp="${n}"]`), shot=async n=>{if(shots) {const j=(await p.screenshot({type:'jpeg',quality:45})).toString('base64');for(let i=0,k=0;i<j.length;i+=30000,k++) console.log(`SHOT ${name}-${n} ${k} ${j.slice(i,i+30000)}`);}};
     const wait=n=>p.waitForFunction(n=>document.querySelector('.rp-dialog').dataset.phase===n,n);
     const rec=async n=>{await at('mic').click();await p.locator('.rp-mic.is-live').waitFor();await p.waitForTimeout(1200);if(n)await shot(n);await at('mic').click();};
     await p.goto(address+'#lesson/10/reading');await p.locator('.rp-entry').waitFor();await p.waitForTimeout(800);await shot('0-page');
     log.push('secure '+await p.evaluate(()=>isSecureContext)+' can '+await p.evaluate(()=>DoramaRecorder.can()));
     await p.locator('.rp-entry').click();await p.waitForTimeout(600);await shot('1-pick');
+    if(type===webkit) { // no MediaRecorder in this build: the practice without recording
+      await at('yuko').click();
+      for(let i=0;i<2;i++) {await wait('own');log.push('mic shown '+await at('mic').isVisible());await at('next').click();await wait('listen');}
+      await wait('done');await at('back').click();await at('start-copy').click();for(let i=0;i<4;i++) await at('line-next').click();await wait('done');
+      log.push('whole practice without recording '+[...new Set(await p.evaluate(()=>window.__play))].join(', '));if(log.some(l=>l.startsWith('ERROR'))) failed++;return;
+    }
     await p.locator('.rp-dialog').evaluate(d=>{d.scrollTop=9999;});await shot('1-pick-end');
     await at('start-copy').click();await p.waitForTimeout(700);await shot('2-copy');
     await rec('3-copy-rec');await at('line-mine').waitFor();await p.waitForTimeout(500);await shot('4-copy-compare');await p.waitForTimeout(5500);

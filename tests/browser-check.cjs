@@ -742,19 +742,22 @@ async function speakingPractice() {
   };
   const sent=[], page=await context.newPage();
   const at=(name,p=page)=>p.locator(`.rp-dialog [data-rp="${name}"]`);
-  const phase=(name,p=page)=>p.waitForFunction(n=>document.querySelector('.rp-dialog').dataset.phase===n,name,{timeout:40000});
-  const fits=async(where,p=page)=>assert(await p.locator('.rp-dialog').evaluate(d=>d.scrollWidth<=d.clientWidth && [...d.querySelectorAll('button')].filter(b=>b.offsetParent).every(b=>b.offsetHeight>=44 && b.scrollWidth<=b.clientWidth+1)),'layout '+where);
-  const record=async(ms=1300,p=page)=>{
+  const waitPhase=(name,p=page)=>p.waitForFunction(n=>document.querySelector('.rp-dialog').dataset.phase===n,name,{timeout:40000});
+  const fitsOn=async(where,p=page)=>assert(await p.locator('.rp-dialog').evaluate(d=>d.scrollWidth<=d.clientWidth && [...d.querySelectorAll('button')].filter(b=>b.offsetParent).every(b=>b.offsetHeight>=44 && b.scrollWidth<=b.clientWidth+1)),'layout '+where);
+  const recordOn=async(ms=1300,p=page)=>{
     await at('mic',p).click();
     await p.locator('.rp-dialog .rp-mic.is-live').waitFor();
     assert(await at('back',p).isDisabled());
     await p.waitForTimeout(ms);
     await at('mic',p).click();
   };
+  const phase=waitPhase, fits=fitsOn, record=recordOn;
   try {
     await watch(page);
     let turns=0, lines=0;
-    for(let id=1;id<=14;id++) {
+    // Independent lessons use separate pages so this check stays fast.
+    const oneLesson=async(id,page)=>{
+      const at=name=>page.locator(`.rp-dialog [data-rp="${name}"]`), phase=name=>waitPhase(name,page), fits=where=>fitsOn(where,page), record=()=>recordOn(1300,page);
       await route(page,id);
       assert.equal(await page.locator('.rp-entry').count(),1);
       await page.locator('.rp-entry').click();
@@ -802,7 +805,13 @@ async function speakingPractice() {
       await at('back').click();
       await at('close').click();
       assert.equal(await page.evaluate(()=>window.__made.size+window.__mics),0);
-    }
+    };
+    await Promise.all([0,1,2,3].map(async worker=>{
+      const own=await context.newPage();
+      await watch(own);
+      for(let id=worker+1;id<=14;id+=4) await oneLesson(id,own);
+      await own.close();
+    }));
     // The whole talk with the student's own voice, and recording one line again.
     await route(page,10);
     await page.locator('.rp-entry').click();
