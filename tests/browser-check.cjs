@@ -741,6 +741,7 @@ async function speakingPractice() {
     });
   };
   const sent=[], page=await context.newPage();
+  let turns=0, lines=0;
   const at=(name,p=page)=>p.locator(`.rp-dialog [data-rp="${name}"]`);
   const waitPhase=(name,p=page)=>p.waitForFunction(n=>document.querySelector('.rp-dialog').dataset.phase===n,name,{timeout:40000});
   const fitsOn=async(where,p=page)=>assert(await p.locator('.rp-dialog').evaluate(d=>d.scrollWidth<=d.clientWidth && [...d.querySelectorAll('button')].filter(b=>b.offsetParent).every(b=>b.offsetHeight>=44 && b.scrollWidth<=b.clientWidth+1)),'layout '+where);
@@ -754,7 +755,6 @@ async function speakingPractice() {
   const phase=waitPhase, fits=fitsOn, record=recordOn;
   try {
     await watch(page);
-    let turns=0, lines=0;
     // Independent lessons use separate pages so this check stays fast.
     const oneLesson=async(id,page)=>{
       const at=name=>page.locator(`.rp-dialog [data-rp="${name}"]`), phase=name=>waitPhase(name,page), fits=where=>fitsOn(where,page), record=()=>recordOn(1300,page);

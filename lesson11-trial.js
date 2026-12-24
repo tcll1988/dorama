@@ -72,7 +72,7 @@
     entry.className = 'rp-entry';
     entry.dataset.rp = 'open';
     entry.setAttribute('aria-haspopup','dialog');
-    entry.innerHTML = `<span class="rp-symbol">${icon('talk')}</span><span>役で会話する<small>まねして言う練習や、録音もできます</small></span>${icon('right')}`;
+    entry.innerHTML = `<span class="rp-symbol">${icon('talk')}</span><span>役で会話する<small>録音して聞き比べもできます</small></span>${icon('right')}`;
     slot.querySelector('.dv').after(entry);
     const d = document.createElement('dialog');
     d.className = 'rp-dialog';
@@ -307,7 +307,7 @@
       if(i>=lines.length) return results();
       index=i;
       const line=lines[i], words=timed.find(e=>e.audio===line.audio)?.words;
-      panel('copy','お手本を聞いて、まねしましょう','');
+      panel('copy','聞いて、まねしましょう','');
       set('role','まねして言う');
       set('count',(i+1)+' / '+lines.length);
       q('line-ch').replaceChildren(...(words||[{text:line.ch}]).map(w=>{
