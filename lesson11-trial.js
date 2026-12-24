@@ -1,7 +1,10 @@
 // Shared two-role dialogue practice. The existing watch and practice controllers keep their own state.
+// 2026-12-24: the student can record their own turn (voice-recorder.js) and compare it with the model, and
+// 「まねして言う」 goes through the lines one by one. Recordings stay in this page's memory; nothing is scored.
 (() => {
   'use strict';
   const base = window.DoramaVideo;
+  const recorder = window.DoramaRecorder || {can:()=>false,cancel(){}};
   // The scene and opening cue describe the conversation, without revealing the answer.
   const scenes = {
     1:['出会いと別れのあいさつです。','優子にあいさつしましょう。'],
@@ -55,7 +58,8 @@
     sound:'M3 9h4l5-4v14l-5-4H3zM16 9q3 3 0 6M19 6q6 6 0 12',
     stop:'M6 6h12v12H6z',
     talk:'M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H10l-6 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM7 10h.1m5 0h.1m5 0h.1',
-    check:'M4 12l5 5L20 6'
+    check:'M4 12l5 5L20 6',
+    mic:'M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3ZM5 11a7 7 0 0 0 14 0M12 18v3'
   };
   const icon = k => `<svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[k]}"/></svg>`;
   function attach(slot, cfg, silence) {
@@ -68,7 +72,7 @@
     entry.className = 'rp-entry';
     entry.dataset.rp = 'open';
     entry.setAttribute('aria-haspopup','dialog');
-    entry.innerHTML = `<span class="rp-symbol">${icon('talk')}</span><span>役で会話する<small>${pair}で役を交代できます</small></span>${icon('right')}`;
+    entry.innerHTML = `<span class="rp-symbol">${icon('talk')}</span><span>役で会話する<small>まねして言う練習や、録音もできます</small></span>${icon('right')}`;
     slot.querySelector('.dv').after(entry);
     const d = document.createElement('dialog');
     d.className = 'rp-dialog';
@@ -92,7 +96,13 @@
           <p>${scene}</p>
           ${roleCard(left,intro(left))}
           ${roleCard(right,intro(right))}
-          <small class="rp-note">声に出してみましょう。録音・採点はありません。</small>
+          <div class="rp-copy">
+            <h2>1文ずつ練習する</h2>
+            <button class="rp-role" data-rp="start-copy"><span>まねして言う<small>お手本を1文聞いて、1文言います</small></span>${icon('right')}</button>
+          </div>
+          <small class="rp-note">${recorder.can()?
+            '自分の声を録音して、お手本と聞き比べられます。はじめて録音するときは、マイクの使用を「許可」してください。録音はこの端末の中だけで使い、保存も送信もしません。練習を閉じると消えます。採点はありません。':
+            'このブラウザーでは録音できませんが、声に出す練習はできます。録音するときは、Chrome、Edge、Safari で開いてください。採点はありません。'}</small>
         </div>
         <div data-rp="session" hidden>
           <div class="rp-meta">
@@ -100,7 +110,25 @@
           </div>
           <h2 role="status" aria-live="polite" data-rp="status"></h2>
           <p data-rp="message"></p>
+          <div data-rp="copy" hidden>
+            <div class="rp-line">
+              <p lang="zh-Hans" data-rp="line-ch"></p>
+              <p lang="zh-Latn-pinyin" data-rp="line-py"></p>
+              <p data-rp="line-jp"></p>
+            </div>
+            <div class="rp-tools">
+              <button data-rp="line-model">お手本</button>
+              <button data-rp="line-mine" hidden>自分の声</button>
+              <button data-rp="line-both" hidden>聞き比べる</button>
+            </div>
+            <button class="rp-primary" data-rp="line-next"></button>
+            <button class="rp-plain" data-rp="line-prev">前の文にもどる</button>
+          </div>
           <div data-rp="own" hidden>
+            <div class="rp-rec" data-rp="recbox">
+              <button class="rp-mic" data-rp="mic"></button>
+              <p data-rp="micnote" role="status"></p>
+            </div>
             <button class="rp-primary" data-rp="next">言えた！次へ ${icon('next')}</button>
             <div class="rp-tools">
               <button data-rp="again">${icon('repeat')} もう一度聞く</button>
@@ -116,17 +144,20 @@
                 <small data-rp="error" role="alert"></small>
               </div>
             </div>
+            <button class="rp-plain" data-rp="return" hidden>やめて、もどる</button>
           </div>
           <div data-rp="listen" hidden>
             <button data-rp="pause">${icon('stop')} 一時停止</button>
             <button data-rp="retry" class="rp-primary" hidden>${icon('repeat')} このセリフをもう一度聞く</button>
           </div>
           <div data-rp="done" hidden>
+            <button class="rp-mic" data-rp="whole" hidden></button>
             <button class="rp-primary" data-rp="swap">${icon('swap')} 役を交代してもう一度</button>
             <button data-rp="repeat">${icon('repeat')} 同じ役でもう一度</button>
             <button data-rp="last">最後のセリフをもう一度聞く</button>
+            <div data-rp="review" hidden></div>
           </div>
-          <button data-rp="back">役を選び直す</button>
+          <button data-rp="back">練習を選び直す</button>
         </div>
       </div>`;
     const q = name => d.querySelector('[data-rp="'+name+'"]');
@@ -138,7 +169,12 @@
     const film = d.querySelector('video');
     const stage = d.querySelector('.rp-stage');
     let role, index, phase, modelId=0;
+    // copying: まねして言う　redo: 終わったあとの録音し直し　taking: '' | 'wait' | 'rec' | 'busy'　tour: 通して聞く
+    let copying=false, redo=false, taking='', tour=false, visit=0, glowing=0;
+    const lines=turns.flatMap(t=>t.lines), recs=new Map(), box=q('recbox');
+    const set1 = i => copying ? [lines[i]] : turns[i].lines;
     const range = window.DoramaRange(film,reason => {
+      if(tour!==false) { if(reason==='done') tourStep(tour+1); else results(); return; }
       if(phase!=='listen') return;
       if(reason==='done') step(index+1);
       else suspended(reason==='error');
@@ -152,13 +188,203 @@
       audio.onended=null;
       audio.pause();
       modelButton(false);
+      for(const b of q('review').querySelectorAll('.is-playing')) b.classList.remove('is-playing');
       set('error','');
     }
     function stopAll() {
+      visit++;
+      tour=false;
       stopModel();
       range.cancel();
       film.muted=true;
       stage.classList.remove('is-playing');
+      recorder.cancel();
+      setTaking('');
+      note('');
+    }
+    // One list of sounds with the shared player: recordings of the lesson or the student's own voice.
+    function playList(list,done) {
+      stopModel();
+      const request=modelId;
+      let next=0;
+      async function one() {
+        if(request!==modelId) return;
+        if(next>=list.length) {stopModel();done?.();return;}
+        audio.src=list[next++];
+        audio.onended=one;
+        try { await audio.play(); }
+        catch { if(request===modelId) soundFailed(); }
+      }
+      one();
+    }
+    function soundFailed() {
+      if(tour!==false) {results();}
+      stopModel();
+      if(phase==='own'&&!q('answer').hidden) set('error','再生できませんでした。もう一度お試しください。');
+      else if(phase==='done') set('message','再生できませんでした。もう一度お試しください。');
+      else note('再生できませんでした。もう一度お試しください。');
+    }
+
+    /* 録音 */
+    function note(text) { set('micnote',text); show('micnote',!!text); }
+    function setTaking(state) {
+      taking=state;
+      const mic=q('mic'), on=state==='rec';
+      for(const b of q('session').querySelectorAll('button')) if(b!==mic) b.disabled=!!state;
+      mic.disabled=state==='wait'||state==='busy';
+      mic.classList.toggle('is-live',on);
+      mic.style.setProperty('--level',0);
+      mic.innerHTML=on ? icon('stop')+' 話し終わった' : icon('mic')+(state==='wait'?' マイクの準備中…':state==='busy'?' 録音をまとめています…':recs.has(index)?' もう一度録音する':' 録音して話す');
+    }
+    function forget() {
+      for(const url of recs.values()) URL.revokeObjectURL(url);
+      recs.clear();
+    }
+    async function take() {
+      if(taking==='rec') return endTake();
+      if(taking) return;
+      stopModel();
+      note('');
+      setTaking('wait');
+      const now=visit;
+      try { await recorder.start(level=>q('mic').style.setProperty('--level',level),endTake); }
+      catch(e) {
+        recorder.cancel();
+        if(now!==visit || e.name==='AbortError') return;
+        setTaking('');
+        note((e.name==='NotAllowedError'||e.name==='SecurityError' ? 'マイクが許可されていません。ブラウザーの設定で許可すると録音できます。アプリの中で開いているときは、Chrome や Safari で開いてください。':
+          e.name==='NotFoundError' ? 'マイクが見つかりません。':'マイクを使えませんでした。ほかのアプリがマイクを使っていないか、確かめてください。')+'録音しなくても、声に出して次へ進めます。');
+        return;
+      }
+      if(now!==visit) return recorder.cancel();
+      setTaking('rec');
+      note('録音中です。言い終わったら、ボタンを押してください。');
+      focus('mic');
+    }
+    async function endTake() {
+      if(taking!=='rec') return;
+      const now=visit;
+      setTaking('busy');
+      const got=await recorder.finish();
+      if(now!==visit || !got) return;
+      setTaking('');
+      if(got.quiet) {
+        note('声が小さくて、録音できませんでした。マイクに近づいて、もう一度言ってみましょう。');
+        focus('mic');
+        return;
+      }
+      if(recs.has(index)) URL.revokeObjectURL(recs.get(index));
+      recs.set(index,got.url);
+      note('');
+      if(copying) {setTaking('');copyTools();set('status','聞き比べてみましょう');focus('line-next');compare();}
+      else if(redo) results();
+      else step(index+1);
+    }
+
+    /* まねして言う */
+    const timed=Object.values(window.DRAMA_VOICE_DATA?.entries||{}).flatMap(v=>Object.values(v));
+    function glow() {
+      cancelAnimationFrame(glowing);
+      const words=[...q('line-ch').children], request=modelId;
+      const tick=()=>{
+        const on=request===modelId && phase==='copy', t=audio.currentTime;
+        for(const w of words) w.classList.toggle('rp-now',on && w.dataset.from!==undefined && t>=w.dataset.from && t<=w.dataset.to);
+        if(on) glowing=requestAnimationFrame(tick);
+      };
+      tick();
+    }
+    function model(done) { playList(set1(index).map(l=>l.audio),done); glow(); }
+    function mine(done) { playList([recs.get(index)],done); }
+    function compare() { model(()=>mine()); }
+    function copyTools() {
+      const has=recs.has(index);
+      show('line-mine',has); show('line-both',has);
+      set('line-next',redo?'一覧にもどる':index===lines.length-1?'練習を終える':recs.has(index)||!recorder.can()?'次の文へ':'録音しないで次の文へ');
+      show('line-prev',index>0&&!redo);
+    }
+    function copyStep(i) {
+      stopAll();
+      if(i>=lines.length) return results();
+      index=i;
+      const line=lines[i], words=timed.find(e=>e.audio===line.audio)?.words;
+      panel('copy','お手本を聞いて、まねしましょう','');
+      set('role','まねして言う');
+      set('count',(i+1)+' / '+lines.length);
+      q('line-ch').replaceChildren(...(words||[{text:line.ch}]).map(w=>{
+        const part=document.createElement('span');
+        part.textContent=w.text;
+        if(w.start!==undefined) {part.dataset.from=w.start;part.dataset.to=w.end;}
+        return part;
+      }));
+      set('line-py',line.py); set('line-jp',line.jp);
+      d.querySelector('.rp-line').after(box);
+      box.hidden=!recorder.can();
+      setTaking('');
+      copyTools();
+      q('status').tabIndex=-1;
+      focus('status');
+      model(()=>{ if(!taking&&recorder.can()) focus('mic'); });
+    }
+    function startCopy() { copying=true; redo=false; forget(); copyStep(0); }
+
+    /* 終わったあと */
+    function results() {
+      stopAll();
+      const other=copying?null:roles[roles[role].other];
+      index=copying?lines.length:turns.length;
+      redo=false;
+      if(copying) panel('done','おつかれさまでした！','最後まで練習できました。');
+      else panel('done','おつかれさまでした！','次は'+other.name+'の役で話してみましょう。');
+      const some=recs.size>0;
+      show('swap',!copying);
+      show('last',!copying && turns.at(-1).speaker!==roles[role].speaker);
+      q('repeat').innerHTML=icon('repeat')+(copying?' はじめからもう一度':' 同じ役でもう一度');
+      show('whole',some&&!copying);
+      q('whole').innerHTML=icon('sound')+' 自分の声で通して聞く';
+      show('review',some);
+      q('review').replaceChildren();
+      if(some) {
+        const title=document.createElement('h2');
+        title.textContent='お手本と聞き比べる';
+        q('review').append(title);
+        (copying?lines:turns).forEach((t,i)=>{
+          if(!copying && t.speaker!==roles[role].speaker) return;
+          const row=document.createElement('div'), text=document.createElement('p'), tools=document.createElement('div');
+          row.className='rp-row'; text.lang='zh-Hans'; tools.className='rp-tools';
+          text.textContent=set1(i).map(l=>l.ch).join('');
+          const add=(label,run,on)=>{const b=document.createElement('button');b.textContent=label;b.dataset.say=on;b.addEventListener('click',run);tools.append(b);};
+          const alone=(label,list)=>e=>{const b=e.currentTarget, stop=b.classList.contains('is-playing');if(tour!==false) results();else {stopModel();if(!stop&&b.isConnected) {playList(list());b.classList.add('is-playing');}}};
+          add('お手本',alone('model',()=>set1(i).map(l=>l.audio)),'model');
+          if(recs.has(i)) add('自分の声',alone('mine',()=>[recs.get(i)]),'mine');
+          add(recs.has(i)?'録音し直す':'録音する',()=>again(i),'redo');
+          row.append(text,tools);
+          q('review').append(row);
+        });
+      }
+      focus(copying?'repeat':some?'whole':'swap');
+    }
+    function again(i) {
+      if(copying) {redo=true;copyStep(i);redo=true;copyTools();return;}
+      stopAll();
+      redo=true;
+      index=i;
+      panel('own','この文を録音し直します','');
+      ownBox();
+      for(const key of ['next','again','hint']) show(key,false);
+      show('return',true);
+      hints(2);
+      focus('mic');
+    }
+    function ownBox() { q('own').prepend(box); box.hidden=!recorder.can(); setTaking(''); }
+    function tourStep(k) {
+      stage.classList.remove('is-playing');
+      if(k>=turns.length) return results();
+      tour=k;
+      const now=turns[k], me=now.speaker===roles[role].speaker;
+      set('status',(me?roles[role]:roles[roles[role].other]).name+(me?'（あなた）':''));
+      set('message',now.lines.map(l=>l.ch).join(''));
+      if(me && recs.has(k)) playList([recs.get(k)],()=>tourStep(k+1));
+      else range.play(now.lines[0].start,Math.min(now.lines.at(-1).stop+.03,now.lines.at(-1).end));
     }
     function hints(level) {
       if(level<2) stopModel();
@@ -191,7 +417,7 @@
       phase=name;
       show('pick',name==='pick');
       show('session',name!=='pick');
-      for(const key of ['own','listen','done']) show(key,key===name);
+      for(const key of ['own','listen','done','copy']) show(key,key===name);
       set('status',status||'');
       set('message',message||'');
       d.dataset.phase=name;
@@ -199,6 +425,8 @@
     }
     function pick() {
       stopAll();
+      forget();
+      copying=redo=false;
       panel('pick');
       focus(left);
     }
@@ -221,18 +449,20 @@
       set('role','あなたの役　'+me.name);
       set('count',Math.min(n+1,mine.length)+' / '+mine.length);
       if(!now) {
-        panel('done','おつかれさまでした！','次は'+other.name+'の役で話してみましょう。');
-        show('last',turns.at(-1).speaker!==me.speaker);
-        focus('swap');
+        results();
       } else if(now.speaker===me.speaker) {
         const prompt=i===0?opening:
           now.lines.length>1?'続けて二つのセリフを言いましょう。':
           i===turns.length-1 && id===11?'最後に、お礼を言いましょう。':
           i===turns.length-1?'最後のセリフを声に出しましょう。':'中国語で声に出して答えましょう。';
         panel('own','あなたの番です',prompt);
+        ownBox();
+        show('next',true);
+        show('hint',true);
+        show('return',false);
         show('again',i>0);
         hints(0);
-        focus('next');
+        focus(recorder.can()?'mic':'next');
       } else {
         panel('listen',other.name+'の番です',now.lines.length>1?'二つのセリフを続けて聞きましょう。':i===turns.length-1?'最後のひと言を聞きましょう。':'相手のセリフを聞きましょう。');
         show('pause',true);
@@ -248,45 +478,40 @@
     }
     function begin(key) {
       role=key;
+      copying=redo=false;
+      forget();
       step(0);
     }
     function pause() {
       if(!d.open) return;
       if(phase==='listen') suspended(false);
+      else if(tour!==false) results();
+      else if(taking) {
+        visit++;
+        recorder.cancel(true);
+        setTaking('');
+        note('画面を離れたので、録音を止めました。もう一度録音してください。');
+      }
       else stopModel();
     }
     function close() {
       phase='closed';
       stopAll();
+      recorder.cancel(true);
+      forget();
       if(d.open) d.close();
     }
     film.addEventListener('playing',()=>{
-      if(phase==='listen'&&!film.paused) stage.classList.add('is-playing');
+      if((phase==='listen'||tour!==false)&&!film.paused) stage.classList.add('is-playing');
     });
-    film.addEventListener('error',()=>{if(phase==='listen') suspended(true);});
-    function modelFailed() {
-      stopModel();
-      set('error','再生できませんでした。もう一度お試しください。');
-    }
-    audio.addEventListener('error',()=>{
-      if(phase==='own'&&!q('answer').hidden && audio.onended) modelFailed();
-    });
+    film.addEventListener('error',()=>{if(phase==='listen') suspended(true);else if(tour!==false) results();});
+    audio.addEventListener('error',()=>{ if(audio.onended) soundFailed(); });
     on('model',()=>{
       const playing=!!audio.onended;
       stopModel();
       if(playing || phase!=='own') return;
-      const request=modelId, group=turns[index].lines;
-      let next=0;
-      async function playLine() {
-        if(request!==modelId || phase!=='own') return;
-        if(next>=group.length) {stopModel();return;}
-        audio.src=group[next++].audio;
-        audio.onended=playLine;
-        try { await audio.play(); }
-        catch { if(request===modelId) modelFailed(); }
-      }
+      playList(turns[index].lines.map(l=>l.audio));
       modelButton(true);
-      playLine();
     });
     on('hint',()=>hints(q('hints').hidden?1:0));
     on('reveal',()=>hints(2));
@@ -298,7 +523,21 @@
     on('back',pick);
     for(const key of [left,right]) on(key,()=>begin(key));
     on('swap',()=>begin(roles[role].other));
-    on('repeat',()=>begin(role));
+    on('repeat',()=>copying?startCopy():begin(role));
+    on('mic',take);
+    on('return',results);
+    on('whole',()=>{
+      if(tour!==false) return results();
+      stopModel();
+      q('whole').innerHTML=icon('stop')+' 止める';
+      tourStep(0);
+    });
+    on('start-copy',startCopy);
+    on('line-model',()=>{set('status','まねして言ってみましょう');model();});
+    on('line-mine',()=>mine());
+    on('line-both',compare);
+    on('line-next',()=>redo?results():copyStep(index+1));
+    on('line-prev',()=>copyStep(index-1));
     on('close',close);
     d.addEventListener('cancel',e=>{e.preventDefault();close();});
     d.addEventListener('keydown',e=>{if(e.repeat&&['Enter',' '].includes(e.key)) e.preventDefault();});
@@ -306,7 +545,7 @@
     entry.addEventListener('click',()=>{
       silence();
       if(!d.isConnected) document.body.append(d);
-      if(!film.hasAttribute('src')) {film.preload='metadata';film.src=cfg.src;}
+      if(!film.hasAttribute('src')) {film.preload='metadata';film.src=cfg.src;film.load();}
       d.showModal();
       pick();
     });

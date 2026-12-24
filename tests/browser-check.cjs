@@ -722,10 +722,151 @@ async function tapToHear() {
   } finally {await page.close();}
 }
 
-(async()=>{
-  browser=await chromium.launch({...(process.env.CHROMIUM_PATH ? {executablePath:process.env.CHROMIUM_PATH} : {}),headless:true});
+// 役で会話する with recording, and まねして言う. Chromium supplies a pretend microphone that beeps once a second.
+async function speakingPractice() {
+  const url=new URL(base), context=await browser.newContext({viewport:{width:390,height:844},permissions:['microphone']});
+  const watch=async page=>{
+    page.setDefaultTimeout(20000);
+    page.on('pageerror',error=>errors.push(error.message));
+    page.on('request',request=>{ if(request.method()!=='GET' || !/^(blob:|data:)/.test(request.url()) && new URL(request.url()).origin!==url.origin) sent.push(request.method()+' '+request.url()); });
+    await page.addInitScript(()=>{
+      window.__mics=0;window.__made=new Set();window.__heard=[];
+      const media=navigator.mediaDevices, get=media?.getUserMedia?.bind(media);
+      if(get) media.getUserMedia=async c=>{const s=await get(c);window.__mics++;s.getTracks().forEach(t=>{const stop=t.stop.bind(t);let off=false;t.stop=()=>{if(!off){off=true;window.__mics--;}stop();};});return s;};
+      const make=URL.createObjectURL, drop=URL.revokeObjectURL;
+      URL.createObjectURL=b=>{const u=make.call(URL,b);window.__made.add(u);return u;};
+      URL.revokeObjectURL=u=>{window.__made.delete(u);drop.call(URL,u);};
+      const play=HTMLMediaElement.prototype.play;
+      HTMLMediaElement.prototype.play=function(){ if(this.tagName==='AUDIO' && this.closest('.rp-dialog')) {window.__heard.push(this.src.startsWith('blob:')?'mine':'model');this.playbackRate=3;} return play.call(this); };
+    });
+  };
+  const sent=[], page=await context.newPage();
+  const at=(name,p=page)=>p.locator(`.rp-dialog [data-rp="${name}"]`);
+  const phase=(name,p=page)=>p.waitForFunction(n=>document.querySelector('.rp-dialog').dataset.phase===n,name,{timeout:40000});
+  const fits=async(where,p=page)=>assert(await p.locator('.rp-dialog').evaluate(d=>d.scrollWidth<=d.clientWidth && [...d.querySelectorAll('button')].filter(b=>b.offsetParent).every(b=>b.offsetHeight>=44 && b.scrollWidth<=b.clientWidth+1)),'layout '+where);
+  const record=async(ms=1300,p=page)=>{
+    await at('mic',p).click();
+    await p.locator('.rp-dialog .rp-mic.is-live').waitFor();
+    assert(await at('back',p).isDisabled());
+    await p.waitForTimeout(ms);
+    await at('mic',p).click();
+  };
   try {
-    const available={home:homeAndFirstScreen,layout:routesAndLayout,audio:allAudio,controls,voices:voiceControls,grammar:grammarExperience,gacha:gachaExperience,tap:tapToHear};
+    await watch(page);
+    let turns=0, lines=0;
+    for(let id=1;id<=14;id++) {
+      await route(page,id);
+      assert.equal(await page.locator('.rp-entry').count(),1);
+      await page.locator('.rp-entry').click();
+      // One sentence at a time: hear, record, compare. Every lesson shows every line; two are recorded.
+      await at('start-copy').click();
+      const all=await page.evaluate(id=>DRAMA_LESSON_VIDEO[id].turns.flatMap(t=>t.lines.map(l=>l.ch)),id);
+      for(const [i,ch] of all.entries()) {
+        await page.waitForFunction(n=>document.querySelector('.rp-dialog [data-rp="count"]').textContent===n,`${i+1} / ${all.length}`);
+        assert.equal(await at('line-ch').innerText(),ch);
+        if(i===0) await page.locator('.rp-line .rp-now').first().waitFor();
+        if(i<2) {
+          await fits(`copy ${id}`);
+          await page.evaluate(()=>{window.__heard.length=0;});
+          await record();
+          await page.waitForFunction(()=>window.__heard.join()==='model,mine');
+          assert(await at('line-mine').isVisible() && await at('line-both').isVisible());
+          assert.equal(await page.evaluate(()=>window.__mics),0,'microphone left on');
+        }
+        lines++;
+        await at('line-next').click();
+      }
+      await phase('done');
+      assert.equal(await page.locator('.rp-row').count(),all.length);
+      assert.equal(await page.locator('.rp-row [data-say="mine"]').count(),Math.min(2,all.length));
+      await fits(`copy end ${id}`);
+      await at('back').click();
+      assert.equal(await page.evaluate(()=>window.__made.size),0,'recordings kept after leaving');
+      // Take a role: first line recorded, the others said without recording; then hear the whole talk.
+      const roles=await page.locator('.rp-dialog [data-rp="pick"] > .rp-role').count();
+      assert.equal(roles,2);
+      const role=page.locator('.rp-dialog [data-rp="pick"] > .rp-role').nth(id%2);
+      await role.click();
+      await phase('own');
+      assert.equal(await at('ch').isVisible(),false);
+      await fits(`own ${id}`);
+      await record();
+      turns++;
+      for(;;) {
+        await page.waitForFunction(()=>/^(own|done)$/.test(document.querySelector('.rp-dialog').dataset.phase) && !document.querySelector('.rp-dialog .rp-mic').disabled,null,{timeout:40000});
+        if(await page.locator('.rp-dialog').getAttribute('data-phase')==='done') break;
+        await at('next').click();
+      }
+      assert.equal(await page.locator('.rp-row [data-say="mine"]').count(),1);
+      await fits(`role end ${id}`);
+      await at('back').click();
+      await at('close').click();
+      assert.equal(await page.evaluate(()=>window.__made.size+window.__mics),0);
+    }
+    // The whole talk with the student's own voice, and recording one line again.
+    await route(page,10);
+    await page.locator('.rp-entry').click();
+    await page.locator('.rp-dialog [data-rp="yuko"]').click();
+    await phase('own'); await record();
+    await page.waitForFunction(()=>document.querySelector('.rp-dialog').dataset.phase==='own' && document.querySelector('.rp-dialog [data-rp="count"]').textContent==='2 / 2',null,{timeout:40000});
+    await record(); await phase('done');
+    await page.evaluate(()=>{window.__heard.length=0;window.__seen=[];new MutationObserver(()=>{const t=document.querySelector('.rp-dialog [data-rp="status"]').textContent;if(window.__seen.at(-1)!==t)window.__seen.push(t);}).observe(document.querySelector('.rp-dialog [data-rp="status"]'),{childList:true,characterData:true,subtree:true});});
+    await at('whole').click();
+    await page.waitForFunction(()=>window.__seen.at(-1)==='おつかれさまでした！',null,{timeout:60000});
+    assert.deepEqual(await page.evaluate(()=>window.__seen),['優子（あなた）','店員','優子（あなた）','店員','おつかれさまでした！']);
+    assert.deepEqual(await page.evaluate(()=>window.__heard),['mine','mine']);
+    await page.locator('.rp-row [data-say="redo"]').first().click();
+    await phase('own'); assert(await at('ch').isVisible()); assert.equal(await at('next').isVisible(),false);
+    await record(); await phase('done');
+    assert.equal(await page.evaluate(()=>window.__made.size),2);
+    await page.locator('.rp-row [data-say="redo"]').last().click(); await at('return').click(); await phase('done');
+    // Closing in the middle of a recording switches the microphone off.
+    await at('repeat').click(); await phase('own');
+    await at('mic').click(); await page.locator('.rp-dialog .rp-mic.is-live').waitFor();
+    await at('close').click();
+    assert.equal(await page.evaluate(()=>window.__made.size+window.__mics),0,'close leaves something on');
+    for(const [width,height] of [[320,640],[375,667],[844,390],[1366,768]]) {
+      await page.setViewportSize({width,height});
+      await page.locator('.rp-entry').click(); await fits(`pick ${width}`);
+      await at('start-copy').click(); await phase('copy'); await fits(`copy ${width}`);
+      await at('back').click(); await at('close').click();
+    }
+    assert.deepEqual(sent,[],'nothing leaves the page');
+  } finally {await context.close();}
+  // Refused, and no microphone support at all: a message in Japanese, and the practice still works to the end.
+  for(const kind of ['refused','unsupported']) {
+    const other=await browser.newContext({viewport:{width:390,height:844},permissions:[]}), page=await other.newPage();
+    try {
+      await watch(page);
+      await page.addInitScript(kind=>{
+        if(kind==='refused') navigator.mediaDevices.getUserMedia=async()=>{throw new DOMException('','NotAllowedError');};
+        else delete window.MediaRecorder;
+      },kind);
+      await route(page,2);
+      await page.locator('.rp-entry').click();
+      if(kind==='unsupported') assert((await page.locator('.rp-note').innerText()).includes('録音できません'));
+      await page.locator('.rp-dialog [data-rp="yuko"]').click(); await phase('own',page);
+      if(kind==='refused') {
+        await at('mic',page).click(); await at('micnote',page).filter({hasText:'許可されていません'}).waitFor();
+        assert(await at('mic',page).isEnabled());
+      } else assert.equal(await at('mic',page).isVisible(),false);
+      await at('next',page).click();
+      await page.waitForFunction(()=>document.querySelector('.rp-dialog').dataset.phase==='own' && document.querySelector('.rp-dialog [data-rp="count"]').textContent==='2 / 2',null,{timeout:40000});
+      await at('next',page).click(); await phase('done',page);
+      assert.equal(await at('whole',page).isVisible(),false); assert.equal(await at('review',page).isVisible(),false);
+      await at('back',page).click(); await at('start-copy',page).click();
+      for(let i=0;i<4;i++) await at('line-next',page).click();
+      await phase('done',page);
+    } finally {await other.close();}
+  }
+  report.checks.speaking={lessons:14,linesShown:lines,roleTurnsRecorded:turns,wholeTalk:true,recordAgain:true,recordingsDropped:true,microphoneOff:true,nothingSent:true,refused:true,unsupported:true};
+  console.log('Speaking practice PASS');
+}
+
+(async()=>{
+  browser=await chromium.launch({...(process.env.CHROMIUM_PATH ? {executablePath:process.env.CHROMIUM_PATH} : {}),headless:true,args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});
+  try {
+    const available={home:homeAndFirstScreen,layout:routesAndLayout,audio:allAudio,controls,voices:voiceControls,grammar:grammarExperience,gacha:gachaExperience,tap:tapToHear,speaking:speakingPractice};
     const selected=process.env.BROWSER_SUITES ? process.env.BROWSER_SUITES.split(',') : Object.keys(available);
     assert(selected.length && selected.every(name=>available[name]),'unknown BROWSER_SUITES');
     report.suites=selected;

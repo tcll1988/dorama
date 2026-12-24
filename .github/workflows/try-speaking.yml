@@ -1,0 +1,42 @@
+name: Try speaking practice before release
+on:
+  push:
+    branches: [speaking-practice]
+permissions:
+  contents: read
+jobs:
+  suites:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [speaking, 'home,tap', 'layout,controls', audio, 'voices,grammar,gacha']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - run: |
+          npm install --no-save --package-lock=false playwright@1.62.1
+          npx playwright install --with-deps chromium
+          node tests/study-check.js
+          python3 tools/build-tap.py --check
+          npx --yes http-server@14.1.1 . -p 8000 -s -c-1 &
+          sleep 4
+          BROWSER_SUITES='${{ matrix.suite }}' node tests/browser-check.cjs http://127.0.0.1:8000/ /tmp/r.json
+  browsers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - run: |
+          npm install --no-save --package-lock=false playwright@1.62.1
+          npx playwright install --with-deps chromium webkit firefox
+          npx --yes http-server@14.1.1 . -p 8000 -s -c-1 &
+          sleep 4
+          mkdir -p shots && node tests/try-speaking.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: shots, path: shots/, retention-days: 3}
