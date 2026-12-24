@@ -228,6 +228,8 @@ async function controls() {
     await page.locator('[data-action="help"]').click();
     await page.locator('[data-action="help-close"]').last().click();
     assert.equal(await page.locator('#help-dialog').evaluate(el=>el.open),false);
+    // Focus goes back to the help button a moment after closing; wait for it, or it would undo the skip link.
+    await page.waitForFunction(()=>document.activeElement?.dataset.action==='help');
     await page.locator('.skip').focus();await page.keyboard.press('Enter');
     assert.equal(await page.evaluate(()=>document.activeElement.id),'main');
     await page.setViewportSize({width:390,height:844});

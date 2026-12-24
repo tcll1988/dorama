@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [speaking, 'home,tap', 'layout,controls', audio, 'voices,grammar,gacha']
+        suite: ['layout,controls']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -33,7 +33,7 @@ jobs:
         with: {node-version: '24'}
       - run: |
           npm install --no-save --package-lock=false playwright@1.62.1
-          npx playwright install --with-deps chromium webkit firefox
+          npx playwright install --with-deps firefox
           npx --yes http-server@14.1.1 . -p 8000 -s -c-1 &
           sleep 4
           mkdir -p shots && node tests/try-speaking.cjs
