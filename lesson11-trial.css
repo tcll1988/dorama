@@ -94,3 +94,30 @@ dialog.rp-dialog {
 }
 
 .rp-dialog [data-rp=jp],.rp-dialog [data-rp=py] { white-space:pre-line }
+
+/* 録音と「まねして言う」（2026-12-24） */
+.rp-dialog button:disabled { opacity:.45; cursor:default }
+.rp-dialog .rp-mic { position:relative; overflow:hidden; min-height:55px; margin-bottom:12px; border:0; background:var(--rp-accent); color:#fff; font-size:19px; box-shadow:0 3px 0 #004e48 }
+.rp-dialog .rp-mic:disabled { opacity:.7 }
+.rp-dialog .rp-mic.is-live { background:#b4232d; box-shadow:0 3px 0 #7d141c }
+.rp-dialog .rp-mic.is-live::before { content:""; position:absolute; inset:auto 0 0; height:7px; background:#ffd9dc; transform:scaleX(var(--level,0)); transform-origin:left }
+.rp-main .rp-rec p { margin:0 0 12px; color:#9a2b1f; font-size:14px }
+.rp-main .rp-copy h2 { margin:16px 0 8px; font-size:18px }
+.rp-dialog .rp-copy .rp-role { background:#fff; border-color:var(--rp-edge); margin:0 }
+.rp-dialog .rp-copy .rp-role small { margin-top:0 }
+.rp-line { margin-bottom:14px; padding:14px; border-radius:14px; background:#f0f7f6 }
+.rp-main .rp-line p { margin:0 }
+.rp-main .rp-line [data-rp=line-ch] { font:700 25px/1.55 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; color:var(--rp-ink) }
+.rp-main .rp-line [data-rp=line-py] { font:500 17px/1.5 -apple-system,BlinkMacSystemFont,Arial,sans-serif; color:var(--rp-accent) }
+.rp-main .rp-line [data-rp=line-jp] { margin-top:4px; font-size:15px }
+.rp-line .rp-now { background:#ffe8a3; border-radius:5px }
+.rp-dialog [data-rp=copy] .rp-primary { margin:12px 0 6px; font-size:17px }
+.rp-dialog .rp-plain { background:none; color:#45616c; border:0; min-height:44px; font-size:15px; text-decoration:underline; text-underline-offset:4px }
+.rp-main [data-rp=review] { margin-top:14px; border-top:1px solid var(--rp-edge); padding-top:12px }
+.rp-main [data-rp=review] h2 { font-size:18px }
+.rp-main .rp-row p { margin:12px 0 6px; color:var(--rp-ink); font:700 18px/1.5 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif }
+.rp-dialog .rp-row button { min-height:44px; font-size:15px }
+.rp-dialog .rp-row .is-playing { background:#e3f5ef; border-color:var(--rp-accent); color:var(--rp-accent) }
+.rp-dialog[data-phase=copy] .rp-stage { aspect-ratio:3/1 }
+@media (max-height:690px) { .rp-dialog[data-phase=copy] .rp-stage { display:none } }
+@media (forced-colors:active) { .rp-line .rp-now { outline:2px solid Highlight } .rp-dialog .rp-mic { border:1px solid ButtonText } }
