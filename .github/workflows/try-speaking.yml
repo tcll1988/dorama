@@ -5,35 +5,23 @@ on:
 permissions:
   contents: read
 jobs:
-  suites:
+  loop:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
-        suite: [speaking, 'home,tap', 'layout,controls', audio, 'voices,grammar,gacha']
+        ref: [8a764485584f58615779d03f95cf9ce4f2687473, speaking-practice]
+        n: [1, 2, 3]
     steps:
       - uses: actions/checkout@v4
+        with: {ref: '${{ matrix.ref }}'}
       - uses: actions/setup-node@v4
         with: {node-version: '24'}
       - run: |
-          npm install --no-save --package-lock=false playwright@1.62.1
-          npx playwright install --with-deps chromium
-          node tests/study-check.js
-          python3 tools/build-tap.py --check
+          npm install --no-save --package-lock=false playwright@1.62.1 >/dev/null
+          npx playwright install --with-deps chromium >/dev/null
           npx --yes http-server@14.1.1 . -p 8000 -s -c-1 &
           sleep 4
-          BROWSER_SUITES='${{ matrix.suite }}' node tests/browser-check.cjs http://127.0.0.1:8000/ /tmp/r.json
-  browsers:
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: {node-version: '24'}
-      - run: |
-          npm install --no-save --package-lock=false playwright@1.62.1
-          npx playwright install --with-deps chromium
-          npx --yes http-server@14.1.1 . -p 8000 -s -c-1 &
-          sleep 4
-          node tests/skip-loop.cjs
+          sed -i "s/assert.equal(await page.evaluate(()=>document.activeElement.id),'main');/assert.equal(await page.evaluate(()=>document.activeElement.id||document.activeElement.outerHTML.slice(0,200)),'main');/" tests/browser-check.cjs
+          for i in 1 2 3; do BROWSER_SUITES=layout,controls node tests/browser-check.cjs http://127.0.0.1:8000/ /tmp/r.json >/tmp/o 2>&1 && echo "ROUND ok" || { echo "ROUND bad"; grep -A12 "+ \[" /tmp/o; }; done
