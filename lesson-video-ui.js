@@ -5,9 +5,9 @@ window.DoramaVideoMarkup = function (slot, cfg) {
   slot.innerHTML = `<section class="dv" aria-label="アニメ">
     <p class="dv-note" data-v="role" hidden></p>
     <div class="dv-screen">
-      <video controls playsinline webkit-playsinline preload="none" aria-label="この課の会話アニメ" disablepictureinpicture></video>
+      <video controls playsinline webkit-playsinline preload="none" width="1280" height="720" aria-label="この課の会話アニメ" disablepictureinpicture></video>
       <button type="button" class="dv-poster" data-v="poster">
-        <img src="${scene}" alt=""><span class="dv-poster-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m8 5 11 7-11 7V5Z"/></svg></span><span class="dv-poster-label">アニメを見る</span>
+        <img src="${scene}" alt=""><span class="dv-poster-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m8 5 11 7-11 7V5Z"/></svg></span><span class="dv-poster-label" data-v="poster-label">アニメを見る</span>
       </button>
       <div class="dv-cover" data-v="cover" hidden><span>画面の案内に沿って声に出しましょう。</span></div>
     </div>
@@ -34,8 +34,13 @@ window.DoramaVideoMarkup = function (slot, cfg) {
     </div>
   </section>
   <details class="dv-more">
-    <summary>くり返し再生・会話練習（録音なし）</summary>
-    <div class="dv-switch" role="group" aria-label="学習モード">
+    <summary>字幕動画・くり返し再生・会話練習（録音なし）</summary>
+    <div class="dv-switch" data-v="kind-switch" role="group" aria-label="動画の種類">
+      <button type="button" data-v="kind-anim" aria-pressed="true">アニメ</button>
+      <button type="button" data-v="kind-text" aria-pressed="false">字幕動画</button>
+    </div>
+    <p class="dv-size-note" data-v="text-size" hidden></p>
+    <div class="dv-switch" data-v="mode-switch" role="group" aria-label="学習モード">
       <button type="button" data-v="watch" aria-pressed="true">アニメを見る</button>
       <button type="button" data-v="practice" aria-pressed="false">会話練習（録音なし）</button>
     </div>

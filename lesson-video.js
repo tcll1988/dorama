@@ -1,10 +1,13 @@
 /* Gemini practice controller, integrated and verified against the course. */
 (() => {
   'use strict';
-  const blank = () => ({slot:null, cfg:null, stopAudio:null, v:null, rng:null, mode:'watch', idx:0, phase:'idle', open:''});
+  const blank = () => ({slot:null, cfg:null, stopAudio:null, v:null, rng:null, kind:'anim', mode:'watch', idx:0, phase:'idle', open:''});
   let S = blank();
   const q = name => S.slot?.querySelector('[data-v=' + name + ']');
   const turns = () => S.cfg?.turns || [];
+  const hasText = () => Boolean(S.cfg?.textVideo?.src);
+  const isText = () => S.kind === 'text' && hasText();
+  const activeSrc = () => isText() ? S.cfg.textVideo.src : S.cfg.src;
   const animation = () => turns()[S.idx];
   const response = () => turns()[S.idx+1];
   const lastRound = () => S.idx+2 >= turns().length;
@@ -18,7 +21,7 @@
   const syncResume = () => {
     const idx=saved();
     const total=Math.ceil(turns().length/2);
-    const offer=idx>0 && (S.mode==='watch' || (S.idx===0&&S.phase==='idle'));
+    const offer=!isText() && idx>0 && (S.mode==='watch' || (S.idx===0&&S.phase==='idle'));
     q('resume-box').hidden=!offer;
     if(offer) q('resume-label').textContent=`前回の続き（${1+(idx>>1)}/${total}）から始めますか？`;
   };
@@ -34,7 +37,23 @@
   const hide = (name,hidden) => { q(name).hidden=hidden; };
   const syncView = () => {
     if (!S.slot) return;
-    const rp=S.mode==='practice', waiting=S.phase==='wait', done=S.phase==='done', error=S.phase==='error';
+    const text=isText(), rp=S.mode==='practice', waiting=S.phase==='wait', done=S.phase==='done', error=S.phase==='error';
+    S.slot.querySelector('.dv')?.setAttribute('aria-label',text?'字幕動画':'アニメ');
+    S.v.setAttribute('aria-label',text?'この課の字幕動画（ピンイン・ハイライト付き）':'この課の会話アニメ');
+    if(q('poster-label')) q('poster-label').textContent=text?'字幕動画を見る':'アニメを見る';
+    if(q('kind-switch')) hide('kind-switch',!hasText());
+    q('kind-anim')?.setAttribute('aria-pressed',String(!text));
+    q('kind-text')?.setAttribute('aria-pressed',String(text));
+    if(q('mode-switch')) hide('mode-switch',text);
+    if(q('text-size')){
+      hide('text-size',!text);
+      if(text){
+        const mb=S.cfg.textVideo.sizeMB;
+        const size=typeof mb==='number'?`約${mb.toFixed(1)} MB`:'';
+        const wifi=typeof mb==='number' && mb>7?'・Wi-Fi環境おすすめ':'';
+        q('text-size').textContent=`ピンイン・語句ハイライト付き${size?`（${size}${wifi}）`:''}`;
+      }
+    }
     S.v.controls=!rp;
     q('watch').setAttribute('aria-pressed',String(!rp));
     q('practice').setAttribute('aria-pressed',String(rp));
@@ -74,7 +93,7 @@
     q('hint').setAttribute('aria-expanded',String(!ex.hidden && S.open==='hint'));
     q('answer').setAttribute('aria-expanded',String(!ex.hidden && S.open==='answer'));
     const number=1+(S.idx>>1), total=Math.ceil(turns().length/2);
-    q('status').textContent=error?'動画を再生できませんでした。もう一度お試しください。「全文を聞く」でも学習できます。':
+    q('status').textContent=error?(text?'字幕動画を再生できませんでした。通信環境を確認するか、「アニメ」や「全文を聞く」をお使いください。':'動画を再生できませんでした。もう一度お試しください。「全文を聞く」でも学習できます。'):
       !rp?'':done?'練習おつかれさまでした。何度でも練習できます。':
       `${number} / ${total}　${waiting ? (response()?'あなたの番です。中国語で答えましょう。':'最後のセリフです。') : (S.phase==='playing'?'アニメのセリフを聞いています。':'アニメのセリフを聞きましょう。')}`;
   };
@@ -87,8 +106,28 @@
     syncView();
     S.rng.play(range.s,range.e);
   };
-  const setMode = (mode,idx=0) => {
+  const setKind = kind => {
     if (!S.slot) return;
+    const next=kind==='text' && hasText() ? 'text' : 'anim';
+    if (S.kind===next) return;
+    S.rng.cancel();
+    S.v.pause();
+    S.kind=next;
+    S.mode='watch';
+    S.open='';
+    S.idx=0;
+    S.phase='idle';
+    S.v.disableRemotePlayback=false;
+    S.v.muted=false;
+    S.v.loop=q('loop').checked;
+    S.v.preload='none';
+    S.v.src=activeSrc();
+    S.v.load();
+    q('poster').hidden=false;
+    syncView();
+  };
+  const setMode = (mode,idx=0) => {
+    if (!S.slot || (mode==='practice' && isText())) return;
     S.mode=mode; S.open=''; S.idx=idx; S.phase='idle';
     S.rng.cancel();
     S.v.disableRemotePlayback=mode==='practice';
@@ -127,6 +166,8 @@
     const on=(name,f)=>q(name).addEventListener('click',f);
     v.addEventListener('play',stopOther);
     v.addEventListener('error',()=>{if(S.v===v){S.rng.cancel();S.phase='error';syncView();}});
+    if(q('kind-anim')) on('kind-anim',()=>setKind('anim'));
+    if(q('kind-text')) on('kind-text',()=>setKind('text'));
     on('watch',()=>setMode('watch'));
     on('practice',()=>{if(S.mode!=='practice')setMode('practice');});
     on('resume',()=>{

@@ -597,7 +597,68 @@ async function homeAndFirstScreen() {
     await page.locator('.rp-entry').click();
     assert(await page.locator('.rp-dialog').evaluate(el=>el.open));
     await page.locator('.rp-dialog [data-rp="close"]').click();
-    report.checks.home={firstVisit:true,resume:true,earlierRecordsKept:true,lessonLinksOpenLesson:true,backKeepsPlace:true,firstScreen:'14 lessons × 4 sizes',stickyTabs:true,videoPicture:true,foldedPractice:true};
+    // Text video (字幕動画): folded switch, no autoplay/preload, blocks practice & resume, size/Wi-Fi hint, and mobile fit.
+    const rpKey='dorama-roleplay-v1:5';
+    await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({lesson:5,idx:2,total:DRAMA_LESSON_VIDEO[5].turns.length,when:Date.now()})),rpKey);
+    try {
+      await route(page,5);
+      assert.equal(await page.locator('[data-v="resume-box"]').isVisible(),true);
+      assert((await page.locator('.dv-more > summary').innerText()).includes('字幕動画'));
+      await page.locator('.dv-more > summary').click();
+      await page.locator('[data-v="practice"]').click();
+      assert.equal(await page.locator('[data-v="panel"]').isVisible(),true);
+      assert.equal(await page.locator('[data-v="resume-box"]').isVisible(),true);
+      await page.locator('[data-v="kind-text"]').click();
+      assert.equal(await page.locator('[data-v="kind-text"]').getAttribute('aria-pressed'),'true');
+      assert.equal(await page.locator('[data-v="kind-anim"]').getAttribute('aria-pressed'),'false');
+      const textState=await page.evaluate(()=>{const v=document.querySelector('.dv video');return {src:v.src,preload:v.preload,paused:v.paused,label:v.getAttribute('aria-label')||''};});
+      assert(textState.src.includes('media/text-video/05.mp4'),`unexpected text src: ${textState.src}`);
+      assert.equal(textState.preload,'none');
+      assert.equal(textState.paused,true);
+      assert(textState.label.includes('字幕動画'),`unexpected text video label: ${textState.label}`);
+      assert.equal(await page.locator('.dv-poster').isVisible(),true);
+      assert.equal(await page.locator('[data-v="poster-label"]').innerText(),'字幕動画を見る');
+      assert.equal(await page.locator('[data-v="mode-switch"]').isVisible(),false);
+      assert.equal(await page.locator('[data-v="panel"]').isVisible(),false);
+      assert.equal(await page.locator('[data-v="resume-box"]').isVisible(),false);
+      const l5Size=await page.locator('[data-v="text-size"]').innerText();
+      assert.equal(await page.locator('[data-v="text-size"]').isVisible(),true);
+      assert(l5Size.includes('14.9 MB') && l5Size.includes('Wi-Fi'),`unexpected L5 text-size: ${l5Size}`);
+      await page.locator('.dv-poster').click();
+      await page.waitForFunction(()=>{const v=document.querySelector('.dv video');return v.currentTime>0.1 && !v.paused && !v.muted;});
+      assert.equal(await page.locator('.dv-poster').isVisible(),false);
+      await page.locator('[data-v="kind-anim"]').click();
+      const animState=await page.evaluate(()=>{const v=document.querySelector('.dv video');return {src:v.src,preload:v.preload,paused:v.paused};});
+      assert.equal(animState.paused,true);
+      assert(animState.src.includes('media/lesson/05.mp4'),`unexpected anim src: ${animState.src}`);
+      assert.equal(animState.preload,'none');
+      assert.equal(await page.locator('.dv-poster').isVisible(),true);
+      assert.equal(await page.locator('[data-v="poster-label"]').innerText(),'アニメを見る');
+      assert.equal(await page.locator('[data-v="text-size"]').isVisible(),false);
+      assert.equal(await page.locator('[data-v="mode-switch"]').isVisible(),true);
+    } finally {
+      await page.evaluate(key=>localStorage.removeItem(key),rpKey);
+    }
+    await route(page,1);
+    await page.locator('.dv-more > summary').click();
+    await page.locator('[data-v="kind-text"]').click();
+    assert.equal(await page.locator('[data-v="text-size"]').isVisible(),true);
+    const l1Size=await page.locator('[data-v="text-size"]').innerText();
+    assert(l1Size.includes('1.6 MB') && !l1Size.includes('Wi-Fi'),`unexpected L1 text-size: ${l1Size}`);
+    await route(page,5);
+    await page.locator('.dv-more > summary').click();
+    for(const [width,height] of [[320,568],[360,740]]) {
+      await page.setViewportSize({width,height});
+      for(const kind of ['anim','text']) {
+        await page.locator(`[data-v="kind-${kind}"]`).click();
+        assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),`text-video overflow at ${width}x${height} ${kind}`);
+        for(const btn of ['kind-anim','kind-text']) {
+          const box=await page.locator(`[data-v="${btn}"]`).boundingBox();
+          assert(box && box.height>=44,`${btn} height ${box?.height} < 44 at ${width}x${height} ${kind}`);
+        }
+      }
+    }
+    report.checks.home={firstVisit:true,resume:true,earlierRecordsKept:true,lessonLinksOpenLesson:true,backKeepsPlace:true,firstScreen:'14 lessons × 4 sizes',stickyTabs:true,videoPicture:true,foldedPractice:true,textVideo:true};
     console.log('Lesson list, resume, first screens, sticky tabs and video picture PASS');
   } finally {await page.close();}
 }

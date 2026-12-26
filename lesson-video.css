@@ -15,7 +15,8 @@
 /* 収納した「くり返し再生・会話練習（録音なし）」 */
 .dv-more > summary {
   display: flex; align-items: center; justify-content: center; gap: 7px;
-  min-block-size: var(--touch, 44px); padding: 0 8px; border-radius: 8px;
+  min-block-size: var(--touch, 44px); padding: 6px 8px; border-radius: 8px;
+  text-align: center; text-wrap: balance;
   color: var(--muted, #4f5b6e); font-size: 13px; font-weight: 600; cursor: pointer; list-style: none;
 }
 .dv-more > summary::-webkit-details-marker { display: none; }
@@ -25,6 +26,14 @@
 }
 .dv-more[open] > summary::after { margin-top: 3px; transform: rotate(-135deg); }
 .dv-more .dv-switch { display: flex; margin: 2px 0 10px; }
+.dv-size-note {
+  margin: -2px 2px 10px;
+  color: var(--muted, #4f5b6e);
+  font-size: 12.5px;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+  text-wrap: pretty;
+}
 .dv-more .dv-actions { margin: 0 0 8px; }
 
 /* ---------- 2. Segmented Mode Switcher ---------- */
@@ -231,7 +240,8 @@
 /* Focus visibility */
 .dv button:focus-visible,
 .dv-more button:focus-visible,
-.dv-more input:focus-visible {
+.dv-more input:focus-visible,
+.dv-more > summary:focus-visible {
   outline: 3px solid var(--focus, #1457ad);
   outline-offset: 2px;
 }
@@ -300,6 +310,7 @@
 }
 .dv video {
   width: 100%;
+  height: auto;
   max-width: 100%;
   display: block;
   aspect-ratio: 16 / 9;
