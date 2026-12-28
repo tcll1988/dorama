@@ -153,7 +153,7 @@
 - **键盘与高对比模式**：全站明底使用 `3px solid var(--focus)`（扭蛋页使用 `var(--accent-dark)`），深底使用 `3px solid var(--focus-on-dark)`；原生 `<dialog:modal>` 使用 `overscroll-behavior: contain`；手机侧栏关闭时同步 `inert`、`aria-hidden="true"` 与 `visibility: hidden`；三个表面均新增 `@media (forced-colors: active)` 系统高对比边框/焦框回退。
 - **减弱动态**：全站遵循 `@media (prefers-reduced-motion: reduce)` 关闭非必要动画与过渡，静态终态保持完整可读。
 
-### 4.7 三个动效（2026-12-28 老师决定加入，`motion.js?v=1`、`motion.css?v=1`）
+### 4.7 三个动效（2026-12-28 老师决定加入，`motion.js?v=2`、`motion.css?v=1`）
 
 - **原位展开**：在レッスン一覧点一课（或「前回の続き」），小图从原来的位置放大成这一课的视频封面（420 毫秒）；回到一覧时缩回那张小图（340 毫秒）。小图就是封面图正中间的一块，所以两头正好对上。飞的那张图只盖在上面，不挡手指，结束就删掉；封面滚出屏幕、换到别的标签、一覧里看不到那张小图时不飞。
 - **流体高亮**：`本文 / 単語 / 文法` 下面的蓝线、「設定」里选项的白色圆角底滑到选中的位置，到位时轻轻回弹，不会滑出两端；文字不动。

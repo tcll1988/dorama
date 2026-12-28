@@ -1004,6 +1004,21 @@ async function motionEffects() {
     assert(Math.abs((await button.boundingBox()).width-size)<0.5,'button keeps another size');
     await closeAudio(page);
   } finally {await page.close();}
+  // A lesson opened by its own link: the list picture comes late, and the flying picture waits on top of its place until then.
+  const late=await makePage({viewport:{width:390,height:844}});
+  try {
+    let send; const asked=new Promise(done=>{send=done;});
+    await late.route('**/media/home/11.webp',async r=>{await asked;await r.continue();});
+    await route(late,11);
+    await late.locator('.dv-poster img').evaluate(img=>img.decode());
+    await late.locator('.back-home').click();
+    await late.locator('.home-resume').waitFor();
+    await late.waitForTimeout(900);
+    assert.equal(await late.locator('.motion-picture').count(),1,'an empty place while the list picture loads');
+    send();
+    await late.waitForFunction(()=>!document.querySelector('.motion-picture'),null,{timeout:6000});
+    assert(await late.locator('.home-resume img').evaluate(img=>img.complete && img.naturalWidth>0));
+  } finally {await late.close();}
   const calm=await makePage({viewport:{width:390,height:844},reducedMotion:'reduce'});
   try {
     await calm.goto(base);
@@ -1013,7 +1028,7 @@ async function motionEffects() {
     await calm.locator('.back-home').click(); await calm.locator('.home').waitFor();
     assert.equal(await calm.evaluate(()=>window.__pictures+document.querySelectorAll('.tab-line,.seg-thumb,.has-motion').length),0);
   } finally {await calm.close();}
-  report.checks.motion={opensFromItsPicture:[1,5,11,14],listPlaceKept:true,quickChangeLeavesNothing:true,lineAndBaseOnTarget:true,buttonReturns:true,reducedMotionOff:true};
+  report.checks.motion={opensFromItsPicture:[1,5,11,14],listPlaceKept:true,quickChangeLeavesNothing:true,waitsForLatePicture:true,lineAndBaseOnTarget:true,buttonReturns:true,reducedMotionOff:true};
   console.log('Motion effects PASS');
 }
 

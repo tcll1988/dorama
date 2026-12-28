@@ -149,10 +149,12 @@ window.DoramaMotion = (() => {
     const small = { ...plain(to.getBoundingClientRect()), radius: parseFloat(getComputedStyle(to).borderRadius) || 0 };
     flight = fly(big, small, { thumb: to.getAttribute('src'), scene: source }, false);
     const mine = flight;
-    mine.limit = setTimeout(() => { if (flight === mine) land(); }, CLOSE + 1000);
+    mine.limit = setTimeout(() => { if (flight === mine) land(); }, CLOSE + 2000);
     $('.home').animate([{ opacity: 0 }, { opacity: 1 }], { duration: CLOSE * 0.6, easing: 'ease-out' });
     to.animate([{ opacity: 0 }, { opacity: 0 }], CLOSE);   // 图到达之前，原来的位置先空着
-    mine.run.onfinish = () => { if (flight === mine) land(); };
+    // 直接用链接打开一课的学生，小图可能还没取来：等它到了再把上面这一层拿掉，不会空一下
+    const ready = to.decode ? Promise.race([to.decode().catch(() => {}), new Promise(done => setTimeout(done, CLOSE + 1500))]) : Promise.resolve();
+    mine.run.onfinish = () => ready.then(() => { if (flight === mine) land(); });
   }
 
   const plain = box => ({ left: box.left, top: box.top, width: box.width, height: box.height });
