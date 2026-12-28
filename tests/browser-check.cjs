@@ -996,8 +996,9 @@ async function motionEffects() {
     await route(page,3);
     const button=page.locator('.line-play').first(); await button.scrollIntoViewIfNeeded();
     const size=(await button.boundingBox()).width;
-    await button.hover(); await page.mouse.down(); await page.waitForTimeout(160);
-    assert((await button.boundingBox()).width<size-2,'button does not shrink');
+    // Wait for the state, not for a fixed time: with every suite running at once the machine draws few frames a second.
+    await button.hover(); await page.mouse.down();
+    await page.waitForFunction(size=>document.querySelector('.line-play').getBoundingClientRect().width<size-2,size);
     await page.mouse.up();
     await page.waitForFunction(()=>window.__checkedAudio.currentTime>0.03 && !window.__checkedAudio.paused);
     await page.waitForFunction(()=>!document.querySelector('.line-play').getAnimations().length);
@@ -1013,8 +1014,9 @@ async function motionEffects() {
     await late.locator('.dv-poster img').evaluate(img=>img.decode());
     await late.locator('.back-home').click();
     await late.locator('.home-resume').waitFor();
-    await late.waitForTimeout(900);
-    assert.equal(await late.locator('.motion-picture').count(),1,'an empty place while the list picture loads');
+    // The picture has arrived and is still there, although the list picture is not.
+    await late.waitForFunction(()=>document.querySelector('.motion-picture')?.getAnimations()[0]?.playState==='finished');
+    assert.equal(await late.locator('.home-resume img').evaluate(img=>img.naturalWidth),0);
     send();
     await late.waitForFunction(()=>!document.querySelector('.motion-picture'),null,{timeout:6000});
     assert(await late.locator('.home-resume img').evaluate(img=>img.complete && img.naturalWidth>0));
