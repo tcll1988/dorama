@@ -1,0 +1,31 @@
+/* ================================================================
+ *  motion.css — 三个动效用的样式（2026-12-28，配合 motion.js）
+ *  颜色全部用 app.css 里已有的。没有 .has-motion 时，页面和原来一样。
+ * ================================================================ */
+
+/* 1. 原位展开：飞过去的那张图。在标签和顶栏的下面一层，不挡手指 */
+.motion-picture {
+  position: absolute; z-index: 14; overflow: hidden; pointer-events: none;
+  background-color: var(--navy); background-position: center; background-repeat: no-repeat; background-size: auto 100%;
+  transform-origin: center; will-change: transform, clip-path;
+}
+.motion-picture img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* 2. 流体高亮：标签下面的蓝线 */
+.has-motion .tabs { position: relative; }
+.has-motion .tab.active { border-bottom-color: transparent; }
+.tab-line {
+  position: absolute; left: 0; bottom: -1px; height: 3px; border-radius: 3px 3px 0 0; background: var(--blue); pointer-events: none;
+}
+
+/* 2. 流体高亮：「設定」里的白色圆角底。文字在上面一层，不动 */
+.has-motion .seg { position: relative; }
+.has-motion .seg-option { position: relative; z-index: 1; }
+.has-motion .seg-option[aria-pressed="true"] { background: transparent; box-shadow: none; }
+.seg-thumb {
+  position: absolute; z-index: 0; left: 0; top: 3px; bottom: 3px; border-radius: 7px; background: var(--paper); pointer-events: none;
+  box-shadow: 0 1px 3px rgba(22, 37, 59, 0.14), 0 0 0 1px rgba(22, 37, 59, 0.04);
+}
+
+/* 3. 按钮回弹由 motion.js 做，这里去掉原来的小缩放，免得两个叠在一起 */
+.has-motion :is(.line-play, .play-main, .listen-all, .words-play, .grammar-listen, .dv-poster, .panel-title [data-action="play-all"]):active:not(:disabled) { transform: none; }

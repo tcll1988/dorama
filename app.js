@@ -9,6 +9,7 @@
  *    voice-data.js        当前男女声路径、时间戳和语法朗读条目
  *    grammar-guide.js     面向初学者的语法提示与例句分组
  *    tap-data.js          点读：每个词的录音、文法例句的分词、本文里的文法标记
+ *  motion.js 是三个动效；没有它时页面照样能用。
  *
  *  本文件分为 7 段，按顺序阅读即可：
  *    1. 工具函数          2. 设置的保存与读取     3. 网址（路由）
@@ -961,6 +962,7 @@
       b.setAttribute('aria-pressed', String(b.dataset.value === String(value))));
     $$(`[data-action="toggle-pref"][data-pref="${key}"]`).forEach(b => b.setAttribute('aria-pressed', String(value)));
     if ((key === 'speed' || key === 'repeat') && player.queue.length) updatePlayer();
+    window.DoramaMotion?.choose(key);   // 动效：选中的白底滑过去（motion.js）
   }
 
 
@@ -1436,9 +1438,11 @@
     $('#pron-dialog')?.addEventListener('click', event => { if (event.target === event.currentTarget) event.currentTarget.close(); });
     $('#main').addEventListener('click', event => { if (event.target.closest('.home a')) homeScroll = window.scrollY; });
     window.addEventListener('pagehide', () => stopAudio());
-    window.addEventListener('hashchange', () => { render(); if (!jump.section && !jump.line) $('#main').focus({ preventScroll: true }); });
+    const go = () => { render(); if (!jump.section && !jump.line) $('#main').focus({ preventScroll: true }); };
+    window.addEventListener('hashchange', () => { if (window.DoramaMotion) window.DoramaMotion.navigate(go); else go(); });   // 动效（motion.js）
 
     render();
+    window.DoramaMotion?.settle();
   }
 
   // 给测试脚本用的接口

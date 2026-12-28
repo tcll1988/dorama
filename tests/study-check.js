@@ -200,6 +200,7 @@ function check(root) {
   if (!sources.includes('tap-data.js') || sources.indexOf('tap-data.js') > sources.indexOf('app.js')) note('tap-data.js must load before app.js');
   if (!sources.includes('config.js') || sources.indexOf('config.js') > sources.indexOf('app.js')) note('config.js must load before app.js');
   if (!sources.includes('voice-recorder.js') || sources.indexOf('voice-recorder.js') > sources.indexOf('lesson11-trial.js')) note('voice-recorder.js must load before lesson11-trial.js');
+  if (!sources.includes('motion.js') || sources.indexOf('motion.js') > sources.indexOf('app.js')) note('motion.js must load before app.js');
   if (!sources.includes('course-data.js') || !sources.includes('app.js')) note('page scripts ' + sources.join(','));
   return failures;
 }

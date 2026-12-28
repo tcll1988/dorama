@@ -20,6 +20,8 @@
  「役で会話する」的录音和「まねして言う」  voice-recorder.js（录音）        node tests/study-check.js
                                           lesson11-trial.js（画面和顺序）  BROWSER_SUITES=speaking 再跑 browser-check.cjs
  语法页的学习提示、句型和例句分组          grammar-guide.js                node tests/study-check.js
+ 三个动效的快慢、幅度，或全部关掉          motion.js 开头的几个数字         BROWSER_SUITES=motion 再跑 browser-check.cjs
+                                          （关掉：index.html 删掉两行）
  页面功能（一般不用改）                    app.js（开头有目录）             保存后刷新浏览器
  レッスン一覧的小图                       media/home/01～14.webp（320×180）  保存后刷新浏览器
 

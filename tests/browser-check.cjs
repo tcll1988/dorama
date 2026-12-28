@@ -935,10 +935,92 @@ async function speakingPractice() {
   console.log('Speaking practice PASS');
 }
 
+// Motion (motion.js): the list picture opens into the lesson's cover from its own place and goes back, the line and the
+// white base end exactly on the chosen item, a pressed button returns to its size, and "less motion" turns all of it off.
+async function motionEffects() {
+  const page=await makePage({viewport:{width:390,height:844}});
+  try {
+    const near=(a,b,what)=>a.forEach((v,i)=>assert(Math.abs(v-b[i])<=1,`${what}: ${a} / ${b}`));
+    const rect=selector=>page.locator(selector).first().evaluate(el=>{const r=el.getBoundingClientRect();return [r.left,r.top,r.width,r.height];});
+    const landed=()=>page.waitForFunction(()=>!document.querySelector('.motion-picture'),null,{timeout:6000});
+    await page.goto(base);
+    await page.locator('.home-lesson').nth(13).waitFor();
+    for(const id of [1,5,11,14]) {
+      const card=`.home-lesson[href="#lesson/${id}/reading"]`;
+      await page.locator(card).scrollIntoViewIfNeeded();
+      await page.evaluate(card=>document.querySelector(card+' img').decode(),card);
+      const place=await page.evaluate(()=>scrollY), small=await rect(card+' img');
+      // Click and hold the picture at its first moment, all inside the page, so that nothing moves in between.
+      const start=await page.evaluate(card=>new Promise((done,fail)=>{
+        document.querySelector(card).click();
+        let tries=0;
+        (function look(){
+          const el=document.querySelector('.motion-picture');
+          if(!el) return tries++<120 ? requestAnimationFrame(look) : fail(new Error('no picture for '+card));
+          const move=el.getAnimations()[0]; move.pause(); move.currentTime=0;
+          const r=el.getBoundingClientRect(), scale=r.height/el.offsetHeight, cut=parseFloat(getComputedStyle(el).clipPath.split(' ')[1])*scale;
+          move.play();
+          done([r.left+cut,r.top,r.width-2*cut,r.height]);
+        })();
+      }),card);
+      near(start,small,`lesson ${id} does not open from its picture`);
+      await page.locator(`.tab.active[href="#lesson/${id}/reading"]`).waitFor();
+      await landed();
+      assert.equal(await page.locator('.dv-poster-play').evaluate(el=>getComputedStyle(el).opacity),'1');
+      await page.locator('.back-home').click();
+      await page.locator('.home').waitFor(); await landed();
+      assert(Math.abs(await page.evaluate(()=>scrollY)-place)<=1,`list moved after lesson ${id}`);
+    }
+    // Opening another page before the picture lands leaves nothing behind.
+    await page.locator('.home-lesson[href="#lesson/14/reading"]').click();
+    await page.evaluate(()=>{location.hash='#lesson/3/words';});
+    await page.locator('.tab.active[href="#lesson/3/words"]').waitFor();
+    assert.equal(await page.locator('.motion-picture').count(),0);
+    const settled=()=>page.waitForFunction(()=>document.querySelectorAll('.tab-line,.seg-thumb').length && [...document.querySelectorAll('.tab-line,.seg-thumb')].every(el=>!el.getAnimations().length));
+    for(const view of ['grammar','reading','words']) {
+      await page.locator(`.tab[href="#lesson/3/${view}"]`).click();
+      await page.locator(`.tab.active[href="#lesson/3/${view}"]`).waitFor(); await settled();
+      assert.equal(await page.locator('.tab-line').count(),1);
+      const [left,,width]=await rect('.tab-line'), tab=await rect('.tab.active');
+      near([left,width],[tab[0],tab[2]],`line under ${view}`);
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    }
+    for(const [key,value] of [['speed',0.65],['speed',1.5],['repeat',3],['voice','male'],['voice','female'],['speed',1]]) {
+      await setPref(page,key,value); await settled();
+      const spot=await page.locator(`.seg-option[data-pref="${key}"][data-value="${value}"]`).evaluate(el=>{
+        const box=e=>{const r=e.getBoundingClientRect();return [r.left,r.width];};
+        return {pressed:el.getAttribute('aria-pressed'),option:box(el),base:box(el.parentElement.querySelector('.seg-thumb'))};
+      });
+      assert.equal(spot.pressed,'true'); near(spot.base,spot.option,`white base ${key} ${value}`);
+    }
+    await route(page,3);
+    const button=page.locator('.line-play').first(); await button.scrollIntoViewIfNeeded();
+    const size=(await button.boundingBox()).width;
+    await button.hover(); await page.mouse.down(); await page.waitForTimeout(160);
+    assert((await button.boundingBox()).width<size-2,'button does not shrink');
+    await page.mouse.up();
+    await page.waitForFunction(()=>window.__checkedAudio.currentTime>0.03 && !window.__checkedAudio.paused);
+    await page.waitForFunction(()=>!document.querySelector('.line-play').getAnimations().length);
+    assert(Math.abs((await button.boundingBox()).width-size)<0.5,'button keeps another size');
+    await closeAudio(page);
+  } finally {await page.close();}
+  const calm=await makePage({viewport:{width:390,height:844},reducedMotion:'reduce'});
+  try {
+    await calm.goto(base);
+    await calm.evaluate(()=>{window.__pictures=0;new MutationObserver(list=>list.forEach(m=>m.addedNodes.forEach(n=>{if(n.className==='motion-picture')window.__pictures++;}))).observe(document.body,{childList:true});});
+    await calm.locator('.home-lesson').first().click();
+    await calm.locator('.tab.active[href="#lesson/1/reading"]').waitFor();
+    await calm.locator('.back-home').click(); await calm.locator('.home').waitFor();
+    assert.equal(await calm.evaluate(()=>window.__pictures+document.querySelectorAll('.tab-line,.seg-thumb,.has-motion').length),0);
+  } finally {await calm.close();}
+  report.checks.motion={opensFromItsPicture:[1,5,11,14],listPlaceKept:true,quickChangeLeavesNothing:true,lineAndBaseOnTarget:true,buttonReturns:true,reducedMotionOff:true};
+  console.log('Motion effects PASS');
+}
+
 (async()=>{
   browser=await chromium.launch({...(process.env.CHROMIUM_PATH ? {executablePath:process.env.CHROMIUM_PATH} : {}),headless:true,args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});
   try {
-    const available={home:homeAndFirstScreen,layout:routesAndLayout,audio:allAudio,controls,voices:voiceControls,grammar:grammarExperience,gacha:gachaExperience,tap:tapToHear,speaking:speakingPractice};
+    const available={home:homeAndFirstScreen,layout:routesAndLayout,audio:allAudio,controls,voices:voiceControls,grammar:grammarExperience,gacha:gachaExperience,tap:tapToHear,speaking:speakingPractice,motion:motionEffects};
     const selected=process.env.BROWSER_SUITES ? process.env.BROWSER_SUITES.split(',') : Object.keys(available);
     assert(selected.length && selected.every(name=>available[name]),'unknown BROWSER_SUITES');
     report.suites=selected;
