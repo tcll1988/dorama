@@ -1041,6 +1041,7 @@ async function writingPractice() {
     await page.goto(base);
     const before={'drama-progress-v1':JSON.stringify({lastLesson:8,lastView:'words',counts:{'drama-8-w-1':3}}),'drama-preferences':JSON.stringify({py:false,jp:true,speed:0.8,voice:'male',repeat:3,pause:false})};
     await page.evaluate(saved=>{for(const key in saved) localStorage.setItem(key,saved[key]);},before);
+    await page.reload();   // 学习记录只在打开网页时读入；只换 # 后面的部分不会重新打开
     const medians=await page.evaluate(async()=>{
       const all={};
       for(const n of ['01','08']) new Function('DRAMA_STROKES',await (await fetch(`kanji-write/strokes/${n}.js`)).text())(part=>{for(const ch in part) all[ch]=part[ch].m;});
