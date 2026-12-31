@@ -857,12 +857,12 @@
    "male",
    {
     "audio": "audio/tap/male/ji3dian3.mp3",
-    "audioVersion": "2510d25dc4db",
-    "sha256": "2510d25dc4dbc2c26925c2576efab4b34bc773dc44d901ce6dbf10b92ec2e46a",
-    "duration": 0.76,
+    "audioVersion": "4e81830e3877",
+    "sha256": "4e81830e38778bdd0c27902c86d930a37114bc7a073652f82a569ab9482226ba",
+    "duration": 0.68,
     "from": "drama-6-r-3",
-    "start": 1.055,
-    "end": 1.575
+    "start": 1.06,
+    "end": 1.458
    }
   ],
   [
@@ -1613,12 +1613,12 @@
    "male",
    {
     "audio": "audio/tap/male/shi2yi1dian3.mp3",
-    "audioVersion": "8c898a3a83c1",
-    "sha256": "8c898a3a83c10968b7e18472bedb2e5ba8c969ab11ff818f1f68408337c34aa3",
-    "duration": 1.28,
+    "audioVersion": "49ebe725f5c5",
+    "sha256": "49ebe725f5c52a08422dbb78675a86788890964b133cda45b8c85ebb37a84593",
+    "duration": 1.23,
     "from": "drama-4-g-1-7",
-    "start": 0.03,
-    "end": 1.065
+    "start": 0.046,
+    "end": 0.979
    }
   ],
   [
@@ -1753,12 +1753,12 @@
    "male",
    {
     "audio": "audio/tap/male/xia4yu3.mp3",
-    "audioVersion": "4ed4a2681e48",
-    "sha256": "4ed4a2681e4855c506d41255fc93dd8d18c3aa5009a6ea74c155eceb6cfcbc70",
-    "duration": 0.96,
+    "audioVersion": "44d1cba8aeb2",
+    "sha256": "44d1cba8aeb22619605c61709436a1c5c28326bb50b79bab20156c58e795a6b7",
+    "duration": 1.0,
     "from": "drama-4-g-2-1",
-    "start": 0.49,
-    "end": 1.21
+    "start": 0.479,
+    "end": 1.198
    }
   ],
   [
@@ -1767,12 +1767,12 @@
    "female",
    {
     "audio": "audio/tap/female/you1zi3.mp3",
-    "audioVersion": "624ec7ef3e57",
-    "sha256": "624ec7ef3e5774abff35d50a6bb99a1247cfbc7475ac8d68b14738dd81e6250f",
-    "duration": 0.87,
+    "audioVersion": "259608f8e9d6",
+    "sha256": "259608f8e9d624afed1e4bd8d3af06fbacf942978a3655891dba8087afe94e25",
+    "duration": 0.83,
     "from": "drama-13-g-1-2",
-    "start": 0.05,
-    "end": 0.68
+    "start": 0.055,
+    "end": 0.598
    }
   ],
   [
@@ -1795,12 +1795,12 @@
    "male",
    {
     "audio": "audio/tap/male/bi4ye4.mp3",
-    "audioVersion": "52ae8c10a80c",
-    "sha256": "52ae8c10a80c00e29cd75e9e83a6b50554521a403095bd531bcb6d0b1063d370",
-    "duration": 0.76,
+    "audioVersion": "27ff33ae44f6",
+    "sha256": "27ff33ae44f659d3946367301838564e61b14bae290b4a9a62144954f30cacfe",
+    "duration": 0.74,
     "from": "drama-4-g-2-2",
-    "start": 1.025,
-    "end": 1.545
+    "start": 1.055,
+    "end": 1.509
    }
   ],
   [
@@ -1879,12 +1879,12 @@
    "female",
    {
     "audio": "audio/tap/female/ming2tian1.mp3",
-    "audioVersion": "fab7a342671a",
-    "sha256": "fab7a342671aec3c5b301c9862826cdded50441676c0c9cee6b2bf092585efb6",
-    "duration": 1.09,
+    "audioVersion": "c0dd1a9daa07",
+    "sha256": "c0dd1a9daa078502f1ede3ac13f059f2d8302170fae2d4e3381d1d1a2d7631ed",
+    "duration": 1.06,
     "from": "drama-6-g-1-1",
-    "start": 0.055,
-    "end": 0.9
+    "start": 0.059,
+    "end": 0.839
    }
   ],
   [
@@ -2145,12 +2145,12 @@
    "female",
    {
     "audio": "audio/tap/female/kan4.mp3",
-    "audioVersion": "80ff836fdb4c",
-    "sha256": "80ff836fdb4c0479a80506292b7ebd229fd4b4120383a858e15bc803408329f7",
-    "duration": 0.58,
+    "audioVersion": "552d715542d6",
+    "sha256": "552d715542d604b161227b3fc8377118c07a1aaac4ab2a69d0abb4c3379fc8bd",
+    "duration": 0.59,
     "from": "drama-7-g-1-2",
-    "start": 1.43,
-    "end": 1.77
+    "start": 1.41,
+    "end": 1.719
    }
   ],
   [
@@ -2159,12 +2159,12 @@
    "male",
    {
     "audio": "audio/tap/male/kan4.mp3",
-    "audioVersion": "ede18282ee9e",
-    "sha256": "ede18282ee9e72791383e62a5322be56d667f03221a515d1eeecb3e880bdf7bb",
-    "duration": 0.53,
+    "audioVersion": "b281530d3191",
+    "sha256": "b281530d3191811af3780d992e3dfab280f51523edf3da99e9b83c0474c6c81f",
+    "duration": 0.55,
     "from": "drama-7-g-1-2",
-    "start": 1.395,
-    "end": 1.68
+    "start": 1.38,
+    "end": 1.649
    }
   ],
   [
@@ -2439,12 +2439,12 @@
    "female",
    {
     "audio": "audio/tap/female/liang3bei1.mp3",
-    "audioVersion": "27edcfc85eb2",
-    "sha256": "27edcfc85eb258c7f1cbd3695ee2ee7c308fbc48b55ef3a72553aa076178b9f8",
-    "duration": 0.71,
+    "audioVersion": "6bc3f24cda81",
+    "sha256": "6bc3f24cda817c6d09f2540ffa7a3e6a162d5df593aef65b8a6cae3cf5735fa8",
+    "duration": 0.74,
     "from": "drama-9-g-1-2",
-    "start": 1.77,
-    "end": 2.24
+    "start": 1.728,
+    "end": 2.189
    }
   ],
   [
@@ -2663,12 +2663,12 @@
    "female",
    {
     "audio": "audio/tap/female/gui4.mp3",
-    "audioVersion": "4865e0c1bc82",
-    "sha256": "4865e0c1bc829766a87309640ea750da39520dce9e6e84f6ff23f0e3e08eeed0",
+    "audioVersion": "cb0e299b8ac6",
+    "sha256": "cb0e299b8ac68ab1ae4695fb1ab76f7457891483ea04d2c5af61b6cbdef4bbbb",
     "duration": 0.6,
     "from": "drama-10-g-1-13",
-    "start": 0.535,
-    "end": 0.895
+    "start": 0.536,
+    "end": 0.849
    }
   ],
   [
@@ -2691,12 +2691,12 @@
    "female",
    {
     "audio": "audio/tap/female/pian2yi5.mp3",
-    "audioVersion": "4ecb1e43a1ec",
-    "sha256": "4ecb1e43a1ecbfe5cdbe56bde95d59ab4ed771d69a9ac3d91943c432a223f823",
-    "duration": 0.6,
+    "audioVersion": "271462527e4c",
+    "sha256": "271462527e4c2470c13dc53137aa5ec334cabca9d2455fcc57fa0a8899984c8c",
+    "duration": 0.77,
     "from": "drama-10-g-1-14",
-    "start": 0.05,
-    "end": 0.41
+    "start": 0.051,
+    "end": 0.539
    }
   ],
   [
@@ -2957,12 +2957,12 @@
    "male",
    {
     "audio": "audio/tap/male/wang3.mp3",
-    "audioVersion": "77f7debe80f9",
-    "sha256": "77f7debe80f9fd354f3766f543383e9a5c50549aac8715fc042c4f396368b19b",
-    "duration": 0.7,
-    "from": "drama-12-g-2-1",
-    "start": 0.04,
-    "end": 0.5
+    "audioVersion": "31a272a55fca",
+    "sha256": "31a272a55fca58863b0f6ee4c32e8d1bb6421af6c76e0704fd4a7f155311c171",
+    "duration": 0.63,
+    "from": "drama-12-w-8",
+    "start": 0.059,
+    "end": 0.409
    }
   ],
   [
@@ -2971,12 +2971,12 @@
    "female",
    {
     "audio": "audio/tap/female/bei3.mp3",
-    "audioVersion": "0ecebbed40d3",
-    "sha256": "0ecebbed40d35091c783658074385635ed1f1fd12fdfe9d71125833bb2e44f6e",
-    "duration": 0.5,
-    "from": "drama-12-g-2-1",
-    "start": 0.475,
-    "end": 0.735
+    "audioVersion": "6edc67df1ae2",
+    "sha256": "6edc67df1ae2d7130326005b6ec25b9bf8e8eae5bb46635937d10ef586f39543",
+    "duration": 0.62,
+    "from": "drama-11-w-3",
+    "start": 0.051,
+    "end": 0.386
    }
   ],
   [
@@ -2985,12 +2985,12 @@
    "male",
    {
     "audio": "audio/tap/male/bei3.mp3",
-    "audioVersion": "fc2bbbda98b7",
-    "sha256": "fc2bbbda98b7c253a443d5b85b50216052ea92e144d09facd39d6ea40e27f4e6",
-    "duration": 0.53,
-    "from": "drama-12-g-2-1",
-    "start": 0.5,
-    "end": 0.79
+    "audioVersion": "86c658e752d2",
+    "sha256": "86c658e752d2dea31c7ac0e006d159904b3163eb7929b6db69450300ea487bff",
+    "duration": 0.68,
+    "from": "drama-11-w-3",
+    "start": 0.092,
+    "end": 0.48
    }
   ],
   [
@@ -3055,12 +3055,12 @@
    "female",
    {
     "audio": "audio/tap/female/qian2.mp3",
-    "audioVersion": "5fc2777caa38",
-    "sha256": "5fc2777caa385e2125360b1229def8ad8b46634e3ad56315e132ad638e4df98e",
+    "audioVersion": "61e23db35210",
+    "sha256": "61e23db352109004908a1e7794e55af1d9b2254f3f7d0c59329266b8205e486e",
     "duration": 0.59,
     "from": "drama-12-g-2-2",
-    "start": 1.295,
-    "end": 1.64
+    "start": 1.278,
+    "end": 1.589
    }
   ],
   [
@@ -3069,12 +3069,12 @@
    "male",
    {
     "audio": "audio/tap/male/qian2.mp3",
-    "audioVersion": "a09a7c81d1e0",
-    "sha256": "a09a7c81d1e056b1bb373698769e5dfd54f9ab9845a6cc4991b7860d6108341a",
-    "duration": 0.55,
+    "audioVersion": "8f6e188bc2e9",
+    "sha256": "8f6e188bc2e9a945eed5ce4d81950ad2ca4488f61d343acc9cd4a86076d9409b",
+    "duration": 0.58,
     "from": "drama-12-g-2-2",
-    "start": 1.415,
-    "end": 1.72
+    "start": 1.407,
+    "end": 1.708
    }
   ],
   [
