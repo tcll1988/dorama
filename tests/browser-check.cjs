@@ -1034,10 +1034,79 @@ async function motionEffects() {
   console.log('Motion effects PASS');
 }
 
+// 写汉字练习：真的用鼠标在格子上写，先描、再不看范字写。
+async function writingPractice() {
+  const page=await makePage({viewport:{width:390,height:844}});
+  try {
+    await page.goto(base);
+    const before={'drama-progress-v1':JSON.stringify({lastLesson:8,lastView:'words',counts:{'drama-8-w-1':3}}),'drama-preferences':JSON.stringify({py:false,jp:true,speed:0.8,voice:'male',repeat:3,pause:false})};
+    await page.evaluate(saved=>{for(const key in saved) localStorage.setItem(key,saved[key]);},before);
+    const medians=await page.evaluate(async()=>{
+      const all={};
+      for(const n of ['01','08']) new Function('DRAMA_STROKES',await (await fetch(`kanji-write/strokes/${n}.js`)).text())(part=>{for(const ch in part) all[ch]=part[ch].m;});
+      return all;
+    });
+    const draw=async ch=>{
+      for(const median of medians[ch]) {
+        const box=await page.locator('.kw-target svg').boundingBox();
+        const at=([x,y])=>[box.x+x*box.width/1024,box.y+(900-y)*box.height/1024];
+        await page.mouse.move(...at(median[0])); await page.mouse.down();
+        for(const point of median.slice(1)) await page.mouse.move(...at(point),{steps:3});
+        await page.mouse.up();
+      }
+      await page.locator('.kw-feedback[data-result="right"]').waitFor();
+    };
+    const fits=async(name,selectors)=>{
+      const bad=await page.evaluate(selectors=>{
+        const dialog=document.querySelector('.kw-dialog'), out=[];
+        if(dialog.scrollWidth>dialog.clientWidth) out.push('sideways scroll');
+        for(const b of dialog.querySelectorAll('button')) if(!b.hidden && (b.getBoundingClientRect().height<43.5 || b.getBoundingClientRect().width<43.5)) out.push('small '+b.textContent);
+        for(const s of selectors) { const r=document.querySelector(s).getBoundingClientRect(); if(r.top<0 || r.bottom>innerHeight+1) out.push(s+' off screen '+Math.round(r.bottom)+'/'+innerHeight); }
+        return out;
+      },selectors);
+      assert.deepEqual(bad,[],name);
+    };
+    await route(page,8,'words');
+    assert.equal(await page.evaluate(()=>!!window.HanziWriter),false);
+    const tile=page.locator('.kw-tile').first(); await tile.scrollIntoViewIfNeeded();
+    assert((await tile.boundingBox()).height>=44);
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    for(const [width,height] of [[390,844],[375,667],[320,640],[844,390],[1366,768]]) {
+      await page.setViewportSize({width,height});
+      await page.locator('.kw-tile[data-char="喝"]').click();
+      await page.locator('.kw-target svg').waitFor();
+      await fits(`trace ${width}x${height}`,height>600?['.kw-pad']:[]);
+      await page.locator('[data-kw="close"]').click();
+      assert.equal(await page.locator('.kw-dialog').evaluate(el=>el.open),false);
+    }
+    await page.setViewportSize({width:390,height:844});
+    await page.locator('.kw-tile[data-char="喝"]').click(); await page.locator('.kw-target svg').waitFor();
+    await draw('喝'); await fits('after tracing',['.kw-pad','[data-kw="next"]']);
+    await page.locator('[data-kw="next"]').click(); await page.locator('[data-kw="recall"]').click();
+    await page.locator('.kw-word .is-blank').waitFor(); await page.locator('.kw-target svg').waitFor();
+    await draw('喝'); await fits('after writing',['.kw-pad','[data-kw="next"]']);
+    assert.equal(await page.locator('.kw-compare').count(),1);
+    await page.locator('[data-kw="next"]').click(); await page.locator('[data-kw="back"]').click();
+    await page.locator('.kw-tile[data-char="喝"] .kw-tile-done').waitFor();
+    const after=await page.evaluate(()=>({...localStorage}));
+    assert.deepEqual(JSON.parse(after['drama-writing-v1']),{'喝':{t:1,r:1,w:false}});
+    assert.deepEqual(JSON.parse(after['drama-progress-v1']).counts,{'drama-8-w-1':3});
+    assert.equal(after['drama-preferences'],before['drama-preferences']);
+    // The link to another lesson closes the practice.
+    await page.locator('.kw-tile').first().click(); await page.locator('.kw-target svg').waitFor();
+    await page.evaluate(()=>{location.hash='#lesson/1/words';});
+    await page.locator('.tab.active[href="#lesson/1/words"]').waitFor();
+    assert.equal(await page.locator('.kw-dialog[open]').count(),0);
+    assert.equal(await page.locator('.kw-tile').count(),2);
+  } finally {await page.close();}
+  report.checks.writing={tracedAndWritten:'喝',oldRecordsKept:true,sizes:5,closesOnRoute:true};
+  console.log('Writing practice PASS');
+}
+
 (async()=>{
   browser=await chromium.launch({...(process.env.CHROMIUM_PATH ? {executablePath:process.env.CHROMIUM_PATH} : {}),headless:true,args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});
   try {
-    const available={home:homeAndFirstScreen,layout:routesAndLayout,audio:allAudio,controls,voices:voiceControls,grammar:grammarExperience,gacha:gachaExperience,tap:tapToHear,speaking:speakingPractice,motion:motionEffects};
+    const available={home:homeAndFirstScreen,layout:routesAndLayout,audio:allAudio,controls,voices:voiceControls,grammar:grammarExperience,gacha:gachaExperience,tap:tapToHear,speaking:speakingPractice,motion:motionEffects,writing:writingPractice};
     const selected=process.env.BROWSER_SUITES ? process.env.BROWSER_SUITES.split(',') : Object.keys(available);
     assert(selected.length && selected.every(name=>available[name]),'unknown BROWSER_SUITES');
     report.suites=selected;

@@ -1,0 +1,127 @@
+@charset "UTF-8";
+/* 写汉字练习（kanji-write.js）。颜色和字体都用 app.css 开头的变量。 */
+
+/* 単語页最后的卡片 */
+.kw-card { padding: 18px 25px; border-top: 1px solid var(--line-soft); }
+.kw-card h3 { font-size: 15px; }
+.kw-lead { margin: 2px 0 10px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.kw-tiles + .kw-lead { margin-top: 16px; }
+.kw-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); gap: 8px; }
+.kw-tile {
+  position: relative; min-width: 0; padding: 6px 4px 5px; display: grid; justify-items: center;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--navy);
+}
+.kw-tile-zh { font: 600 30px/1.25 var(--cn); }
+.kw-tile-ja { font: 500 15px/1.35 var(--jp); color: var(--muted); }
+.kw-tile-done { position: absolute; top: 2px; right: 6px; color: var(--green); font-size: 13px; font-weight: 700; line-height: 1.4; }
+.kw-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.kw-actions button { min-height: 50px; padding: 8px 22px; border-radius: 999px; justify-content: center; }
+.kw-credit { margin-top: 12px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.kw-credit a { display: inline-block; padding: 13px 6px; margin: -13px -6px; text-decoration: underline; text-underline-offset: 3px; }
+
+/* 练习：手机全屏，电脑是中间的大卡片 */
+body:has(.kw-dialog[open]) { overflow: hidden; }
+dialog.kw-dialog {
+  width: 100%; max-width: none; height: 100vh; height: 100dvh; max-height: none; margin: 0; padding: 0;
+  border: 0; border-radius: 0; background: var(--bg); color: var(--navy); overflow: auto; overscroll-behavior: contain;
+}
+.kw-dialog::backdrop { background: rgba(14, 24, 42, .6); }
+.kw-dialog [hidden] { display: none !important; }
+.kw-head {
+  position: sticky; top: 0; z-index: 2; background: var(--paper); border-bottom: 1px solid var(--line);
+  padding: calc(4px + var(--safe-top)) calc(8px + var(--safe-right)) 8px calc(16px + var(--safe-left));
+}
+.kw-head-row { display: flex; align-items: center; gap: 12px; }
+.kw-head h2 { flex: 1; min-width: 0; font-size: 17px; line-height: 1.4; outline: none; }
+.kw-count { color: var(--muted); font: 600 14px/1.4 var(--jp); font-variant-numeric: tabular-nums; }
+.kw-dialog .kw-close { width: 44px; height: 44px; flex: none; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; }
+.kw-icon { display: grid; }
+.kw-track { display: flex; gap: 3px; margin-right: 8px; }
+.kw-track span { flex: 1; height: 5px; border-radius: 3px; background: var(--seg-bg); }
+.kw-track .is-right { background: var(--green); }
+.kw-track .is-wrong { background: #c98a1b; }
+.kw-body { max-width: 860px; margin: 0 auto; padding: 10px calc(16px + var(--safe-right)) calc(16px + var(--safe-bottom)) calc(16px + var(--safe-left)); }
+.kw-loading { padding: 48px 0; display: grid; justify-items: center; gap: 16px; text-align: center; color: var(--muted); font-weight: 600; }
+
+/* --kw-rest：除了写字的格子以外，画面要用掉的高度 */
+.kw-columns { --kw-rest: 268px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.kw-columns.has-compare { --kw-rest: 372px; }
+.kw-after:empty { display: none; }
+.kw-info, .kw-desk { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-content: start; }
+.kw-desk { justify-items: center; gap: 4px; }
+.kw-prompt { display: flex; align-items: center; gap: 12px; padding: 8px 10px 8px 16px; border-radius: 14px; background: var(--navy); color: #fff; }
+.kw-prompt-copy { flex: 1; min-width: 0; }
+.kw-word-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; }
+.kw-word { font: 600 27px/1.3 var(--cn); }
+.kw-word mark { background: none; color: var(--focus-on-dark); }
+.kw-word .is-blank { display: inline-block; width: 1em; height: 1em; margin: 0 .06em; border-radius: 5px; background: #fff; vertical-align: -.14em; }
+.kw-py { font: 500 16px/1.4 var(--latin); }
+.kw-jp { font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
+.kw-listen { width: 48px; height: 48px; flex: none; display: grid; place-items: center; padding: 0; border-radius: 50%; background: #fff; color: var(--blue); }
+.kw-listen[aria-pressed="true"] { background: var(--highlight); }
+.kw-prompt :focus-visible { outline-color: var(--focus-on-dark); }
+
+.kw-compare { display: flex; align-items: center; gap: 14px; padding: 8px 14px 6px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
+.kw-pair { flex: none; display: flex; gap: 8px; }
+.kw-side { margin: 0; text-align: center; }
+.kw-side figcaption { color: var(--muted); font-size: 13px; line-height: 1.4; }
+.kw-glyphs { display: flex; border-radius: 10px; background: var(--surface-soft); }
+.kw-side.is-zh .kw-glyphs { background: var(--pale); }
+.kw-glyph { display: block; width: 64px; height: 64px; fill: var(--muted); }
+.kw-side.is-zh .kw-glyph { fill: var(--navy); }
+.kw-note { min-width: 0; font-size: 14px; font-weight: 600; line-height: 1.55; text-wrap: pretty; }
+
+.kw-pad {
+  position: relative; width: min(100%, 340px, 100vh - var(--kw-rest)); width: min(100%, 340px, 100dvh - var(--kw-rest)); min-width: 220px; aspect-ratio: 1;
+  border: 2px solid var(--blue-border); border-radius: 16px; background: var(--paper); overflow: hidden;
+  cursor: crosshair; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.kw-pad > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.kw-guide { fill: none; stroke: var(--line); stroke-width: 5; stroke-dasharray: 22 18; }
+.kw-target { position: absolute; inset: 0; }
+.kw-target svg { display: block; touch-action: none; }
+.kw-feedback { min-height: 26px; font-size: 15px; font-weight: 700; line-height: 26px; text-align: center; }
+.kw-feedback[data-result="right"] { color: var(--green); }
+.kw-feedback[data-result="wrong"] { color: #8a5300; }
+.kw-tools { width: min(100%, 380px); display: flex; flex-wrap: wrap; gap: 8px; }
+.kw-tools button { flex: 1 1 auto; min-height: 48px; padding: 6px 10px; justify-content: center; font-size: 15px; }
+.kw-tools .kw-skip { flex: 0 0 auto; background: none; color: var(--muted); font-weight: 600; }
+.kw-dialog .kw-next { flex-basis: 100%; min-height: 50px; order: -1; font-size: 17px; }
+
+.kw-result { max-width: 460px; text-align: center; padding-top: 28px; }
+.kw-score { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.kw-cells { list-style: none; margin: 18px 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.kw-cells li { width: 56px; height: 56px; display: grid; place-items: center; border-radius: 12px; font: 600 28px/1 var(--cn); }
+.kw-cells .is-right { background: var(--green-soft); border: 1px solid var(--green-border); }
+.kw-cells .is-wrong { background: #fff8e1; border: 1px dashed #c98a1b; }
+.kw-result .kw-actions { flex-direction: column; }
+
+@media (hover: hover) { .kw-tile:hover { border-color: var(--blue-border); background: var(--pale); } }
+@media (max-width: 600px) {
+  .kw-card { padding: 16px 14px; }
+  .kw-card .kw-actions button { flex: 1 1 auto; padding: 7px 12px; }
+}
+@media (min-width: 800px) {
+  dialog.kw-dialog { width: min(900px, calc(100vw - 40px)); height: auto; max-height: calc(100dvh - 40px); margin: auto; border-radius: 20px; }
+  .kw-body { padding: 20px 24px 24px; }
+  .kw-columns, .kw-columns.has-compare { --kw-rest: 250px; grid-template: auto 1fr / repeat(2, minmax(0, 1fr)); gap: 14px 24px; }
+  .kw-desk { grid-area: 1 / 2 / 3 / 3; }
+  .kw-after { grid-area: 2 / 1; align-self: start; }
+  .kw-pad { width: min(100%, 400px, 100vh - var(--kw-rest)); }
+  .kw-word { font-size: 36px; }
+  .kw-prompt { padding: 16px 16px 16px 20px; }
+  .kw-info { gap: 14px; }
+  .kw-compare { flex-wrap: wrap; }
+  .kw-glyph { width: 104px; height: 104px; }
+}
+/* 横屏的手机：左右分开放 */
+@media (max-height: 480px) and (min-width: 560px) {
+  .kw-columns, .kw-columns.has-compare { --kw-rest: 170px; grid-template: auto 1fr / minmax(0, 1fr) 300px; gap: 8px 16px; }
+  .kw-desk { grid-area: 1 / 2 / 3 / 3; }
+  .kw-after { grid-area: 2 / 1; align-self: start; }
+}
+@media (forced-colors: active) {
+  .kw-glyph, .kw-side.is-zh .kw-glyph { fill: CanvasText; }
+  .kw-track .is-right { background: Highlight; }
+  .kw-prompt { border: 1px solid CanvasText; }
+}

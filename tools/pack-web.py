@@ -14,9 +14,9 @@ PAGE_FILES = [
     "reading-alignment.js", "manifest.webmanifest",
     "voice-data.js", "grammar-guide.js", "tap-data.js", "motion.js", "motion.css",
 ]
-for directory in ("game", "hanzi-gacha"):
+for directory in ("game", "hanzi-gacha", "kanji-write"):
     PAGE_FILES += sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / directory).rglob("*")
-                         if p.is_file() and p.suffix in {".html", ".js", ".css", ".webp"})
+                         if p.is_file() and p.suffix in {".html", ".js", ".css", ".webp", ".txt"})
 
 
 def page_audio():

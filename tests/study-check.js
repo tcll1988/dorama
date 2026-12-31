@@ -181,6 +181,32 @@ function check(root) {
       if (guide.groups.reduce((sum, group) => sum + group.count, 0) !== count) note('grammar group count ' + lesson.id + '/' + (index + 1));
     });
   }
+  // 写汉字练习：每个字都有笔画、日本的字形和有录音的例词
+  const kanji = sandbox.DRAMA_KANJI;
+  if (!kanji) note('missing kanji-write/data.js');
+  else {
+    const strokes = {};
+    for (const name of fs.readdirSync(path.join(root, 'kanji-write/strokes'))) {
+      new Function('DRAMA_STROKES', fs.readFileSync(path.join(root, 'kanji-write/strokes', name), 'utf8'))(part => {
+        for (const ch in part) strokes[ch] = { ...part[ch], file: name };
+      });
+    }
+    for (const [ch, [kind, forms, file, , word]] of Object.entries(kanji.chars)) {
+      const item = strokes[ch];
+      if (!item || item.file !== String(file).padStart(2, '0') + '.js') { note('kanji strokes ' + ch); continue; }
+      if (item.s.length !== item.m.length || item.j.map(form => form[0]).join('') !== forms) note('kanji shape ' + ch);
+      if ((kind === 'f') === (forms === ch)) note('kanji kind ' + ch);
+      if (word && !(api.wordSound(word[0], 'female') && word[0].split('|')[0].includes(ch))) note('kanji word ' + ch);
+      if (!word && !course.some(l => l.words.some(w => w.ch.includes(ch)))) note('kanji without a word ' + ch);
+    }
+    for (const lesson of course) {
+      const [text, grammar] = kanji.lessons[lesson.id] || ['', ''];
+      const own = [...lesson.words, ...lesson.reading].map(item => item.ch).join('');
+      const examples = api.itemsFor(lesson, 'grammar').map(item => item.ch).join('');
+      if (!text || Object.keys(kanji.chars).some(ch => own.includes(ch) !== text.includes(ch))) note('kanji of lesson ' + lesson.id);
+      if ([...grammar].some(ch => !examples.includes(ch))) note('grammar kanji of lesson ' + lesson.id);
+    }
+  }
   const config = sandbox.DRAMA_CONFIG;
   if (!config || !config.text || config.text.noAudio !== '教材音声なし') note('missing no-audio label in config.js');
   // 语速档位：来自 config.js，默认值必须在档位里
@@ -201,6 +227,7 @@ function check(root) {
   if (!sources.includes('config.js') || sources.indexOf('config.js') > sources.indexOf('app.js')) note('config.js must load before app.js');
   if (!sources.includes('voice-recorder.js') || sources.indexOf('voice-recorder.js') > sources.indexOf('lesson11-trial.js')) note('voice-recorder.js must load before lesson11-trial.js');
   if (!sources.includes('motion.js') || sources.indexOf('motion.js') > sources.indexOf('app.js')) note('motion.js must load before app.js');
+  if (!sources.includes('kanji-write/kanji-write.js') || sources.indexOf('kanji-write/kanji-write.js') > sources.indexOf('app.js')) note('kanji-write.js must load before app.js');
   if (!sources.includes('course-data.js') || !sources.includes('app.js')) note('page scripts ' + sources.join(','));
   return failures;
 }

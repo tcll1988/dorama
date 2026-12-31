@@ -35,7 +35,7 @@ def main():
     deadline = time.monotonic() + args.wait
     while True:
         try:
-            for name in ("index.html", "app.js", "voice-data.js", "tap-data.js", "lesson11-trial.js", "motion.js", "motion.css", "hanzi-gacha/index.html"):
+            for name in ("index.html", "app.js", "voice-data.js", "tap-data.js", "lesson11-trial.js", "motion.js", "motion.css", "kanji-write/kanji-write.js", "hanzi-gacha/index.html"):
                 assert sha(download(base, name)) == sha((ROOT / name).read_bytes()), "Old release: " + name
             break
         except Exception as exc:
@@ -53,9 +53,9 @@ def main():
     files += ["lesson-video-ui.js", "lesson-video.css", "lesson11-trial.js", "lesson11-trial.css", "voice-recorder.js", "motion.js", "motion.css"]
     files += sorted(path.relative_to(ROOT).as_posix() for path in (ROOT / "icons").glob("*.png"))
     files += sorted(path.relative_to(ROOT).as_posix() for path in (ROOT / "media" / "home").glob("*.webp"))
-    for directory in ("game", "hanzi-gacha"):
+    for directory in ("game", "hanzi-gacha", "kanji-write"):
         files += sorted(path.relative_to(ROOT).as_posix() for path in (ROOT / directory).rglob("*")
-                        if path.is_file() and path.suffix in {".html", ".js", ".css", ".webp"})
+                        if path.is_file() and path.suffix in {".html", ".js", ".css", ".webp", ".txt"})
     files += audio
 
     def check(relative):

@@ -15,7 +15,7 @@
   - 586 条真人录音及逐字时间轴（`audio/`、`voice-data.js`、`reading-alignment.js`）
   - 14 支教学视频、角色接话脚本与 14 天断点续练逻辑（`media/lesson/*.mp4`、`lesson-video-data.js`、`lesson-video-ui.js`、`lesson-video.js`、`lesson-video-resume.js`、`player-core.js`）。`lesson-video-ui.js` 只决定这些按钮怎么排；`data-v` 名称是控制程序的接口，不能改
   - 游戏逻辑、计分/扭蛋状态与深链接参数（`game/js/*`、`hanzi-gacha/gacha.js`、`hanzi-gacha/machine.css`、`?lesson={id}&voice={female|male}`）
-  - 路由与学习记录存储键（空网址或 `#home` 是レッスン一覧；`#lesson/{id}/{reading|words|grammar}` 一律直接打开那一课、`drama-preferences`、`drama-progress-v1`、`dorama-word-gacha-v1`）
+  - 路由与学习记录存储键（空网址或 `#home` 是レッスン一覧；`#lesson/{id}/{reading|words|grammar}` 一律直接打开那一课、`drama-preferences`、`drama-progress-v1`、`dorama-word-gacha-v1`、`drama-writing-v1`）
   - 坚持不自动评分、不自动播放音频；录音只用于「役で会話する」里的练习（2026-12-24 老师决定加入），由学生自己按按钮开始，只留在这一页的内存里，不保存、不上传，关闭练习就消失；不引入外部品牌或课文毛玻璃遮罩。
 
 ## 2. 改前线上设计实测基线
@@ -162,6 +162,17 @@
 - **没有动效的时候**：`prefers-reduced-motion: reduce`、`forced-colors: active`、不支持 Web Animations 的浏览器，或在 `index.html` 里删掉 `motion.css`、`motion.js` 两行，页面和加动效以前一样。
 - **以后加动效时**：一个画面一个主要动效；不用只有鼠标才有的效果；快慢和幅度都写在 `motion.js` 开头。
 - **检查**：`BROWSER_SUITES=motion node tests/browser-check.cjs`。真手机和 Safari 尚未实测。
+
+### 4.8 写汉字练习（2026-12-31，`kanji-write/`）
+
+- **位置**：単語页最后，在两个游戏的上面，标题「日本の漢字とちがう字を書く」。每个格子里大字是中国的写法，小字是日本的写法；点一个格子只写这一个字。
+- **收哪些字**：只收中国和日本写出来的样子不一样的字，共 75 个（本文・単語 50 个，只在文法例句里的 25 个）。看起来一样、只有笔顺或算法不同的字（国、生、有、那、健 等）不收；日本平时不用、没有写法可以比较的字（你、吗、们、这、吃 等）也不收。名单在 `tools/kanji-write/table.tsv`。
+- **练法**：先「なぞる」（照着描，日本和中国的字并排），再「見ないで書く」（例词里的字换成□）。写完读例词，用网站原有的录音和「設定」里的声音、语速。写错两三次时提示下一画；写错的字在卡片上的「まちがえた字」里重练。
+- **样子**：手机全屏、电脑是中间的大卡片，颜色和字体都用 `app.css` 的变量。
+- **学习记录**：单独存在 `drama-writing-v1`，不改原来的记录；「学習記録をリセット」时一起清空。
+- **许可**：笔画数据 animCJK（Arphic Public License）、Hanzi Writer（MIT）。`kanji-write/licenses/` 必须一起公开。
+- **全部关掉**：`index.html` 里删掉 `kanji-write` 的三行。
+- **检查**：`node tests/study-check.js`、`python3 tools/kanji-write/build.py --check`、`BROWSER_SUITES=writing node tests/browser-check.cjs`。真手机和 Safari 尚未实测。
 
 ## 5. 实测验证记录与未验证范围
 

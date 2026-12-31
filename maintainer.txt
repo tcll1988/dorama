@@ -22,6 +22,9 @@
  语法页的学习提示、句型和例句分组          grammar-guide.js                node tests/study-check.js
  三个动效的快慢、幅度，或全部关掉          motion.js 开头的几个数字         BROWSER_SUITES=motion 再跑 browser-check.cjs
                                           （关掉：index.html 删掉两行）
+ 写汉字练习：收哪些字、日语说明、例词    tools/kanji-write/table.tsv     python3 tools/kanji-write/build.py animCJK
+                                          （不想要某个字：行首加 #；       （animCJK 的下载方法写在 build.py 开头）
+                                          　要全部关掉：index.html 删掉三行）
  页面功能（一般不用改）                    app.js（开头有目录）             保存后刷新浏览器
  レッスン一覧的小图                       media/home/01～14.webp（320×180）  保存后刷新浏览器
 
