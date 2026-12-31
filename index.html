@@ -18,7 +18,11 @@
 
   <!-- 修改了 css / js 后，把 ?v= 后面的数字加 1，学生的浏览器就会读取新版本 -->
   <link rel="stylesheet" href="app.css?v=17">
-  <script src="config.js?v=17" defer></script>
+  <!-- 番号でログイン・提出。服务器把番号和学习记录放在 account 这一行的位置，所以要在其他 js 前面。见 cloudflare/README.md -->
+  <!--account-->
+  <script src="account/account.js?v=1"></script>
+  <link rel="stylesheet" href="account/account.css?v=1">
+  <script src="config.js?v=18" defer></script>
   <script src="course-data.js?v=7" defer></script>
   <script src="reading-alignment.js?v=8" defer></script>
   <script src="voice-data.js?v=10" defer></script>
@@ -40,7 +44,7 @@
   <link rel="stylesheet" href="kanji-write/kanji-write.css?v=2">
   <script src="kanji-write/data.js?v=1" defer></script>
   <script src="kanji-write/kanji-write.js?v=1" defer></script>
-  <script src="app.js?v=20" defer></script>
+  <script src="app.js?v=21" defer></script>
 </head>
 <body>
   <!-- 以下各区域的内容都由 app.js 根据 config.js 生成 -->

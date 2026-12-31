@@ -211,6 +211,27 @@ window.DRAMA_CONFIG = {
     ],
     helpNote:  '表示設定と学習記録は、このブラウザに保存されます。',
     helpClose: '学習に戻る',
-    closeDialog: '閉じる'
+    closeDialog: '閉じる',
+
+    // 番号でログイン・提出（要登录的网站才显示。登录页的文字在 account/login.html 和 login.js）
+    account: {
+      name:         '番号 {n}',
+      count:        '提出 {done}/{total}課',
+      logout:       'ログアウト',
+      logoutFailed: 'つながりません。もう一度',
+      badge:        '提出済み',
+      title:        'この課を提出する',
+      reading:      '本文 {done}/{total}文',
+      words:        '単語 {done}/{total}語',
+      letters:      '漢字 {done}/{total}字',
+      button:       '提出する',
+      sending:      '送っています…',
+      done:         '{when}に提出しました',
+      again:        'もう一度提出する',
+      failed:       '送れませんでした。電波を確認して、もう一度押してください。',
+      helpStep: { title: '課を終えたら、提出する',
+        body:  '各ページのいちばん下の「提出する」を押すと、先生に届きます。あとから学習を進めて、もう一度提出することもできます。' },
+      helpNote:     '学習記録は番号 {n} に保存され、先生も見ることができます。'
+    }
   }
 };

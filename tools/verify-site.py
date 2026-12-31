@@ -49,7 +49,8 @@ def main():
     assert len(audio) == 586
     audio += sorted(path.relative_to(ROOT).as_posix() for path in (ROOT / "audio" / "tap").rglob("*.mp3"))
     files = ["index.html", "app.js", "app.css", "config.js", "course-data.js",
-             "reading-alignment.js", "voice-data.js", "grammar-guide.js", "tap-data.js", "manifest.webmanifest"]
+             "reading-alignment.js", "voice-data.js", "grammar-guide.js", "tap-data.js", "manifest.webmanifest",
+             "account/account.js", "account/account.css"]
     files += ["lesson-video-ui.js", "lesson-video.css", "lesson11-trial.js", "lesson11-trial.css", "voice-recorder.js", "motion.js", "motion.css"]
     files += sorted(path.relative_to(ROOT).as_posix() for path in (ROOT / "icons").glob("*.png"))
     files += sorted(path.relative_to(ROOT).as_posix() for path in (ROOT / "media" / "home").glob("*.webp"))

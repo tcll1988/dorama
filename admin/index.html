@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#16253b">
+  <link rel="icon" href="../icons/icon-192.png" type="image/png">
+  <title>dorama 老师后台</title>
+  <link rel="stylesheet" href="admin.css?v=1">
+  <script src="admin.js?v=1" defer></script>
+</head>
+<body>
+  <main id="gate" hidden></main>
+  <div id="app" hidden>
+    <header class="top">
+      <h1>dorama 后台</h1>
+      <nav id="classes" aria-label="班级"></nav>
+      <div class="tools">
+        <button type="button" data-do="names">名单</button>
+        <button type="button" data-do="export">导出表格</button>
+        <button type="button" data-do="settings">设置</button>
+      </div>
+    </header>
+    <main id="view"></main>
+  </div>
+  <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+  <div id="toast" role="status"></div>
+  <noscript>请打开浏览器的 JavaScript。</noscript>
+</body>
+</html>

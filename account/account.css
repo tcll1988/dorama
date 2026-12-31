@@ -1,0 +1,31 @@
+@charset "UTF-8";
+/* 番号でログイン・提出。颜色和字体都用 app.css 的变量 */
+
+/* レッスン一覧：番号、提出した課の数、ログアウト */
+.home-account { display: flex; align-items: center; flex-wrap: wrap; gap: 0 14px; min-height: var(--touch); font-size: 14px; color: var(--muted); }
+.home-account b { font-weight: 700; color: var(--navy); font-variant-numeric: tabular-nums; }
+.home-account span { font-variant-numeric: tabular-nums; }
+.home-account button { min-height: var(--touch); margin-left: auto; padding: 0 2px; background: none; color: var(--blue); font-size: 14px; font-weight: 600; }
+
+/* 各課のいちばん下：この課を提出する */
+.submit-card {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 20px;
+  margin-top: 16px; padding: 18px 25px; border: 1px solid var(--blue-border); border-radius: 14px; background: var(--pale);
+}
+.submit-card h2 { display: flex; align-items: center; gap: 8px; font-size: 17px; line-height: 1.5; text-wrap: balance; }
+.submit-card:not(.is-sent) h2 svg, .submit-card p span:empty { display: none; }
+.submit-card h2 svg { flex: none; width: 22px; height: 22px; padding: 3px; border-radius: 50%; background: var(--green); fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.submit-card p { display: flex; flex-wrap: wrap; gap: 0 14px; margin-top: 2px; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.submit-card button { min-width: 148px; }
+.submit-card button[aria-disabled="true"] { opacity: .55; cursor: default; }
+.submit-card small { grid-column: 2; justify-self: center; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.submit-card.is-sent { border-color: var(--green-border); background: var(--green-soft); }
+.submit-card.is-sent h2 { color: var(--green); }
+.submit-card.is-failed { border-color: #e4b9ae; background: #fdf3f0; }
+.submit-card.is-failed h2 { color: #97321c; }
+
+@media (max-width: 600px) {
+  .submit-card { grid-template-columns: minmax(0, 1fr); margin-top: 12px; padding: 16px; }
+  .submit-card button { margin-top: 10px; min-height: 48px; font-size: 16px; }
+  .submit-card small { grid-column: 1; }
+}

@@ -1,0 +1,40 @@
+@charset "UTF-8";
+/* 登录页。颜色和 app.css 一样 */
+:root {
+  color-scheme: light;
+  --blue: #21519e; --blue-dark: #153973; --navy: #16253b; --muted: #4f5b6e; --line: #c9d0da; --bg: #f6f5f0; --focus: #1457ad;
+  --jp: "Yu Gothic UI", "Yu Gothic", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", Meiryo, system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--navy); font: 16px/1.65 var(--jp); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+main {
+  display: flex; flex-direction: column; justify-content: center; min-height: 100vh; min-height: 100dvh; width: min(100%, 420px); margin: 0 auto;
+  padding: calc(24px + env(safe-area-inset-top, 0px)) 24px calc(32px + env(safe-area-inset-bottom, 0px));
+}
+.scenes { position: relative; height: 168px; margin-bottom: 22px; }
+.scenes img { position: absolute; width: 208px; height: 117px; object-fit: cover; border: 5px solid #fff; border-radius: 12px; box-shadow: 0 2px 10px rgba(22, 37, 59, .16); }
+.scenes img:nth-child(1) { left: 0; top: 8px; transform: rotate(-5deg); }
+.scenes img:nth-child(2) { right: 0; top: 0; transform: rotate(4deg); }
+.scenes img:nth-child(3) { left: 50%; bottom: 0; transform: translateX(-50%); }
+h1 { margin: 0 0 22px; font-size: 24px; line-height: 1.4; text-align: center; text-wrap: balance; }
+h1 small { display: block; font-size: 13px; letter-spacing: .16em; color: var(--blue); }
+label { display: block; margin: 0 0 6px; font-size: 14px; font-weight: 700; }
+input {
+  display: block; width: 100%; min-height: 52px; margin-bottom: 16px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 11px;
+  background: #fff; color: inherit; font: 600 20px/1.4 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; font-variant-numeric: tabular-nums;
+}
+.password { position: relative; }
+.password input { padding-right: 76px; }
+.password button { position: absolute; right: 4px; top: 4px; min-width: 64px; min-height: 44px; border: 0; border-radius: 9px; background: none; color: var(--blue); font: 600 14px/1 var(--jp); cursor: pointer; }
+#message { margin: 0 0 14px; color: #97321c; font-size: 14px; font-weight: 600; text-wrap: balance; word-break: auto-phrase; }
+#message:empty { display: none; }
+.go { width: 100%; min-height: 54px; border: 0; border-radius: 13px; background: var(--navy); box-shadow: 0 3px 0 #0a1424; color: #fff; font: 700 17px/1 var(--jp); cursor: pointer; touch-action: manipulation; }
+.go:active { transform: translateY(2px); box-shadow: 0 1px 0 #0a1424; }
+.go:disabled { opacity: .6; cursor: default; }
+.note { margin: 20px 0 0; font-size: 14px; color: var(--muted); text-align: center; text-wrap: balance; }
+#framed { text-align: center; }
+#framed a { display: inline-flex; align-items: center; min-height: 52px; padding: 0 26px; border-radius: 13px; background: var(--navy); color: #fff; font-weight: 700; text-decoration: none; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+@media (max-height: 620px) { .scenes { display: none; } main { justify-content: flex-start; } }
+@media (max-width: 340px) { .scenes img { width: 176px; height: 99px; } h1 { font-size: 21px; } }

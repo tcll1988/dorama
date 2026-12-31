@@ -31,12 +31,19 @@ jobs:
         run: |
           node tests/study-check.js
           python3 tools/build-tap.py --check
+      - name: Check login, submission and the teacher page
+        run: node tests/account-check.cjs
       - name: Wait for this release and audit every published asset
         run: |
           mkdir -p verification
           python3 tools/verify-site.py https://tcll1988.github.io/dorama/ --wait 600 --output verification/site-results.json
-      - name: Exercise all pages, audio clips and controls on the live site
-        run: node tests/browser-check.cjs https://tcll1988.github.io/dorama/ verification/browser-results.json
+      # github.io now sends visitors to the site with login, so the pages are exercised from this checkout.
+      # The step above has already compared the published files with it byte for byte.
+      - name: Exercise all pages, audio clips and controls
+        run: |
+          python3 -m http.server 8000 --bind 127.0.0.1 >/dev/null 2>&1 &
+          sleep 1
+          node tests/browser-check.cjs http://127.0.0.1:8000/ verification/browser-results.json
       - name: Save verification evidence
         if: always()
         uses: actions/upload-artifact@v4

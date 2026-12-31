@@ -442,6 +442,7 @@
 
   // 每课学到哪里的小标签（左栏和一覧共用）
   function progressBadgeHtml(l) {
+    if (window.DoramaAccount?.sent(l.id)) return `<span class="lesson-prog is-done">${escape(T.account.badge)}</span>`;   // 提出した課
     const st = lessonStats(l);
     if (st.total > 0 && st.done >= st.total) {
       return `<span class="lesson-prog is-done">${st.mastered >= st.total ? '★ ' : '✓ '}${escape(T.doneBadge)}</span>`;
@@ -466,6 +467,7 @@
     return `
       <section class="home">
         <h1>${escape(T.siteTitle)}</h1>
+        ${window.DoramaAccount?.homeHtml(course.length) ?? ''}
         ${resume}
         <h2>${escape(T.lessonList)}<small>${escape(fill(T.lessonCount, { total: course.length }))}</small></h2>
         <nav class="home-list" aria-label="${escape(T.lessonList)}">${course.map(l => `
@@ -773,6 +775,7 @@
             <a class="secondary" href="${url(lesson.id, nextView)}">${escape(t.nextLink)} ${icon('arrow')}</a>
           </div>
         </section>
+        <div id="submit-slot"></div>
         </div>
         ${view === 'grammar' ? '' : railHtml()}
       </div>`;
@@ -795,9 +798,9 @@
         <h2 id="help-title">${escape(T.helpTitle)}</h2>
         <button type="button" class="icon-button" data-action="help-close" aria-label="${escape(T.closeDialog)}">${icon('close')}</button>
       </div>
-      <ol class="help-steps">${T.helpSteps.map(s => `<li><b>${escape(s.title)}</b><p>${escape(s.body)}</p></li>`).join('')}</ol>
+      <ol class="help-steps">${[...T.helpSteps, ...(window.DoramaAccount ? [T.account.helpStep] : [])].map(s => `<li><b>${escape(s.title)}</b><p>${escape(s.body)}</p></li>`).join('')}</ol>
       <div class="help-footer-row">
-        <p class="local-note">${escape(T.helpNote)}</p>
+        <p class="local-note">${window.DoramaAccount?.note() ?? escape(T.helpNote)}</p>
         <button type="button" class="text-reset-btn" data-action="reset-progress">${escape(T.resetProgress || '学習記録をリセット')}</button>
       </div>
       <button type="button" class="primary" data-action="help-close">${escape(T.helpClose)}</button>`;
@@ -901,6 +904,11 @@
       speed: () => prefs.speed,
       stop: () => { window.DoramaVideo?.pause(); stopAudio(); }
     });
+
+    // 每课最后的「提出する」（account/，只在要登录的网站上有）
+    window.DoramaAccount?.mount($('#submit-slot'), lesson.id,
+      () => ({ reading: viewStats(lesson, 'reading'), words: viewStats(lesson, 'words') }),
+      () => { $('#sidebar').innerHTML = sidebarHtml(); });
 
     applyPrefs();
     window.scrollTo({ top: 0, behavior: 'instant' });

@@ -13,6 +13,7 @@ PAGE_FILES = [
     "index.html", "app.css", "app.js", "config.js", "course-data.js",
     "reading-alignment.js", "manifest.webmanifest",
     "voice-data.js", "grammar-guide.js", "tap-data.js", "motion.js", "motion.css",
+    "account/account.js", "account/account.css",
 ]
 for directory in ("game", "hanzi-gacha", "kanji-write"):
     PAGE_FILES += sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / directory).rglob("*")

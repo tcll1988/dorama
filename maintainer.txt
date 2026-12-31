@@ -25,6 +25,9 @@
  写汉字练习：收哪些字、日语说明、例词    tools/kanji-write/table.tsv     python3 tools/kanji-write/build.py animCJK
                                           （不想要某个字：行首加 #；       （animCJK 的下载方法写在 build.py 开头）
                                           　要全部关掉：index.html 删掉三行）
+ 登录、「提出する」、老师后台             cloudflare/README.md 有说明      node tests/account-check.cjs
+ 登录页的日语                             account/login.html、login.js     node tests/account-check.cjs
+ 「提出する」等日语                       config.js 的 text.account        保存后刷新浏览器
  页面功能（一般不用改）                    app.js（开头有目录）             保存后刷新浏览器
  レッスン一覧的小图                       media/home/01～14.webp（320×180）  保存后刷新浏览器
 
@@ -108,3 +111,4 @@
      node tests/browser-check.cjs 本地网址 /tmp/browser-results.json  检查实际播放和页面功能
      python3 tools/verify-site.py 本地网址  核对发布文件指纹并解码全部录音
      py -3 tests/unzip-check.py 临时文件夹  检查 ZIP 在日文 Windows 上解压是否正常
+     node tests/account-check.cjs       检查登录、提交、老师后台和旧网址（在本机模仿 Cloudflare）
