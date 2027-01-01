@@ -221,6 +221,48 @@ function check(root) {
       if (drawn.sort().join() !== recorded.sort().join()) note('grammar map ' + point);
     }
   }
+  // 每课的復習：10 题，要遮的词、错句、语序都和教材里的那一句对得上，都有录音
+  const review = sandbox.DRAMA_REVIEW;
+  if (!review || !sandbox.DoramaReview) note('missing review');
+  else {
+    const { cellsOf, textOf, locate, pair, keyOf } = sandbox.DoramaReview.check;
+    const keys = new Set();
+    for (const lesson of course) {
+      const list = review[lesson.id] || [];
+      const items = ['words', 'reading', 'grammar'].flatMap(view => api.itemsFor(lesson, view));
+      if (list.length !== 10) note('review of lesson ' + lesson.id + ' has ' + list.length + ' questions');
+      for (const q of list) {
+        const key = keyOf(lesson.id, q);
+        const wrong = message => note('review ' + key + ': ' + message);
+        const words = [...(q.other || []), ...(q.bad || '').split('|').filter(w => w.includes('~')), ...(q.say || '').split('|').filter(w => w.includes('~')), ...(q.pick || []).flat()].map(pair);
+        if (keys.has(key)) wrong('used twice');
+        keys.add(key);
+        for (const word of words) if (word.zh && [...word.zh].length !== word.py.split(' ').length) wrong('pinyin of ' + word.zh);
+        if (q.type === 'mine') {
+          if (q.pick.some((_, i) => !q.say.includes('{' + i + '}') || !q.jp.includes('{' + i + '}'))) wrong('{0} {1}');
+          continue;
+        }
+        const item = items.find(one => one.id === 'drama-' + lesson.id + '-' + q.id);
+        if (!item || !api.audioEntry(item)) { wrong('not in the textbook'); continue; }
+        if (!q.jp && !item.jp) wrong('no Japanese');
+        const cells = cellsOf(item.id);
+        const text = textOf(cells);
+        if (q.type === 'word' || q.type === 'gram') {
+          if (text.split(q.hide).length !== 2 || !locate(cells, q.hide)) wrong(q.hide + ' must be in the sentence once');
+          if (q.other.length !== 2 || new Set([q.hide, ...q.other.map(w => pair(w).zh)]).size !== 3) wrong('needs three different words');
+        }
+        if (q.type === 'fix') {
+          const parts = q.bad.split('|');
+          let from = 0;
+          if (parts.filter(w => w.startsWith('*')).length !== 1) wrong('needs one *');
+          for (const part of parts.filter(w => !w.startsWith('*'))) from = locate(cells, part, from)?.[1] ?? wrong(part + ' is not in the sentence') ?? from;
+        }
+        if (q.type === 'order' && q.parts.replace(/[|+]/g, '') !== text) wrong('parts are not the sentence');
+        if (q.also?.some(one => [...one].sort().join('') !== [...text].sort().join(''))) wrong('also');
+        if (['word', 'gram', 'fix', 'order'].includes(q.type) && !q.why) wrong('no explanation');
+      }
+    }
+  }
   const config = sandbox.DRAMA_CONFIG;
   if (!config || !config.text || config.text.noAudio !== '教材音声なし') note('missing no-audio label in config.js');
   // 语速档位：来自 config.js，默认值必须在档位里
@@ -243,6 +285,7 @@ function check(root) {
   if (!sources.includes('motion.js') || sources.indexOf('motion.js') > sources.indexOf('app.js')) note('motion.js must load before app.js');
   if (!sources.includes('kanji-write/kanji-write.js') || sources.indexOf('kanji-write/kanji-write.js') > sources.indexOf('app.js')) note('kanji-write.js must load before app.js');
   if (!sources.includes('grammar-map/grammar-map.js') || sources.indexOf('grammar-map/grammar-map.js') > sources.indexOf('app.js')) note('grammar-map.js must load before app.js');
+  if (!sources.includes('review/review.js') || sources.indexOf('review/review.js') > sources.indexOf('app.js')) note('review.js must load before app.js');
   if (!sources.includes('course-data.js') || !sources.includes('app.js')) note('page scripts ' + sources.join(','));
   return failures;
 }

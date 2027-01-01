@@ -1,0 +1,129 @@
+@charset "UTF-8";
+/* 每课的「復習」（review.js）。颜色和字体都用 app.css 开头的变量。 */
+
+.rv { display: flex; flex-direction: column; max-width: 640px; min-height: clamp(400px, calc(100svh - 340px), 520px); margin: 0 auto; padding: 16px 24px 24px; }
+
+/* 第几题、ピンイン、进度 */
+.rv-head { display: grid; grid-template-columns: 1fr auto; gap: 10px 12px; align-items: center; }
+.rv-count { font: 600 16px/1.3 var(--latin); font-variant-numeric: tabular-nums; color: var(--muted); }
+.rv-bar { grid-column: 1 / -1; display: flex; gap: 4px; }
+.rv-bar[hidden] { display: none; }
+.rv-bar i { flex: 1; height: 7px; border-radius: 4px; background: #dcdfe3; }
+.rv-bar .is-now { background: var(--blue-border); }
+.rv-bar .is-ok { background: var(--blue); }
+.rv-bar .is-ng { background: #e0a67f; }
+
+/* 题目 */
+.rv-stage { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 16px; padding: 22px 0; text-align: center; outline: none; }
+.rv-type { align-self: center; padding: 3px 14px; border-radius: 999px; background: var(--pale); color: var(--blue-dark); font-size: 14px; font-weight: 700; }
+.rv-ask { font-size: 16.5px; }
+.rv-cue { font-size: 27px; font-weight: 700; line-height: 1.45; text-wrap: balance; }
+.rv-meaning { color: var(--muted); font-size: 16px; line-height: 1.6; text-wrap: pretty; }
+.rv-tip { font-size: 15px; line-height: 1.7; text-wrap: pretty; }
+.rv p, .rv h3 { word-break: auto-phrase; }
+
+/* 中文：一个字一格，上面是拼音 */
+.rv-zh { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 10px 9px; font: 400 31px/1.3 var(--cn); }
+.rv-word, .rv-keep { display: inline-flex; align-items: flex-end; max-width: 100%; }
+.rv ruby { display: inline-flex; flex-direction: column-reverse; align-items: center; min-width: 1.02em; }
+.rv rt { display: block; padding: 0 2px; font: 500 15px/1.5 var(--latin); color: var(--blue); white-space: nowrap; }
+.hide-py .rv rt { display: none; }
+.rv b[lang="zh-Latn"] { font: 600 23px/1.5 var(--latin); color: var(--blue-dark); }
+.rv-gap { width: 1.9em; height: 1.35em; border: 2px dashed var(--blue); border-radius: 10px; }
+.is-filled { position: relative; z-index: 0; }
+.is-filled::before { content: ""; position: absolute; z-index: -1; inset: auto -4px -1px; height: 1.36em; border-radius: 9px; background: var(--highlight); }
+
+/* 答案区：在屏幕下面，单手能按到 */
+.rv-foot { display: grid; gap: 10px; }
+.rv button { transition: scale .18s cubic-bezier(.3, 1.6, .5, 1); }
+.rv button:active:not(:disabled) { scale: .95; }
+.rv-button { min-height: 54px; padding: 8px 14px; border: 1px solid var(--blue-border); border-radius: 14px; background: var(--paper); color: var(--navy); font-size: 17px; font-weight: 700; }
+.rv-button.is-main { border-color: var(--blue); background: var(--blue); color: #fff; }
+.rv-button:disabled { border-color: transparent; background: #e3e8f1; color: var(--muted); cursor: default; }
+.rv-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.rv-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.rv-option, .rv-tile { border: 1px solid var(--blue-border); background: var(--paper); color: inherit; font-family: var(--cn); }
+.rv-option { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: center; min-height: 78px; padding: 8px 2px 10px; border-radius: 14px; box-shadow: 0 2px 0 var(--blue-border); font-size: 27px; line-height: 1.3; }
+.rv-option > b { align-self: center; }
+.rv-tile { display: inline-flex; align-items: flex-end; min-width: 48px; min-height: 48px; justify-content: center; padding: 4px 8px 6px; border-radius: 12px; font-size: inherit; line-height: inherit; }
+.rv-slots { min-height: 98px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-soft); }
+.rv-slots .rv-word { padding-bottom: 7px; }
+.rv-tiles { min-height: 84px; }
+.rv-sound { display: grid; place-items: center; justify-self: center; width: 52px; height: 52px; border: 1px solid var(--blue-border); border-radius: 50%; background: var(--paper); color: var(--blue); }
+.rv-sound svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.rv-sound.is-on { background: var(--blue); color: #fff; }
+
+/* 改错：不对的词划一条斜线（横线会把「二」变成「三」） */
+.rv-tile.is-wrong { border-color: #d9b94e; background: linear-gradient(to top right, transparent calc(50% - 1.5px), #a2420d calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 1.5px)) var(--highlight); }
+.rv-tile.is-chosen { border-color: #a2420d; background: #fdf3ea; }
+
+/* 答完后的说明 */
+.rv-answer { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; align-items: center; padding: 14px 16px 16px; border: 1px solid; border-radius: 14px; animation: rv-up .22s ease-out; }
+.rv-answer.is-ok { border-color: var(--green-border); background: var(--green-soft); }
+.rv-answer.is-ng { border-color: #f1d3ba; background: #fdf3ea; }
+.rv-answer h3 { color: var(--green); font-size: 18px; line-height: 1.5; text-wrap: balance; }
+.rv-answer.is-ng h3 { color: #a2420d; }
+.rv-answer > p { grid-column: 1 / -1; font-size: 15px; line-height: 1.7; }
+.rv-answer > a { grid-column: 1 / -1; justify-self: start; display: inline-flex; align-items: center; min-height: var(--touch); margin: -8px 0 -12px; color: var(--blue-dark); font-size: 14.5px; text-decoration: underline; text-underline-offset: 3px; }
+.rv-answer .rv-zh { justify-content: flex-start; margin-top: 4px; gap: 4px 7px; font-size: 24px; }
+.rv-answer rt { font-size: 14px; }
+.rv [lang="zh-Hans"] { font-family: var(--cn); }
+
+/* 自分のこと */
+.rv-pick { display: flex; flex-wrap: wrap; gap: 7px; }
+.rv-pick.is-grid { display: grid; gap: 6px; }
+.rv-pick button { flex: 1 1 auto; min-height: 50px; padding: 4px 8px; border: 1px solid var(--blue-border); border-radius: 12px; background: var(--paper); font-size: 18px; white-space: nowrap; }
+.rv-pick.is-grid button { min-height: 46px; }
+.rv-pick [aria-pressed="true"] { border-color: var(--blue); background: var(--blue); color: #fff; }
+.rv-pick button:disabled { opacity: .38; cursor: default; }
+.rv-row-title { margin-bottom: -4px; color: var(--muted); font-size: 14.5px; }
+
+/* まねして言う */
+.rv-dots { display: flex; justify-content: center; gap: 12px; }
+.rv-dots i { width: 18px; height: 18px; border: 2px solid var(--blue); border-radius: 50%; }
+.rv-dots .is-on { background: var(--blue); }
+
+/* 做完以后 */
+.rv[data-screen="result"] .rv-stage { justify-content: flex-start; gap: 12px; text-align: start; }
+.rv-score { font-size: 26px; font-weight: 700; line-height: 1.35; }
+.rv-list { margin: 6px 0 0; padding: 0; border-top: 1px solid var(--line-soft); list-style: none; }
+.rv-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto 44px; gap: 10px; align-items: center; min-height: 54px; padding: 4px 0; border-bottom: 1px solid var(--line-soft); }
+.rv-list li > span { font-size: 18px; line-height: 1.45; }
+.rv-list small { color: var(--muted); font-size: 14px; }
+.rv-list .is-ng small { color: #a2420d; font-weight: 700; }
+.rv-list .rv-sound { width: 44px; height: 44px; border-color: transparent; }
+
+/* レッスン一覧：今日の復習 */
+.rv-home { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; padding: 12px 14px; border: 1px solid var(--blue-border); border-radius: 16px; background: var(--pale); }
+.rv-home b { margin-right: 6px; color: var(--blue-dark); font-size: 15.5px; }
+.rv-home a { display: inline-flex; align-items: center; gap: 7px; min-height: var(--touch); padding: 0 15px; border-radius: 999px; background: var(--blue); color: #fff; font-size: 15px; font-weight: 700; }
+.rv-home a small { display: inline; font-size: 13.5px; font-weight: 600; }
+
+.is-shaking { animation: rv-shake .3s; }
+@keyframes rv-shake { 25% { translate: -6px; } 75% { translate: 6px; } }
+@keyframes rv-up { from { opacity: 0; translate: 0 10px; } }
+
+@media (max-width: 600px) {
+  .rv { min-height: calc(100svh - var(--sticky-h) - 22px); padding: 10px 14px calc(14px + var(--safe-bottom)); }
+  .rv-zh { gap: 9px 7px; font-size: 29px; }
+  .rv-stage { gap: 13px; padding: 16px 0; }
+}
+@media (max-width: 360px) {
+  .rv-zh { gap: 8px 6px; font-size: 26px; }
+  .rv rt { font-size: 14px; }
+  .rv-option { font-size: 24px; }
+  .rv-score { font-size: 23px; }
+}
+@media (hover: hover) {
+  .rv-option:hover, .rv-tile:hover, .rv-pick button:hover:not([aria-pressed="true"]):not(:disabled), .rv-sound:hover:not(.is-on) { border-color: #9fb7df; background-color: var(--pale); }
+  .rv-tile.is-wrong:hover { background-color: var(--highlight); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rv button { transition: none; }
+  .rv-answer, .is-shaking { animation: none; }
+}
+@media (forced-colors: active) {
+  .rv-button.is-main, .rv-pick [aria-pressed="true"], .rv-dots .is-on, .rv-bar .is-ok { border: 2px solid Highlight; }
+  .is-filled { outline: 2px solid Highlight; }
+  .rv-tile.is-wrong { text-decoration: line-through; }
+}

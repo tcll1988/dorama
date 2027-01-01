@@ -9,7 +9,8 @@
  *    voice-data.js        当前男女声路径、时间戳和语法朗读条目
  *    grammar-guide.js     面向初学者的语法提示与例句分组
  *    tap-data.js          点读：每个词的录音、文法例句的分词、本文里的文法标记
- *  motion.js 是三个动效，kanji-write/ 是写汉字练习，grammar-map/ 是文法页的思维导图；没有它们时页面照样能用。
+ *  motion.js 是三个动效，kanji-write/ 是写汉字练习，grammar-map/ 是文法页的思维导图，
+ *  review/ 是每课的「復習」标签；没有它们时页面照样能用。
  *
  *  本文件分为 7 段，按顺序阅读即可：
  *    1. 工具函数          2. 设置的保存与读取     3. 网址（路由）
@@ -29,6 +30,7 @@
   const grammarGuide = window.DRAMA_GRAMMAR_GUIDE;
   const tap = window.DRAMA_TAP || { words: {}, sounds: {}, points: {}, pointNames: {}, explain: {}, say: {} };
   const VIEWS = ['reading', 'words', 'grammar'];
+  const PAGES = window.DoramaReview ? [...VIEWS, 'review'] : VIEWS;   // 标签：复习（review/）不在 config.js 里
   const STORAGE_KEY = 'drama-preferences';
   const PROGRESS_KEY = 'drama-progress-v1';
 
@@ -88,7 +90,8 @@
     close:  'm6 6 12 12M6 18 18 6',
     bulb:   'M8 16a7 7 0 1 1 8 0v3H8v-3Zm1 6h6'
   };
-  const TAB_ICONS = { reading: 'book', words: 'words', grammar: 'bulb', game: 'game' };
+  const TAB_ICONS = { reading: 'book', words: 'words', grammar: 'bulb', review: 'repeat', game: 'game' };
+  const tabName = page => page === 'review' ? window.DoramaReview.tab : T.tabs[page];
   const icon = name =>
     `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[name] || ICONS.book}"/></svg>`;
 
@@ -303,7 +306,7 @@
         if (Number.isInteger(savedProg.lastLesson) && savedProg.lastLesson >= 1 && savedProg.lastLesson <= course.length) {
           progress.lastLesson = savedProg.lastLesson;
         }
-        if (VIEWS.includes(savedProg.lastView)) progress.lastView = savedProg.lastView;
+        if (PAGES.includes(savedProg.lastView)) progress.lastView = savedProg.lastView;
         if (savedProg.counts && typeof savedProg.counts === 'object') progress.counts = { ...savedProg.counts };
       }
     } catch {
@@ -386,7 +389,7 @@
    * 3. 网址（路由）
    *    （空）或 #home      → レッスン一覧（前回の続き・14課）
    *    #lesson/3/reading → 第3课 本文      #lesson/3/words → 第3课 単語
-   *    #lesson/3/grammar → 第3课 文法
+   *    #lesson/3/grammar → 第3课 文法      #lesson/3/review → 第3课 復習
    *    #lesson/3/grammar/2/1 → 第3课 文法的第2点（从本文第1句点过来的，页面上有返回的链接）
    *    #lesson/3/reading/1   → 回到第3课 本文的第1句
    *    已删除的页面（教材・発音、練習、発音・声調）的旧链接
@@ -400,8 +403,9 @@
     if (['', '#', '#home'].includes(value)) return { id: 0, view: 'home' };
     const removed = value.match(/^#lesson\/(\d+)\/(homework|practice|pronunciation)(?:\/.*)?$/);
     if (removed) return { id: Number(removed[1]), view: 'reading', redirectedFrom: removed[2] };
-    const parts = value.match(/^#lesson\/(\d+)\/(reading|words|grammar)(?:\/.*)?$/);
+    const parts = value.match(/^#lesson\/(\d+)\/(reading|words|grammar|review)(?:\/.*)?$/);
     if (!parts) return { id: 1, view: 'reading' };
+    if (parts[2] === 'review') return { id: Number(parts[1]), view: PAGES.includes('review') ? 'review' : 'reading' };
     const extra = value.split('/').slice(3).map(Number).filter(n => Number.isInteger(n) && n > 0);
     return parts[2] === 'grammar' ? { id: Number(parts[1]), view: 'grammar', section: extra[0], from: extra[1] }
       : { id: Number(parts[1]), view: parts[2], line: extra[0] };
@@ -459,7 +463,7 @@
         <span class="home-resume-text">
           <small>${escape(T.resumeLabel)}</small>
           <b>${escape(fill(T.lessonName, { n: last.id }))} <span lang="zh-Hans">${escape(last.title)}</span></b>
-          <span>${escape(T.tabs[progress.lastView])} · ${escape(fill(T.listenedCount, lessonStats(last)))}</span>
+          <span>${escape(tabName(progress.lastView))} · ${escape(fill(T.listenedCount, lessonStats(last)))}</span>
         </span>
         <span class="home-resume-go">${icon('arrow')}</span>
       </a>` : '';
@@ -467,7 +471,7 @@
       <section class="home">
         <h1>${escape(T.siteTitle)}</h1>
         ${resume}
-        <h2>${escape(T.lessonList)}<small>${escape(fill(T.lessonCount, { total: course.length }))}</small></h2>
+        ${window.DoramaReview?.homeHtml() ?? ''}<h2>${escape(T.lessonList)}<small>${escape(fill(T.lessonCount, { total: course.length }))}</small></h2>
         <nav class="home-list" aria-label="${escape(T.lessonList)}">${course.map(l => `
           <a class="home-lesson" href="${url(l.id)}">
             <img src="${thumb(l.id)}" alt="" width="320" height="180" loading="lazy" decoding="async">
@@ -535,11 +539,12 @@
       </section>`;
   }
 
-  // 标签栏（本文 / 単語 / 文法）
+  // 标签栏（本文 / 単語 / 文法 / 復習）
   function tabsHtml() {
-    const tabs = VIEWS.map(v => `
+    const tabs = PAGES.map(v => `
       <a class="tab ${v === view ? 'active' : ''}" href="${url(lesson.id, v)}" ${v === view ? 'aria-current="page"' : ''}>
-        ${icon(TAB_ICONS[v])}${escape(T.tabs[v])}<small>${v === 'grammar' ? lesson.grammar.length : itemsFor(lesson, v).length}</small>
+        ${icon(TAB_ICONS[v])}${escape(tabName(v))}<small>${v === 'grammar' ? lesson.grammar.length
+          : v === 'review' ? window.DoramaReview.count(lesson.id) : itemsFor(lesson, v).length}</small>
       </a>`).join('');
     return `<div class="lesson-actions"><nav class="tabs" aria-label="学習メニュー">${tabs}</nav></div>`;
   }
@@ -744,7 +749,8 @@
   function studyHtml() {
     const t = T[view];
     const isWords = view === 'words';
-    const nextView = isWords ? 'grammar' : view === 'grammar' ? 'reading' : 'words';
+    const nextView = isWords ? 'grammar' : view === 'grammar' ? (PAGES.includes('review') ? 'review' : 'reading') : 'words';
+    const next = nextView === 'review' ? window.DoramaReview.next : { text: t.nextText, link: t.nextLink };
     const items = itemsFor(lesson, view);
     const vs = viewStats(lesson, view);
     const progText = vs.done > 0 ? ' · ' + fill(T.listenedCount, vs) : '';
@@ -770,8 +776,8 @@
           ${view === 'reading' ? cultureHtml() : ''}
           ${isWords ? `<div id="kanji-write-slot"></div>${gamesHtml()}` : ''}
           <div class="next-step">
-            <p>${escape(t.nextText)}</p>
-            <a class="secondary" href="${url(lesson.id, nextView)}">${escape(t.nextLink)} ${icon('arrow')}</a>
+            <p>${escape(next.text)}</p>
+            <a class="secondary" href="${url(lesson.id, nextView)}">${escape(next.link)} ${icon('arrow')}</a>
           </div>
         </section>
         </div>
@@ -868,6 +874,7 @@
   function render() {
     window.DoramaVideo?.dispose();
     window.DoramaWrite?.dispose();
+    window.DoramaReview?.dispose();
     stopAudio();
     const resolved = resolveHash(location.hash);
     if (resolved.redirectedFrom) history.replaceState(null, '', url(resolved.id));
@@ -891,10 +898,17 @@
     document.title = `${name} ${lesson.title} · ${T.brandName}`;
     $('#sidebar').innerHTML = sidebarHtml();
     $('#crumb-lesson').innerHTML = `${escape(name)}<small>${escape(lesson.japanese)}</small>`;
-    $('#main').innerHTML = headingHtml() + tabsHtml() + studyHtml() + bottomNavHtml();
+    $('#main').innerHTML = headingHtml() + tabsHtml() + (view === 'review' ? '<div id="review-slot"></div>' : studyHtml()) + bottomNavHtml();
     const slot = $('#drama-video-slot');
     window.DoramaVideo?.mount(slot, lesson.id, { stopAudio });
     if (slot) $('.dv', slot)?.after($('.listen-all'));   // 读屏和 Tab 的顺序：视频 → 全文を聞く → 役で会話する
+
+    // 每课的復習（review/）
+    window.DoramaReview?.mount($('#review-slot'), lesson.id, {
+      sound: id => audioEntry({ id }),
+      speed: () => prefs.speed,
+      failed: () => notify(T.msgLoadFailed)
+    });
 
     // 文法页每个语法点最后的思维导图（grammar-map/）
     window.DoramaMap?.mount($('#main'), lesson.id, itemsFor(lesson, 'grammar'));
@@ -1350,6 +1364,7 @@
       progress.lastView = lesson ? view : 'reading';
       saveProgress();
       window.DoramaWrite?.reset();
+      window.DoramaReview?.reset();
       if (!lesson) $('#main').innerHTML = homeHtml();
       updateProgressUI();
       $$('[data-listen-id]').forEach(badge => {

@@ -55,7 +55,7 @@ async function routesAndLayout() {
           removed:[...document.querySelectorAll('#main a')].filter(a=>/\/(practice|homework|pronunciation)(?:\/|$)/.test(a.hash)).length
         }),{id,view});
         assert.equal(state.lines,state.expected);
-        assert.equal(state.tabs,3); assert.equal(state.lessons,14); assert.equal(state.missing,0); assert.equal(state.removed,0);
+        assert.equal(state.tabs,4); assert.equal(state.lessons,14); assert.equal(state.missing,0); assert.equal(state.removed,0);
         assert.equal(state.overflow,false,`overflow at ${width}x${height} ${id}/${view}`);
         count++;
       }
@@ -218,7 +218,7 @@ async function controls() {
     await page.locator('.next-step a').click();
     await page.waitForURL('**/#lesson/1/grammar');
     await page.locator('.next-step a').click();
-    await page.waitForURL('**/#lesson/1/reading');
+    await page.waitForURL('**/#lesson/1/review');
     await page.locator('.bottom-nav a').click();await page.waitForURL('**/#lesson/2/reading');
     await page.locator('.bottom-nav a').first().click();await page.waitForURL('**/#lesson/1/reading');
     await page.locator('[data-action="help"]').click();
@@ -1103,6 +1103,151 @@ async function grammarMaps() {
   } finally {await page.close();}
 }
 
+// 每课的復習：14 课 140 题像学生一样做一遍（单数题故意答错），再换到后面的日子，看哪些题会再出。
+async function reviewPractice() {
+  const page=await makePage({viewport:{width:320,height:640},hasTouch:true,isMobile:true});
+  const today=date=>page.clock.setFixedTime(new Date(`${date}T10:00:00`));
+  const log=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('dorama-review-v1')||'{}'));
+  const ready=()=>page.waitForTimeout(300);   // 换画面后 280 毫秒内的点击不算
+  const tap=selector=>page.locator(selector).first().tap();
+  const open=async lesson=>{await page.goto(base+`#lesson/${lesson}/review`);await page.locator(`.tab.active[href="#lesson/${lesson}/review"]`).waitFor();await page.locator('.rv').waitFor();};
+  // 现在画面上是哪一题（按题型和日语找），正确的那个按钮是第几个
+  const now=()=>page.evaluate(()=>{
+    const lesson=Number(location.hash.split('/')[1]), {cellsOf,locate,keyOf,textOf}=DoramaReview.check;
+    const types={'思い出す':'say','かたまりで覚える':'word','えらぶ':'gram','まちがい直し':'fix','ならべる':'order','自分のこと':'mine','まねして言う':'copy'};
+    const type=types[document.querySelector('.rv-type').textContent];
+    const cue=document.querySelector('.rv-cue, .rv-stage .rv-meaning').textContent;
+    const own=DRAMA_COURSE.find(l=>l.id===lesson), items=[...own.words,...own.reading,...DRAMA_VOICE_DATA.grammar[lesson]];
+    const q=DRAMA_REVIEW[lesson].find(q=>q.type===type && (type==='mine' || (q.jp||items.find(i=>i.id===`drama-${lesson}-${q.id}`).jp)===cue));
+    const id=`drama-${lesson}-${q.id}`, cells=q.id ? cellsOf(id) : [];
+    const sound=text=>{const range=locate(cells,text);return cells.slice(...range).map(c=>c.py||'').join('').toLowerCase();};
+    const shown=button=>q.pinyin ? button.textContent.trim() : [...button.querySelectorAll('.hanzi')].map(h=>h.textContent).join('');
+    const option=q.hide ? [...document.querySelectorAll('[data-rv="option"]')].findIndex(b=>shown(b)===(q.pinyin ? sound(q.hide) : q.hide)) : -1;
+    const entry=q.id && DRAMA.audioEntry({id});
+    return {type,lesson,key:keyOf(lesson,q),option,
+      star:q.bad ? q.bad.split('|').findIndex(w=>w.startsWith('*')) : -1,
+      parts:q.parts ? q.parts.split('|').filter(w=>!w.endsWith('+')).map(w=>q.pinyin ? sound(w) : w) : [],
+      text:textOf(cells), audio:entry && `${entry.audio}?v=${entry.audioVersion}`, count:document.querySelector('.rv-count').textContent};
+  });
+  const answer=async (wrong,check)=>{
+    await ready();
+    const q=await now(), plays=()=>page.evaluate(()=>window.__plays.splice(0));
+    await check?.(q);
+    if(q.type==='say') {
+      await tap('[data-rv="show"]'); await ready(); await check?.(q);
+      await plays(); await tap('[data-rv="sound"]'); assert.deepEqual(await plays(),[q.audio]);
+      await tap(wrong ? '[data-rv="again"]' : '[data-rv="knew"]'); return {...q,wrong};
+    }
+    if(q.type==='mine') {await page.locator('.rv-pick button:not([disabled])').last().tap(); await check?.(q); await tap('[data-rv="said"]'); return {...q,wrong:false};}
+    if(q.type==='copy') {
+      await plays();
+      for(let n=1;n<=3;n++) {await tap('[data-rv="listen"]'); await page.waitForFunction(n=>document.querySelectorAll('.rv-dots .is-on').length===n,n,{timeout:20000}); await ready();}
+      assert.deepEqual(await plays(),[q.audio,q.audio,q.audio]); await check?.(q);
+      await tap('[data-rv="done"]'); return {...q,wrong:false};
+    }
+    if(q.type==='fix') await page.locator('.rv-stage [data-rv="word"]').nth(wrong ? (q.star ? 0 : 1) : q.star).tap();
+    else if(q.type==='order') {
+      for(const part of wrong ? [...q.parts].reverse() : q.parts) {
+        const tiles=await page.$$eval('[data-rv="tile"]',all=>all.map(b=>[...b.querySelectorAll('.hanzi')].map(h=>h.textContent).join('')||b.textContent.trim()));
+        await page.locator('[data-rv="tile"]').nth(tiles.indexOf(part)).tap();
+      }
+      await check?.(q); await tap('[data-rv="check"]');
+    } else {assert(q.option>=0,q.key); await page.locator('[data-rv="option"]').nth(wrong ? (q.option+1)%3 : q.option).tap();}
+    await ready();
+    assert.equal(await page.locator('.rv-answer').evaluate(el=>el.classList.contains('is-ok')),!wrong,`verdict of ${q.key}`);
+    await check?.(q);
+    await plays(); await tap('[data-rv="sound"]'); assert.deepEqual(await plays(),[q.audio]);
+    await tap('[data-rv="next"]'); return {...q,wrong};
+  };
+  const fits=async q=>{
+    const bad=await page.evaluate(()=>{
+      const card=document.querySelector('.rv').getBoundingClientRect(), out=[];
+      if(document.documentElement.scrollWidth>innerWidth) out.push('page overflow');
+      for(const el of document.querySelectorAll('.rv button, .rv .rv-word, .rv .rv-gap, .rv-answer, .rv p')) {
+        const box=el.getBoundingClientRect();
+        if(box.left<card.left || box.right>card.right) out.push('outside '+el.textContent.trim());
+        if(el.matches('button') && box.height<43.5) out.push('small '+el.textContent.trim());
+        if(el.scrollWidth>el.clientWidth+1 && el.matches('button')) out.push('cut '+el.textContent.trim());
+      }
+      return out;
+    });
+    assert.deepEqual(bad,[],`${q.key} at ${page.viewportSize().width}`);
+  };
+  try {
+    await page.addInitScript(()=>{
+      // 记下放了哪条录音；这里不等读完（第 2 课另外用真的录音试）
+      window.__plays=[]; const play=HTMLMediaElement.prototype.play;
+      HTMLMediaElement.prototype.play=function(){window.__plays.push(this.getAttribute('src'));if(window.__realSound) return play.call(this);setTimeout(()=>this.onended?.(),20);return Promise.resolve();};
+    });
+    await today('2027-03-01');
+    const seen=new Set(), missed={};
+    for(let lesson=1;lesson<=14;lesson++) {
+      await open(lesson); missed[lesson]=0;
+      for(let i=0;i<10;i++) {
+        const q=await answer(i%2===1,async q=>{assert.equal(q.count,`${i+1} / 10`);await fits(q);});
+        assert(!seen.has(q.key),q.key); seen.add(q.key); missed[lesson]+=q.wrong;
+        const saved=(await log())[q.key];
+        assert.deepEqual([saved.due,saved.times],q.wrong ? ['2027-03-02',0] : ['2027-03-04',1],q.key);
+      }
+      await ready(); await fits({key:`result ${lesson}`});
+      assert.equal(await page.locator('.rv-list li').count(),10); assert.equal(await page.locator('.rv-list .is-ng').count(),missed[lesson]);
+      assert.equal(await page.locator('.rv-score').textContent(),`10問中 ${10-missed[lesson]}問できました！`);
+    }
+    assert.equal(seen.size,140);
+
+    // 第二天：一覧上写出哪几课有题；只出昨天答错的
+    await page.goto(base+'#home'); await page.locator('.home').waitFor(); assert.equal(await page.locator('.rv-home').count(),0);
+    await today('2027-03-02'); await page.reload(); await page.locator('.rv-home').waitFor();
+    assert.deepEqual(await page.locator('.rv-home a').evaluateAll(all=>all.map(a=>a.textContent.replace(/\s/g,''))),Object.entries(missed).map(([lesson,n])=>`第${lesson}課${n}問`));
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth && [...document.querySelectorAll('.rv-home a')].every(a=>a.getBoundingClientRect().height>=44)));
+    await tap('.rv-home a[href="#lesson/2/review"]'); await page.locator('.rv').waitFor();
+    await page.evaluate(()=>{window.__realSound=true;});
+    for(let i=0;i<missed[2];i++) assert.equal((await answer(false)).count,`${i+1} / ${missed[2]}`);
+    await ready(); assert.equal(await page.locator('.rv-score').textContent(),'全部できました！');
+
+    // 答对的 3 天后、7 天后再出，然后算记住；没到日子时再做一遍，不往后推
+    const before=JSON.stringify(await log());
+    await tap('[data-rv="redo"]'); for(let i=0;i<10;i++) await answer(false);
+    assert.equal(JSON.stringify(await log()),before); await page.evaluate(()=>{window.__realSound=false;});
+    for(const [date,n,left] of [['2027-03-04',10-missed[2],0],['2027-03-05',missed[2],0],['2027-03-11',10-missed[2],10-missed[2]],['2027-03-12',missed[2],10]]) {
+      await today(date); await page.reload(); await page.locator('.rv').waitFor();
+      for(let i=0;i<n;i++) await answer(false);
+      await ready(); assert.equal(Object.entries(await log()).filter(([key,one])=>key.startsWith('2-') && !one.due).length,left,date);
+    }
+    await today('2027-06-01'); await page.reload(); await page.locator('.rv-score').waitFor();
+    assert.equal(await page.locator('.rv-score').textContent(),'今日の復習はありません');
+
+    // 中途离开，回来接着做；连点两下不会跳过去；关掉拼音时不换题
+    await open(3); await page.evaluate(()=>document.querySelector('[data-action="reset-progress"]').click());
+    assert.deepEqual(await log(),{}); for(let i=0;i<3;i++) await answer(false);
+    await tap('.tab[href="#lesson/3/words"]'); await page.locator('.tab.active[href="#lesson/3/words"]').waitFor(); await open(3);
+    assert.equal(await page.locator('.rv-count').textContent(),'4 / 10');
+    await ready(); await page.evaluate(()=>{document.querySelector('[data-rv="option"]').click();document.querySelector('[data-rv="next"]').click();}); await ready();
+    assert.equal(await page.locator('.rv-answer').count(),1); assert.equal(await page.locator('.rv-count').textContent(),'4 / 10');
+    await tap('.rv [data-pref="py"]');
+    assert(await page.locator('.rv rt').evaluateAll(all=>all.length && all.every(rt=>getComputedStyle(rt).display==='none')));
+    assert.equal(await page.locator('.rv-answer').count(),1); await tap('.rv [data-pref="py"]');
+    await page.locator('[data-rv="next"]').focus(); await page.keyboard.press('Enter'); await ready();
+    assert.equal(await page.locator('.rv-count').textContent(),'5 / 10');
+    for(const [width,height] of [[1440,900],[1024,768],[768,1024],[390,844],[844,390]]) {
+      await page.setViewportSize({width,height});
+      for(let lesson=1;lesson<=14;lesson++) {await open(lesson); await fits({key:`${lesson}`});}
+    }
+
+    // 文法的最后接到復習；index.html 删掉三行时，标签和链接都回到原来的样子
+    await route(page,2,'grammar'); assert.equal(await page.locator('.next-step a').getAttribute('href'),'#lesson/2/review');
+    const plain=await makePage();
+    try {
+      await plain.route('**/review/*.js*',request=>request.fulfill({contentType:'text/javascript',body:''}));
+      await plain.goto(base+'#lesson/2/review'); await plain.locator('.tab.active[href="#lesson/2/reading"]').waitFor();
+      assert.equal(await plain.locator('.tab').count(),3);
+      await route(plain,2,'grammar'); assert.equal(await plain.locator('.next-step a').getAttribute('href'),'#lesson/2/reading');
+    } finally {await plain.close();}
+    report.checks.review={lessons:14,questions:seen.size,judged:true,schedule:'1-3-7 days',resume:true,doubleTap:true,followsPinyinSetting:true,switchedOff:true};
+    console.log('Review PASS');
+  } finally {await page.close();}
+}
+
 // 写汉字练习：真的用鼠标在格子上写，先描、再不看范字写。
 async function writingPractice() {
   const page=await makePage({viewport:{width:390,height:844}});
@@ -1176,7 +1321,7 @@ async function writingPractice() {
 (async()=>{
   browser=await chromium.launch({...(process.env.CHROMIUM_PATH ? {executablePath:process.env.CHROMIUM_PATH} : {}),headless:true,args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});
   try {
-    const available={home:homeAndFirstScreen,layout:routesAndLayout,audio:allAudio,controls,voices:voiceControls,grammar:grammarExperience,gacha:gachaExperience,tap:tapToHear,speaking:speakingPractice,motion:motionEffects,writing:writingPractice,maps:grammarMaps};
+    const available={home:homeAndFirstScreen,layout:routesAndLayout,audio:allAudio,controls,voices:voiceControls,grammar:grammarExperience,gacha:gachaExperience,tap:tapToHear,speaking:speakingPractice,motion:motionEffects,writing:writingPractice,review:reviewPractice,maps:grammarMaps};
     const selected=process.env.BROWSER_SUITES ? process.env.BROWSER_SUITES.split(',') : Object.keys(available);
     assert(selected.length && selected.every(name=>available[name]),'unknown BROWSER_SUITES');
     report.suites=selected;

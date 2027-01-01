@@ -22,6 +22,8 @@
  语法页的学习提示、句型和例句分组          grammar-guide.js                node tests/study-check.js
  语法页的思维导图：句子、分支、标黄的词    grammar-map/data.js             node tests/study-check.js
                                           （全部关掉：index.html 删掉三行）
+ 每课的「復習」10 题：句子、错误选项、说明  review/data.js（开头有写法）     node tests/study-check.js
+                                          （全部关掉：index.html 删掉三行） BROWSER_SUITES=review 再跑 browser-check.cjs
  三个动效的快慢、幅度，或全部关掉          motion.js 开头的几个数字         BROWSER_SUITES=motion 再跑 browser-check.cjs
                                           （关掉：index.html 删掉两行）
  写汉字练习：收哪些字、日语说明、例词    tools/kanji-write/table.tsv     python3 tools/kanji-write/build.py animCJK
