@@ -9,7 +9,7 @@
  *    voice-data.js        当前男女声路径、时间戳和语法朗读条目
  *    grammar-guide.js     面向初学者的语法提示与例句分组
  *    tap-data.js          点读：每个词的录音、文法例句的分词、本文里的文法标记
- *  motion.js 是三个动效，kanji-write/ 是写汉字练习；没有它们时页面照样能用。
+ *  motion.js 是三个动效，kanji-write/ 是写汉字练习，grammar-map/ 是文法页的思维导图；没有它们时页面照样能用。
  *
  *  本文件分为 7 段，按顺序阅读即可：
  *    1. 工具函数          2. 设置的保存与读取     3. 网址（路由）
@@ -720,6 +720,7 @@
             aria-label="${escape(fill(T.grammarListenLabel, { title: guide.title }))}">${icon('play')}${escape(T.grammarListen)}<small>${entries.length}</small></button>
         </div>
         ${groups}
+        <div class="grammar-map-slot" data-section="${index}"></div>
         <details class="grammar-explanation">
           <summary>${escape(T.grammarExplanation)}</summary>
           <div class="grammar-source"><h4>${escape(section.title)}</h4>${tap.explain[`${lesson.id}-${index + 1}`] || section.html.replace(/ data-audio="[^"]*"/g, '')}</div>
@@ -894,6 +895,9 @@
     const slot = $('#drama-video-slot');
     window.DoramaVideo?.mount(slot, lesson.id, { stopAudio });
     if (slot) $('.dv', slot)?.after($('.listen-all'));   // 读屏和 Tab 的顺序：视频 → 全文を聞く → 役で会話する
+
+    // 文法页每个语法点最后的思维导图（grammar-map/）
+    window.DoramaMap?.mount($('#main'), lesson.id, itemsFor(lesson, 'grammar'));
 
     // 単語页最后的写汉字练习（kanji-write/）
     window.DoramaWrite?.mount($('#kanji-write-slot'), lesson.id, {

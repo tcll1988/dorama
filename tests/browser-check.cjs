@@ -1034,6 +1034,75 @@ async function motionEffects() {
   console.log('Motion effects PASS');
 }
 
+// 文法页的思维导图：每条录音在图里正好一次，点哪句读哪句（两种声音），字不重叠；遮住、打开、跳转、键盘、关掉拼音也都试。
+async function grammarMaps() {
+  const page=await makePage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  try {
+    await page.addInitScript(()=>{
+      const play=HTMLMediaElement.prototype.play;
+      window.__plays=[];
+      HTMLMediaElement.prototype.play=function(){window.__plays.push(this.getAttribute('src'));return play.call(this);};
+    });
+    let maps=0, sentences=0;
+    for(let id=1;id<=14;id++) for(const voice of ['female','male']) {
+      await route(page,id,'grammar'); await setPref(page,'voice',voice);
+      const result=await page.evaluate(({id,voice})=>{
+        const items=DRAMA.itemsFor(DRAMA_COURSE.find(l=>l.id===id),'grammar'), bad=[];
+        const words=[...document.querySelectorAll('.gm-word')];
+        if(words.map(w=>w.dataset.line).sort().join()!==items.map(i=>i.id).sort().join()) bad.push('recordings of lesson '+id);
+        for(const word of words) {
+          const entry=DRAMA.audioEntry(items.find(i=>i.id===word.dataset.line),voice);
+          window.__plays.length=0;
+          word.querySelector('.gm-hit').dispatchEvent(new MouseEvent('click',{bubbles:true}));
+          const lit=[...document.querySelectorAll('.is-playing')];
+          if(window.__plays.join()!==entry.audio+'?v='+entry.audioVersion || lit.length!==1 || lit[0]!==word) bad.push(word.dataset.line+' '+window.__plays);
+        }
+        const maps=[...document.querySelectorAll('.gm svg')];
+        for(const map of maps) {
+          const frame=map.parentElement.getBoundingClientRect();
+          const boxes=[...map.querySelectorAll('text')].filter(t=>!t.closest('.gm-cover-box')).map(t=>({name:t.textContent,...t.getBoundingClientRect().toJSON()}));
+          boxes.forEach((a,i)=>{
+            if(a.left<frame.left+2 || a.right>frame.right-2) bad.push('outside '+a.name);
+            for(const b of boxes.slice(i+1)) {
+              const x=Math.min(a.right,b.right)-Math.max(a.left,b.left), y=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);
+              if(x>2 && y>9) bad.push(`overlap ${a.name} / ${b.name}`);
+            }
+          });
+        }
+        return {maps:maps.length,jumps:document.querySelectorAll('.gm-jump').length,words:words.length,bad};
+      },{id,voice});
+      assert.deepEqual(result.bad,[]); assert.equal(result.jumps,result.maps);
+      if(voice==='female') {maps+=result.maps; sentences+=result.words;}
+    }
+    assert.equal(maps,25); assert.equal(sentences,147);
+
+    await route(page,2,'grammar');
+    const words=page.locator('.gm-word'), cover=page.locator('.gm-cover');
+    await page.locator('.gm-jump').tap();
+    const title=await page.locator('.gm h4').boundingBox(), tabs=await page.locator('.lesson-actions').boundingBox();
+    assert(title.y>=tabs.y+tabs.height && title.y<844/2,`map title at ${title.y}`);
+    assert((await cover.boundingBox()).height>=44);
+    await cover.tap();
+    assert.equal(await page.locator('.gm-word.is-covered').count(),3); assert.equal(await cover.textContent(),'答えを見る');
+    await words.nth(0).tap();
+    assert.equal(await page.locator('.gm-word.is-covered').count(),2);
+    await words.nth(1).focus(); await page.keyboard.press('Enter');
+    assert.equal(await page.locator('.gm-word.is-covered').count(),1);
+    assert(await words.nth(1).evaluate(el=>el.classList.contains('is-playing')));
+    await cover.tap();
+    assert.equal(await page.locator('.gm-word.is-covered').count(),0); assert.equal(await cover.textContent(),'中国語をかくす');
+    await setPref(page,'py',false);
+    assert.equal(await page.locator('.gm-py').first().evaluate(el=>getComputedStyle(el).visibility),'hidden');
+    await setPref(page,'py',true);
+    for(const width of [320,844,1440]) {
+      await page.setViewportSize({width,height:740});
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`map overflow at ${width}`);
+    }
+    report.checks.maps={maps,sentences,voices:2,coverAndReveal:true,jump:true,keyboard:true,followsPinyinSetting:true};
+    console.log('Grammar maps PASS');
+  } finally {await page.close();}
+}
+
 // 写汉字练习：真的用鼠标在格子上写，先描、再不看范字写。
 async function writingPractice() {
   const page=await makePage({viewport:{width:390,height:844}});
@@ -1107,7 +1176,7 @@ async function writingPractice() {
 (async()=>{
   browser=await chromium.launch({...(process.env.CHROMIUM_PATH ? {executablePath:process.env.CHROMIUM_PATH} : {}),headless:true,args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});
   try {
-    const available={home:homeAndFirstScreen,layout:routesAndLayout,audio:allAudio,controls,voices:voiceControls,grammar:grammarExperience,gacha:gachaExperience,tap:tapToHear,speaking:speakingPractice,motion:motionEffects,writing:writingPractice};
+    const available={home:homeAndFirstScreen,layout:routesAndLayout,audio:allAudio,controls,voices:voiceControls,grammar:grammarExperience,gacha:gachaExperience,tap:tapToHear,speaking:speakingPractice,motion:motionEffects,writing:writingPractice,maps:grammarMaps};
     const selected=process.env.BROWSER_SUITES ? process.env.BROWSER_SUITES.split(',') : Object.keys(available);
     assert(selected.length && selected.every(name=>available[name]),'unknown BROWSER_SUITES');
     report.suites=selected;

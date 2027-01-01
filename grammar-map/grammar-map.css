@@ -1,0 +1,51 @@
+@charset "UTF-8";
+/* 文法页「図でまとめる」（grammar-map.js）。颜色和字体都用 app.css 开头的变量。 */
+
+/* 每点开头：「このポイントを聞く」旁边的按钮 */
+.grammar-listen:has(+ .gm-jump), .gm-jump { vertical-align: top; }
+.grammar-listen:has(+ .gm-jump) { margin-right: 10px; }
+.gm-jump { margin-top: 18px; color: var(--blue-dark); border-color: var(--blue-border); }
+
+.gm { border-top: 1px solid var(--line); padding-bottom: 20px; }
+.gm-head {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; align-items: center;
+  padding: 16px 25px; margin-bottom: 18px; background: var(--surface-soft); border-bottom: 1px solid var(--line-soft);
+}
+.gm-head h4 { margin: 0; font-size: 16px; font-weight: 700; color: var(--navy); outline: none; scroll-margin-top: calc(var(--sticky-h) + 18px); }
+.gm-head p { grid-column: 1; color: var(--muted); font-size: 14px; line-height: 1.7; text-wrap: pretty; }
+.gm-cover { grid-area: 1 / 2 / 3 / 3; white-space: nowrap; }
+
+.gm svg { display: block; width: calc(100% - 16px); max-width: 460px; height: auto; margin: 0 auto; overflow: visible; }
+.gm text { fill: var(--navy); }
+.gm .gm-zh, .gm .gm-hub { font-family: var(--cn); }
+.gm .gm-py { font-family: var(--latin); fill: var(--blue); }
+.gm .gm-jp { font-family: var(--jp); fill: var(--muted); }
+.gm .gm-tag { font-family: var(--jp); font-weight: 700; fill: var(--blue); }
+.gm .gm-hub { font-weight: 700; fill: #fff; }
+.gm .gm-hub-py { font-family: var(--latin); fill: #fff; }
+.gm-band, .gm-line { fill: none; stroke-linecap: round; }
+.gm-band { stroke: var(--blue-border); stroke-width: 7; }
+.gm-line { stroke: var(--blue); stroke-width: 1.6; }
+.gm-hub-box { fill: var(--blue); }
+.gm-key { fill: var(--highlight); }
+.gm-clock { fill: var(--paper); stroke: var(--navy); stroke-width: 1.8; }
+.gm-hands { fill: none; stroke: var(--navy); stroke-width: 2.4; stroke-linecap: round; }
+
+/* 一句：点了播放，正在播放时浅蓝底；遮住时只留日语 */
+.gm-word { cursor: pointer; outline: none; }
+.gm-hit { fill: transparent; }
+.gm-word.is-playing .gm-hit { fill: var(--blue); fill-opacity: .11; }
+.gm-word:focus-visible .gm-hit { stroke: var(--focus); stroke-width: 3; }
+.gm-cover-box { visibility: hidden; pointer-events: none; }
+.gm-cover-box rect { fill: var(--pale); stroke: var(--blue-border); stroke-width: 1.5; }
+.gm-word.is-covered .gm-cover-box { visibility: visible; }
+.gm-word.is-covered .gm-answer { visibility: hidden; }
+
+/* 上面的「ピンイン」「日本語」关掉时，图里也不显示 */
+.hide-py .gm .gm-py, .hide-py .gm .gm-hub-py, .hide-jp .gm-word .gm-jp { visibility: hidden; }
+
+@media (max-width: 640px) {
+  .gm-head { padding: 14px 16px; }
+  .gm-head p { grid-column: 1 / -1; }
+  .gm-cover { grid-area: 3 / 1 / 4 / -1; margin-top: 10px; justify-self: start; }
+}

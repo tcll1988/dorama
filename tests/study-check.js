@@ -207,6 +207,20 @@ function check(root) {
       if ([...grammar].some(ch => !examples.includes(ch))) note('grammar kanji of lesson ' + lesson.id);
     }
   }
+  // 文法页的思维导图：每个语法点一张，图里的每一句正好对应一条录音
+  const maps = sandbox.DRAMA_GRAMMAR_MAP;
+  if (!maps || !sandbox.DoramaMap) note('missing grammar-map');
+  else {
+    const bare = text => text.replace(/[。，？！、（）() ]/g, '');
+    const points = course.flatMap(lesson => lesson.grammar.map((_, index) => [lesson, index + 1]));
+    if (Object.keys(maps).length !== points.length) note('grammar maps ' + Object.keys(maps).length);
+    for (const [lesson, number] of points) {
+      const point = lesson.id + '-' + number;
+      const recorded = api.itemsFor(lesson, 'grammar').filter(item => item.section === number).map(item => bare(item.ch));
+      const drawn = maps[point] ? sandbox.DoramaMap.texts(point) : [];
+      if (drawn.sort().join() !== recorded.sort().join()) note('grammar map ' + point);
+    }
+  }
   const config = sandbox.DRAMA_CONFIG;
   if (!config || !config.text || config.text.noAudio !== '教材音声なし') note('missing no-audio label in config.js');
   // 语速档位：来自 config.js，默认值必须在档位里
@@ -228,6 +242,7 @@ function check(root) {
   if (!sources.includes('voice-recorder.js') || sources.indexOf('voice-recorder.js') > sources.indexOf('lesson11-trial.js')) note('voice-recorder.js must load before lesson11-trial.js');
   if (!sources.includes('motion.js') || sources.indexOf('motion.js') > sources.indexOf('app.js')) note('motion.js must load before app.js');
   if (!sources.includes('kanji-write/kanji-write.js') || sources.indexOf('kanji-write/kanji-write.js') > sources.indexOf('app.js')) note('kanji-write.js must load before app.js');
+  if (!sources.includes('grammar-map/grammar-map.js') || sources.indexOf('grammar-map/grammar-map.js') > sources.indexOf('app.js')) note('grammar-map.js must load before app.js');
   if (!sources.includes('course-data.js') || !sources.includes('app.js')) note('page scripts ' + sources.join(','));
   return failures;
 }

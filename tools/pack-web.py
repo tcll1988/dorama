@@ -17,6 +17,7 @@ PAGE_FILES = [
 for directory in ("game", "hanzi-gacha", "kanji-write"):
     PAGE_FILES += sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / directory).rglob("*")
                          if p.is_file() and p.suffix in {".html", ".js", ".css", ".webp", ".txt"})
+PAGE_FILES += ["grammar-map/data.js", "grammar-map/grammar-map.js", "grammar-map/grammar-map.css"]   # 文法页的思维导图
 
 
 def page_audio():

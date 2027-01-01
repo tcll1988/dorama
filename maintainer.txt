@@ -20,6 +20,8 @@
  「役で会話する」的录音和「まねして言う」  voice-recorder.js（录音）        node tests/study-check.js
                                           lesson11-trial.js（画面和顺序）  BROWSER_SUITES=speaking 再跑 browser-check.cjs
  语法页的学习提示、句型和例句分组          grammar-guide.js                node tests/study-check.js
+ 语法页的思维导图：句子、分支、标黄的词    grammar-map/data.js             node tests/study-check.js
+                                          （全部关掉：index.html 删掉三行）
  三个动效的快慢、幅度，或全部关掉          motion.js 开头的几个数字         BROWSER_SUITES=motion 再跑 browser-check.cjs
                                           （关掉：index.html 删掉两行）
  写汉字练习：收哪些字、日语说明、例词    tools/kanji-write/table.tsv     python3 tools/kanji-write/build.py animCJK
