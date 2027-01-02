@@ -24,6 +24,8 @@
                                           （全部关掉：index.html 删掉三行）
  每课的「復習」10 题：句子、错误选项、说明  review/data.js（开头有写法）     node tests/study-check.js
                                           （全部关掉：index.html 删掉三行） BROWSER_SUITES=review 再跑 browser-check.cjs
+ 「使い方動画」：视频、长度、章节、署名     guide-video/（js 开头有写法）    node tests/study-check.js
+                                          （全部关掉：index.html 删掉两行） BROWSER_SUITES=guide 再跑 browser-check.cjs
  三个动效的快慢、幅度，或全部关掉          motion.js 开头的几个数字         BROWSER_SUITES=motion 再跑 browser-check.cjs
                                           （关掉：index.html 删掉两行）
  写汉字练习：收哪些字、日语说明、例词    tools/kanji-write/table.tsv     python3 tools/kanji-write/build.py animCJK
@@ -94,7 +96,7 @@
 
  手机・平板：手机无法直接打开 ZIP 里的 index.html，需要放到网站上，让学生用网址打开。
    1. 执行   py -3 tools/pack-web.py drama-web.zip
-      生成只含页面所需文件的精简包（约 15 MB，不含 materials 等原始教材）。
+      生成只含页面所需文件的精简包（约 40 MB，其中使い方動画 25 MB，不含 materials 等原始教材）。
    2. 解压后把 drama-web 文件夹整个上传到网站（大学服务器、GitHub Pages 等）。
    3. 把 index.html 的网址（或二维码）发给学生。
       iPhone：Safari「共有」→「ホーム画面に追加」；Android：Chrome「︙」→「ホーム画面に追加」，

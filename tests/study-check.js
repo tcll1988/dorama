@@ -286,6 +286,16 @@ function check(root) {
   if (!sources.includes('kanji-write/kanji-write.js') || sources.indexOf('kanji-write/kanji-write.js') > sources.indexOf('app.js')) note('kanji-write.js must load before app.js');
   if (!sources.includes('grammar-map/grammar-map.js') || sources.indexOf('grammar-map/grammar-map.js') > sources.indexOf('app.js')) note('grammar-map.js must load before app.js');
   if (!sources.includes('review/review.js') || sources.indexOf('review/review.js') > sources.indexOf('app.js')) note('review.js must load before app.js');
+  // 使い方動画：视频文件都在，章节按时间排好，写了声音的名字；Cloudflare 的副本只收 25 MiB 以内的文件
+  const guide = sandbox.GuideVideo && sandbox.GuideVideo.VIDEO;
+  if (!guide || sources.indexOf('guide-video/guide-video.js') > sources.indexOf('app.js')) note('guide-video.js must load before app.js');
+  else {
+    for (const url of [guide.src, guide.poster]) if (!fs.existsSync(path.join(root, url.split('?')[0]))) note('missing ' + url);
+    const size = fs.statSync(path.join(root, guide.src.split('?')[0])).size;
+    if (size >= 25 * 1024 * 1024) note('guide video is ' + size + ' bytes');
+    if (guide.chapters[0][0] !== 0 || guide.chapters.some(([t], i, all) => i && t <= all[i - 1][0])) note('guide video chapters');
+    if (!guide.credit.length || guide.credit.some(name => !name.startsWith('VOICEVOX:'))) note('guide video credit');
+  }
   if (!sources.includes('course-data.js') || !sources.includes('app.js')) note('page scripts ' + sources.join(','));
   return failures;
 }

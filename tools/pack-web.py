@@ -19,6 +19,7 @@ for directory in ("game", "hanzi-gacha", "kanji-write"):
                          if p.is_file() and p.suffix in {".html", ".js", ".css", ".webp", ".txt"})
 PAGE_FILES += ["grammar-map/data.js", "grammar-map/grammar-map.js", "grammar-map/grammar-map.css"]   # 文法页的思维导图
 PAGE_FILES += ["review/data.js", "review/review.js", "review/review.css"]   # 每课的復習
+PAGE_FILES += ["guide-video/" + name for name in ("guide-video.js", "guide-video.css", "guide.mp4", "poster.jpg")]   # 使い方動画
 
 
 def page_audio():

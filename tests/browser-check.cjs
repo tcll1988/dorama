@@ -1104,6 +1104,48 @@ async function grammarMaps() {
 }
 
 // 每课的復習：14 课 140 题像学生一样做一遍（单数题故意答错），再换到后面的日子，看哪些题会再出。
+async function guideVideo() {
+  for(const [width,height] of [[1366,768],[390,844],[320,640]]) {
+    const page=await makePage({viewport:{width,height}});
+    const asked=[];page.on('request',r=>{if(r.url().includes('guide.mp4')) asked.push(r.url());});
+    try {
+      await page.goto(base);
+      const entry=page.locator('.home [data-guide-video]');await entry.waitFor();
+      const box=await entry.boundingBox();
+      assert(box.height>=44 && box.y+box.height<height,`guide video entry is not on the first screen at ${width}x${height}`);
+      await entry.click();
+      assert(await page.locator('.gv-dialog').evaluate(el=>el.open));
+      const state=await page.locator('.gv-dialog').evaluate(el=>({wide:el.scrollWidth>el.clientWidth+1,page:document.documentElement.scrollWidth>innerWidth,
+        small:[...el.querySelectorAll('button')].filter(b=>b.getBoundingClientRect().height<43.5||b.scrollWidth>b.clientWidth+1).length,credit:el.querySelector('.gv-credit').textContent}));
+      assert.deepEqual([state.wide,state.page,state.small],[false,false,0]);
+      assert(/VOICEVOX:雀松朱司.*VOICEVOX:春日部つむぎ/.test(state.credit));
+      // Nothing is read or played before the student asks for it.
+      assert.equal(asked.length,0);
+      assert(await page.locator('.gv-dialog video').evaluate(v=>v.paused));
+      for(const at of [7,2]) {
+        await page.evaluate(()=>document.fullscreenElement && document.exitFullscreen());
+        const chapter=page.locator('[data-gv-t]').nth(at), t=Number(await chapter.getAttribute('data-gv-t'));
+        await chapter.evaluate(el=>el.click());
+        await page.waitForFunction(t=>{const v=document.querySelector('.gv-dialog video');return !v.paused && v.currentTime>t+.1 && v.currentTime<t+20;},t,{timeout:30000});
+        await page.waitForFunction(at=>document.querySelectorAll('[data-gv-t]')[at].getAttribute('aria-current')==='true',at);
+      }
+      assert(asked.length>0);
+      await page.evaluate(()=>document.fullscreenElement && document.exitFullscreen());
+      await page.locator('.gv-close').evaluate(el=>el.click());
+      assert.deepEqual(await page.locator('.gv-dialog').evaluate(el=>[el.open,el.querySelector('video').paused]),[false,true]);
+      // The help dialog has the same entry; the help closes, and so does a recording that is playing.
+      await route(page,2);
+      await page.locator('[data-action="help"]').click();
+      await page.locator('#help-dialog [data-guide-video]').click();
+      assert.deepEqual(await page.evaluate(()=>[document.querySelector('#help-dialog').open,document.querySelector('.gv-dialog').open]),[false,true]);
+      await page.keyboard.press('Escape');
+      assert.equal(await page.locator('.gv-dialog').evaluate(el=>el.open),false);
+    } finally { await page.close(); }
+  }
+  report.checks.guideVideo={sizes:3,firstScreen:true,loadsOnlyOnPlay:true,chaptersJump:true,credit:true,helpEntry:true};
+  console.log('Guide video PASS');
+}
+
 async function reviewPractice() {
   const page=await makePage({viewport:{width:320,height:640},hasTouch:true,isMobile:true});
   const today=date=>page.clock.setFixedTime(new Date(`${date}T10:00:00`));
@@ -1321,7 +1363,7 @@ async function writingPractice() {
 (async()=>{
   browser=await chromium.launch({...(process.env.CHROMIUM_PATH ? {executablePath:process.env.CHROMIUM_PATH} : {}),headless:true,args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});
   try {
-    const available={home:homeAndFirstScreen,layout:routesAndLayout,audio:allAudio,controls,voices:voiceControls,grammar:grammarExperience,gacha:gachaExperience,tap:tapToHear,speaking:speakingPractice,motion:motionEffects,writing:writingPractice,review:reviewPractice,maps:grammarMaps};
+    const available={home:homeAndFirstScreen,guide:guideVideo,layout:routesAndLayout,audio:allAudio,controls,voices:voiceControls,grammar:grammarExperience,gacha:gachaExperience,tap:tapToHear,speaking:speakingPractice,motion:motionEffects,writing:writingPractice,review:reviewPractice,maps:grammarMaps};
     const selected=process.env.BROWSER_SUITES ? process.env.BROWSER_SUITES.split(',') : Object.keys(available);
     assert(selected.length && selected.every(name=>available[name]),'unknown BROWSER_SUITES');
     report.suites=selected;

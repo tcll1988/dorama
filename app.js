@@ -471,7 +471,7 @@
       <section class="home">
         <h1>${escape(T.siteTitle)}</h1>
         ${resume}
-        ${window.DoramaReview?.homeHtml() ?? ''}<h2>${escape(T.lessonList)}<small>${escape(fill(T.lessonCount, { total: course.length }))}</small></h2>
+        ${window.DoramaReview?.homeHtml() ?? ''}${window.GuideVideo?.entryHtml() ?? ''}<h2>${escape(T.lessonList)}<small>${escape(fill(T.lessonCount, { total: course.length }))}</small></h2>
         <nav class="home-list" aria-label="${escape(T.lessonList)}">${course.map(l => `
           <a class="home-lesson" href="${url(l.id)}">
             <img src="${thumb(l.id)}" alt="" width="320" height="180" loading="lazy" decoding="async">
@@ -801,7 +801,7 @@
       <div class="dialog-head">
         <h2 id="help-title">${escape(T.helpTitle)}</h2>
         <button type="button" class="icon-button" data-action="help-close" aria-label="${escape(T.closeDialog)}">${icon('close')}</button>
-      </div>
+      </div>${window.GuideVideo?.entryHtml() ?? ''}
       <ol class="help-steps">${T.helpSteps.map(s => `<li><b>${escape(s.title)}</b><p>${escape(s.body)}</p></li>`).join('')}</ol>
       <div class="help-footer-row">
         <p class="local-note">${escape(T.helpNote)}</p>
