@@ -67,6 +67,8 @@ window.GuideVideo = (() => {
     if (phone()) fillScreen();
   }
 
+  const shut = () => { video.pause(); dialog.close(); };   // 先停声音，再关窗口（按 Esc 关时由 close 事件停）
+
   function build() {
     dialog = document.createElement('dialog');
     dialog.className = 'gv-dialog';
@@ -95,7 +97,7 @@ window.GuideVideo = (() => {
     dialog.addEventListener('click', event => {
       const mark = event.target.closest('[data-gv-t]');
       if (mark) playFrom(Number(mark.dataset.gvT));
-      else if (event.target === dialog || event.target.closest('.gv-close')) dialog.close();
+      else if (event.target === dialog || event.target.closest('.gv-close')) shut();
     });
     dialog.addEventListener('close', () => {
       video.pause();
@@ -109,7 +111,7 @@ window.GuideVideo = (() => {
       const now = VIDEO.chapters.filter(([t]) => video.currentTime >= t - .05).length - 1;
       marks.forEach((mark, i) => i === now ? mark.setAttribute('aria-current', 'true') : mark.removeAttribute('aria-current'));
     });
-    window.addEventListener('hashchange', () => { if (dialog.open) dialog.close(); });
+    window.addEventListener('hashchange', () => { if (dialog.open) shut(); });
   }
 
   function open(button) {

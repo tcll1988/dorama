@@ -1132,7 +1132,9 @@ async function guideVideo() {
       assert(asked.length>0);
       await page.evaluate(()=>document.fullscreenElement && document.exitFullscreen());
       await page.locator('.gv-close').evaluate(el=>el.click());
-      assert.deepEqual(await page.locator('.gv-dialog').evaluate(el=>[el.open,el.querySelector('video').paused]),[false,true]);
+      const closed=()=>page.locator('.gv-dialog').evaluate(el=>[el.open,el.querySelector('video').paused]);
+      assert.deepEqual(await closed(),[false,true]);
+      await page.waitForTimeout(500);assert.deepEqual(await closed(),[false,true]);
       // The help dialog has the same entry; the help closes, and so does a recording that is playing.
       await route(page,2);
       await page.locator('[data-action="help"]').click();
